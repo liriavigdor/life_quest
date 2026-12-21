@@ -1563,6 +1563,8 @@ export function StardewInstitutionComplex({
           const isNear = nearObjectId === `photo_${roomId}` || hoveredObjectId === `photo_${roomId}`;
           const isStationLoading = Boolean(activeItem?.isLoading);
           const isDiscovered = !isStationLoading && (discoveredPhotoRooms.includes(roomId) || nearObjectId === `photo_${roomId}`);
+          const stationImageUrl = activeItem?.imageUrl || activeItem?.celebrationImage || activeItem?.candidates?.[0]?.imageUrl || '';
+          const isDraftStation = Boolean(activeItem?.isDraftAnchor || activeItem?.imageStatus === 'placeholder_spec_only' || !stationImageUrl || stationImageUrl.startsWith('data:image/svg') || /placeholder/i.test(stationImageUrl));
           const srsBadge = (activeItem && isDiscovered) ? getRetentionVisualBadge(activeItem) : null;
 
           return (
@@ -1599,8 +1601,8 @@ export function StardewInstitutionComplex({
               {/* Authentic 2.5D Wooden Beveled Picture Frame (Enlarged & Focused Display) */}
               <div
                 style={{
-                  width: '84px',
-                  height: '60px',
+                  width: '176px',
+                  height: '132px',
                   backgroundColor: isDiscovered ? '#3b1c09' : '#27272a',
                   border: isNear 
                     ? '2.5px solid #fbbf24' 
@@ -1654,10 +1656,20 @@ export function StardewInstitutionComplex({
                     justifyContent: 'center'
                   }}
                 >
-                  {isDiscovered ? (
+                  {isDiscovered && isDraftStation ? (
+                    <div style={{
+                      width: '100%', height: '100%', backgroundColor: '#451a03',
+                      display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center',
+                      gap: '4px', color: '#fef3c7', userSelect: 'none', padding: '8px', textAlign: 'center'
+                    }}>
+                      <span style={{ fontSize: '2.6rem', lineHeight: 1 }}>{activeItem?.emoji || '📌'}</span>
+                      <span style={{ fontSize: '1rem', fontWeight: 900 }}>{activeItem?.associationWord || activeItem?.title}</span>
+                      <span style={{ fontSize: '0.72rem', fontWeight: 800, color: '#fbbf24', border: '1px solid #f59e0b', borderRadius: '8px', padding: '2px 8px' }}>טיוטה — תמונה ממתינה לאישור</span>
+                    </div>
+                  ) : isDiscovered ? (
                     <>
                       <img
-                        src={activeItem?.imageUrl || activeItem?.celebrationImage || activeItem?.candidates?.[0]?.imageUrl || generateDynamicFallbackCard(activeItem?.title || 'עוגן זיכרון')}
+                        src={stationImageUrl}
                         alt={activeItem?.title}
                         referrerPolicy="no-referrer"
                         loading="eager"
@@ -1702,6 +1714,22 @@ export function StardewInstitutionComplex({
                   )}
                 </div>
               </div>
+              {isDiscovered && activeItem && (
+                <div style={{
+                  marginTop: '4px', width: '176px', backgroundColor: 'rgba(15,23,42,0.94)',
+                  border: '1.5px solid #d97706', borderRadius: '8px', padding: '4px 8px',
+                  color: '#fef3c7', textAlign: 'center', boxShadow: '0 3px 10px rgba(0,0,0,0.6)'
+                }}>
+                  <div style={{ fontSize: '0.85rem', fontWeight: 900, lineHeight: 1.25 }}>
+                    {activeItem.order ? `${activeItem.order}. ` : ''}{activeItem.title}
+                  </div>
+                  {activeItem.associationWord && activeItem.associationWord !== activeItem.title && (
+                    <div style={{ fontSize: '0.75rem', fontWeight: 700, color: '#fde047', lineHeight: 1.25 }}>
+                      עוגן: {activeItem.associationWord}
+                    </div>
+                  )}
+                </div>
+              )}
             </div>
           );
         })}

@@ -605,19 +605,79 @@ function authorWeaveStoryCompressed(items = []) {
   return `${subjectText} ${head}, ו${tail}.`;
 }
 
+// סיפור דרך אמיתי (תיקון חי 21.12): תחנה אחר תחנה בסדר, פעולה חזותית
+// מוזרה בכל תחנה שמחברת את העוגן לפריט ולתחנה הבאה. בלי דחיסת
+// שמות עצם ובלי שרשרת "עם... עם... עם...".
+const JOURNEY_ACTIONS = [
+  [(a) => `${a} קפץ על השולחן, רקד במעגלים וצעק את שמו בקול`, (a) => `${a} קפצה על השולחן, רקדה במעגלים וצעקה את שמה בקול`, (a) => `${a} קפצו על השולחן, רקדו במעגלים וצעקו את שמם בקול`],
+  [(a) => `${a} התנפח לגודל של דלת, זהר באור זהוב וסובב את הראש אליך`, (a) => `${a} התנפחה לגודל של דלת, זהרה באור זהוב וסובבה את הראש אליך`, (a) => `${a} התנפחו לגודל של דלת, זהרו באור זהוב וסובבו את הראש אליך`],
+  [(a) => `${a} נפל מהתקרה בקול חבטה, קם מיד והצדיע כמו חייל`, (a) => `${a} נפלה מהתקרה בקול חבטה, קמה מיד והצדיעה כמו חיילת`, (a) => `${a} נפלו מהתקרה בקול חבטה, קמו מיד והצדיעו כמו חיילים`],
+  [(a) => `${a} התגלגל בחדר, השאיר שובל נצנצים ועצר מולך בחריקה`, (a) => `${a} התגלגלה בחדר, השאירה שובל נצנצים ועצרה מולך בחריקה`, (a) => `${a} התגלגלו בחדר, השאירו שובל נצנצים ועצרו מולך בחריקה`],
+  [(a) => `${a} פתח פה ענק ושר שיר קצר על עצמו, שוב ושוב`, (a) => `${a} פתחה פה ענק ושרה שיר קצר על עצמה, שוב ושוב`, (a) => `${a} פתחו פה ענק ושרו שיר קצר על עצמם, שוב ושוב`],
+  [(a) => `${a} טיפס על הקיר, נופף בידיים וצנח ישר למרכז החדר`, (a) => `${a} טיפסה על הקיר, נופפה בידיים וצנחה ישר למרכז החדר`, (a) => `${a} טיפסו על הקיר, נופפו בידיים וצנחו ישר למרכז החדר`],
+  [(a) => `${a} הבהב כמו שלט ניאון, הסתובב שלוש פעמים וקרץ לך`, (a) => `${a} הבהבה כמו שלט ניאון, הסתובבה שלוש פעמים וקרצה לך`, (a) => `${a} הבהבו כמו שלט ניאון, הסתובבו שלוש פעמים וקרצו לך`],
+  [(a) => `${a} התפוצץ בקונפטי צבעוני, ומתוך הענן יצא שוב שלם ומחייך`, (a) => `${a} התפוצצה בקונפטי צבעוני, ומתוך הענן יצאה שוב שלמה ומחייכת`, (a) => `${a} התפוצצו בקונפטי צבעוני, ומתוך הענן יצאו שוב שלמים ומחייכים`],
+];
+function anchorForm(label = '') {
+  const clean = String(label).replace(/['׳]+$/g, '').trim();
+  const head = clean.split(/\s+/)[0] || '';
+  if (/^(משקפי|משקפיים)$/.test(head) || /(יים|ות)$/.test(head) && !/^(צרור|בקבוק|קרש|מנעול|גשר|מגהץ)$/.test(head)) return 2;
+  if (/^(דרקולה|קפה|בית|שעון|דרכון|מפתח|לחם|טלפון|גשר|מנעול|מגהץ|קרש|בקבוק|צרור)$/.test(head)) return 0;
+  return /(ה|ת|ית)$/.test(head) ? 1 : 0;
+}
+const JOURNEY_LINKS = [
+  (next) => `ואז הצביע אל הדלת הבאה, שם חיכה ${next}`,
+  (next) => `ומשם גלגל אותך הלאה, ישר אל ${next}`,
+  (next) => `ובעודך צוחק, הדלת נפתחה וחשפה את ${next}`,
+  (next) => `ואז זרק חבל זהוב שמשך אותך אל ${next}`,
+  (next) => `ולפני שהספקת למצמץ, כבר עמדת מול ${next}`,
+];
+
+function journeyNode(item) {
+  if (!item) return null;
+  if (typeof item === 'string') {
+    const label = item.trim();
+    return label ? { anchor: label, item: label } : null;
+  }
+  const anchor = String(
+    item.associationWord || item.anchorName || item.card?.name || item.matchedCard?.name || item.title || item.itemTitle || ''
+  ).trim().replace(/['׳]+$/g, '');
+  const itemTitle = String(item.title || item.itemTitle || item.originalItem || anchor).trim();
+  if (!anchor) return null;
+  return { anchor, item: itemTitle || anchor, explanation: String(item.explanation || '').trim() };
+}
+
+export function journeyStationStory(items = []) {
+  const nodes = (Array.isArray(items) ? items : []).map(journeyNode).filter(Boolean);
+  if (!nodes.length) return '';
+  if (nodes.length === 1) {
+    return `${JOURNEY_ACTIONS[0][anchorForm(nodes[0].anchor)](nodes[0].anchor)}. אי אפשר לשכוח את ${nodes[0].item}.`;
+  }
+  const sentences = nodes.map((node, i) => {
+    const action = JOURNEY_ACTIONS[i % JOURNEY_ACTIONS.length][anchorForm(node.anchor)](node.anchor);
+    const reveal = node.anchor !== node.item
+      ? ` — וברגע שראית אותו, נזכרת מיד ב${node.item}`
+      : '';
+    if (i < nodes.length - 1) {
+      const link = JOURNEY_LINKS[i % JOURNEY_LINKS.length](nodes[i + 1].anchor);
+      return `${action}${reveal}, ${link}.`;
+    }
+    return `${action}${reveal}. וכך נסגר המסע, וכל תחנה נשארה חקוקה במקומה.`;
+  });
+  return sentences.join(' ');
+}
+
+export function isDegenerateStory(story = '') {
+  const text = String(story || '');
+  if (!text.trim()) return true;
+  if ((text.match(/עם/g) || []).length >= 3) return true;
+  if (/המסע מתחיל ב/.test(text) && !/[.!?][^.!?]*[.!?]/.test(text.replace('המסע מתחיל ב', ''))) return true;
+  return false;
+}
+
 export function authorWeaveStory(items = []) {
-  const story = authorWeaveStoryCompressed(items);
-  if (!story || !Array.isArray(items)) return story;
-  const nodes = [];
-  const seen = new Set();
-  for (const item of items) {
-    const node = extractStationNode(item);
-    if (node && !seen.has(node.label)) { seen.add(node.label); nodes.push(node); }
-  }
-  if (nodes.length >= 2 && !validateStoryOrder(story, nodes.map(n => n.label))) {
-    return orderedStationStory(nodes);
-  }
-  return story;
+  if (!Array.isArray(items) || items.length === 0) return '';
+  return journeyStationStory(items);
 }
 
 let lastStoryReasoning = '';
@@ -649,23 +709,23 @@ export async function authorWeaveStoryWithGemini(items = []) {
   }
   if (nodes.length < 2) return fallback;
 
-  const maxWords = Math.min(18, Math.max(9, nodes.length * 3 + 2));
+  const maxWords = Math.min(160, Math.max(40, nodes.length * 22));
 
-  const prompt = `אתה "הסופר" (The Author) — אמן תפירת סיפורי זיכרון קצרים ובלתי נשכחים בעברית.
-קיבלת את רשימת העוגנים החזותיים שנבחרו בארמון הזיכרון (בסדר התחנות):
+  const prompt = `אתה "הסופר" — מספר סיפורי דרך לארמון זיכרון בעברית.
+קיבלת את תחנות הארמון בסדר המסע (עוגן חזותי לכל פריט):
 ${nodes.map((n, i) => `${i + 1}. ${n}`).join('\n')}
 
-חוקי ברזל מוחלטים:
-1. **סדר תחנות קדוש:** העוגנים חייבים להופיע בדיוק בסדר הרשימה. עד 5 תחנות — משפט אחד (עד ${maxWords} מילים). 6+ תחנות — 2–3 משפטים, כל משפט 3–4 תחנות עוקבות, בלי ערבוב.
-2. **חובה לשלב את כל ${nodes.length} העוגנים** בתוך המשפט בצורה טבעית ומזוהה (מותר להטות דקדוקית או להוסיף אותיות יחס ב/ל/מ/ה/ו, אבל אסור להשמיט אף עוגן!).
-3. **איסור מוחלט על "רשימת מכולת" או שרשור פעלים מכני** (אסור: "הוא לקח את X, בדק את Y, סידר את Z").
-4. **איסור מוחלט להמציא דמות או חיה שלא הופיעה בעוגנים!** (למשל אסור להמציא "חתול רחוב" או "ילד" אם הם לא ברשימה — זה מוסיף עוגן מזויף לזיכרון!). אם יש דמות/חיה בעוגנים — היא הגיבור; אם אין — כתוב בגוף ראשון קצר וחי ("תלשתי...", "שחיתי...") או הפוך אחד מהחפצים לנושא פעיל.
-5. **עברית טבעית, תקנית ומדויקת** (אותיות עבריות א-ת בלבד — אסור לערבב אותיות זרות, ללא אימוג'ים, ללא מירכאות מיותרות).
+חוקי ברזל:
+1. **סיפור אמיתי, תחנה אחר תחנה, בדיוק בסדר.** משפט אחד לכל תחנה, עד ${maxWords} מילים בסך הכול.
+2. בכל תחנה **פעולה חזותית מוזרה ובלתי נשכחת** של העוגן (רוקד, מתנפח, נופל מהתקרה, שר, מתפוצץ בקונפטי), שמסתיימת במעבר אל העוגן הבא.
+3. **אסור** לדחוס שמות עצם לשרשרת, אסור "עם... עם... עם...", אסור רשימת מכולת ואסור "הוא לקח את X ונשא את Y".
+4. כל העוגנים מופיעים בשמם ובסדרם. אסור להמציא דמות שלא ברשימה; המספר הוא אתה, המטייל בארמון.
+5. עברית תקינה וקולחת, אותיות עבריות בלבד, בלי אימוג'ים.
 
 החזר אך ורק JSON תקין:
 {
-  "reasoning": "משפט קצר (8-12 מילים) איך לשזור את כל העוגנים בצורה טבעית בלי להמציא דמויות חיצוניות",
-  "story": "המשפט העלילתי המהודק בעברית בלבד."
+  "reasoning": "משפט קצר איך כל תחנה מובילה לבאה",
+  "story": "סיפור הדרך המלא בעברית."
 }`;
 
   const models = ['gemini-3.5-flash', 'gemini-3.5-flash-lite', 'gemini-flash-lite-latest', 'gemini-3.8-flash'];
@@ -694,7 +754,7 @@ ${nodes.map((n, i) => `${i + 1}. ${n}`).join('\n')}
             const story = String(parsed.story || '').replace(/\s+/g, ' ').trim();
             // ולידציה: טקסט עברי נקי ללא אותיות זרות (ערבית/קירילית/סינית) ולא ארוך מדי
             const hasForeignScript = /[\u0400-\u04FF\u0600-\u06FF\u4E00-\u9FFF]/.test(story);
-            if (!hasForeignScript && story.length >= 8 && story.length <= 400 && /[\u0590-\u05FF]/.test(story) && validateStoryOrder(story, nodes)) {
+            if (!hasForeignScript && story.length >= 8 && story.length <= 1400 && /[\u0590-\u05FF]/.test(story) && validateStoryOrder(story, nodes) && !isDegenerateStory(story)) {
               lastStoryReasoning = String(parsed.reasoning || '').trim();
               return story.endsWith('.') || story.endsWith('!') ? story : `${story}.`;
             }

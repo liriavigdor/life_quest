@@ -83,6 +83,11 @@ export function extractTaskBranchKeyword(rawText = '') {
   if (/(?:מזוודה|מזוודת)/.test(lowerRaw)) return 'מזוודה';
   if (/(?:שמפו)/.test(lowerRaw)) return 'שמפו';
   if (/(?:עגבניות|עגבנייה)/.test(lowerRaw)) return 'עגבניות';
+  if (/(?:משקפי\s+שמש)/.test(lowerRaw)) return 'משקפי שמש';
+  if (/(?:בלוטות)/.test(lowerRaw)) return 'בלוטות';
+  if (/(?:קרש\s+גיהוץ)/.test(lowerRaw)) return 'גיהוץ';
+  if (/(?:בקבוק\s+קרם)/.test(lowerRaw)) return 'קרם הגנה';
+  if (/(?:צרור\s+מפתחות|מפתחות)/.test(lowerRaw)) return 'מפתחות';
   if (/(?:קרם\s+הגנה)/.test(lowerRaw)) return 'קרם הגנה';
   if (/(?:מטען)/.test(lowerRaw)) return 'מטען';
   if (/(?:נייר\s+טואלט)/.test(lowerRaw)) return 'היגיינה';
@@ -631,6 +636,46 @@ ${taskListBlock}
 
 const MAX_CANDIDATES_PER_STATION = 3;
 
+// הסבר־חשיפה דטרמיניסטי (תיקון חי 21.12): כל תחנה חייבת משפט חשיפה
+// מתחת לתמונה. אם למאגר אין הסבר שמור, נוצר משפט חד מהשידוך עצמו —
+// לעולם לא ריק, ולעולם לא מתנצל.
+const REVEALING_PAIRS = [
+  [/דרקולה/, /שיניים/, 'ניבי דרקולה חושפים מיד את השיניים.'],
+  [/גשר/, /קשר|חברים/, 'גשר מחבר שתי נקודות — כך גם חידוש קשר.'],
+  [/לחיצת ידיים/, /קשר|חברים|אמון/, 'לחיצת ידיים פותחת מחדש את הקשר.'],
+  [/סוניק/, /תספורת|מספרה/, 'קוצי סוניק צועקים: זמן לתספורת.'],
+  [/פיקאצ/, /חשמל|מטען|סולל/, 'לחיי פיקאצ׳ו פורקות חשמל — זמן לטעון.'],
+  [/מריו/, /אינסטלטור|סתימה|ברז/, 'מריו האינסטלטור כבר בדרך לצינור.'],
+  [/מנעול/, /מפתח|סוד/, 'המנעול מחכה למפתח שיפתח אותו.'],
+  [/ענן/, /גיבוי/, 'הענן שומר עותק מכל מה שחשוב.'],
+  [/מעטפה/, /מייל|דואר/, 'המעטפה המכונפת כבר עפה אל היעד.'],
+  [/מקרן/, /מצגת/, 'אור המקרן מדליק את המצגת על המסך.'],
+  [/שעון חול/, /מבחן|זמן/, 'החול אוזל — המבחן מתקרב.'],
+  [/מגהץ|קרש גיהוץ/, /גיהוץ|חולצה/, 'המגהץ מחליק כל קמט בחולצה.'],
+  [/משקפי שמש/, /שמש|קרם הגנה|חוף/, 'משקפי השמש מסמנים יום של שמש והגנה.'],
+  [/בקבוק קרם/, /קרם/, 'בקבוק הקרם מוכן למריחה לפני השמש.'],
+  [/צרור מפתחות|מנעול ומפתח/, /מפתח/, 'צרור המפתחות מצלצל — הדלת תיפתח.'],
+];
+export function revealingExplanation(anchorName = '', itemTitle = '', stored = '') {
+  const cleanStored = String(stored || '').trim();
+  if (cleanStored) return cleanStored;
+  const anchor = String(anchorName || '').trim();
+  const item = String(itemTitle || '').trim();
+  if (!anchor) return '';
+  for (const [aRx, iRx, text] of REVEALING_PAIRS) {
+    if (aRx.test(anchor) && iRx.test(item)) return text;
+  }
+  if (anchor === item || item.includes(anchor) || anchor.includes(item)) {
+    const fem = /(ה|ת|ות)$/.test(anchor.split(/\s+/)[0] || '');
+    return `${anchor} ${fem ? 'מופיעה' : 'מופיע'} בגדול בתחנה — אי אפשר לפספס ${fem ? 'אותה' : 'אותו'}.`;
+  }
+  return `${anchor} הוא הסימן החזותי: רואים אותו, ונזכרים מיד ב${item}.`;
+}
+
+export function isPlaceholderImage(imageUrl = '') {
+  return !imageUrl || String(imageUrl).startsWith('data:image/svg') || /placeholder/i.test(String(imageUrl));
+}
+
 // ============================================================================
 // עובד 1: מומחה עוגנים וסריקת ענפים (Agent 1: Branch Search)
 // ============================================================================
@@ -650,6 +695,25 @@ export async function agent1ExtractBranchesAndSearch(taskText = '', options = {}
   const branchCandidates = [];
   const seenUrls = new Set();
 
+  // תיקון חי 21.12: פריט קונקרטי שיש לו תמונת שורש מדויקת במאגר
+  // (משקפי שמש, קרש גיהוץ, צרור מפתחות) מקבל אותה ראשונה. מצב ענפים
+  // פסל את החפץ עצמו ודחף חלופות מוזרות (בקבוק קרם הגנה למשקפי שמש).
+  const exactRootHits = findBestUserImagesForTask(cleanTask, 3, { mode: 'roots', minScore: 300 });
+  for (const hit of exactRootHits) {
+    if (branchCandidates.length >= maxCandidates) break;
+    if (hit && hit.imageUrl && !isPlaceholderImage(hit.imageUrl) && isStrongRootMatch(cleanTask, hit) && !seenUrls.has(hit.imageUrl) && !isAssociationDisliked(cleanTask, hit.imageUrl)) {
+      seenUrls.add(hit.imageUrl);
+      branchCandidates.push({
+        anchorName: hit.title || cleanTask,
+        imageUrl: hit.imageUrl,
+        emoji: hit.emoji || '⭐',
+        explanation: revealingExplanation(hit.title || cleanTask, cleanTask, hit.explanation),
+        fromPool: true,
+        source: 'exact_root'
+      });
+    }
+  }
+
   // סוכן 1 סורק את המאגר לפי ענפים מדויקים בלבד (minScore: 220 מונע זליגת מילים נרדפות חלשות כמו משאית -> רמזור!)
   const userMatchesBranch = findBestUserImagesForTask(branchKeyword, maxCandidates, { mode: 'branches', minScore: 220 });
   const userMatchesFull = branchKeyword !== cleanTask ? findBestUserImagesForTask(cleanTask, maxCandidates, { mode: 'branches', minScore: 220 }) : [];
@@ -664,7 +728,7 @@ export async function agent1ExtractBranchesAndSearch(taskText = '', options = {}
           anchorName: userMatch.title || branchKeyword,
           imageUrl: userMatch.imageUrl,
           emoji: userMatch.emoji || '⭐',
-          explanation: userMatch.explanation || '', // הסבר דטרמיניסטי שמור מהמאגר או ריק אם לא הוגדר
+          explanation: revealingExplanation(userMatch.title || branchKeyword, cleanTask, userMatch.explanation),
           fromPool: true,
           source: 'user_approved'
         });
@@ -692,7 +756,7 @@ export async function agent1ExtractBranchesAndSearch(taskText = '', options = {}
               anchorName: m.title || lemma,
               imageUrl: m.imageUrl,
               emoji: m.emoji || '⭐',
-              explanation: '',
+              explanation: revealingExplanation(m.title || lemma, cleanTask, m.explanation),
               fromPool: true,
               source: 'frugal_root_lemma'
             });
@@ -720,7 +784,7 @@ export async function agent1ExtractBranchesAndSearch(taskText = '', options = {}
             anchorName: assoc.anchorName,
             imageUrl: assoc.imageUrl,
             emoji: assoc.emoji || '⭐',
-            explanation: assoc.explanation || '',
+            explanation: revealingExplanation(assoc.anchorName, cleanTask, assoc.explanation),
             fromPool: true,
             source: 'catalog_branch'
           });
@@ -748,7 +812,7 @@ export async function agent1ExtractBranchesAndSearch(taskText = '', options = {}
               anchorName: m.title || syn,
               imageUrl: m.imageUrl,
               emoji: m.emoji || '⭐',
-              explanation: '', // עוגן דטרמיניסטי טהור מהמאגר - 0 רעש
+              explanation: revealingExplanation(m.title || syn, cleanTask, m.explanation),
               fromPool: true,
               source: 'thesaurus_synonym'
             });
@@ -796,7 +860,7 @@ export async function agent1ExtractBranchesAndSearch(taskText = '', options = {}
               anchorName: hit.title || candidateAssoc.anchorName,
               imageUrl: hit.imageUrl,
               emoji: candidateAssoc.emoji || hit.emoji || '⭐',
-              explanation: candidateAssoc.explanation || '',
+              explanation: revealingExplanation(hit.title || candidateAssoc.anchorName, cleanTask, candidateAssoc.explanation),
               fromPool: true,
               source: 'in_palace_ai_match'
             });
@@ -858,7 +922,7 @@ export async function agent2SearchRootAndCompleteFromWeb(agent1Result, rawTaskTe
         anchorName: repoHit.title || assoc.anchorName,
         imageUrl: repoHit.imageUrl,
         emoji: assoc.emoji || '⭐',
-        explanation: assoc.explanation || '',
+        explanation: revealingExplanation(repoHit.title || assoc.anchorName, cleanTask, assoc.explanation),
         fromPool: true,
         source: 'in_palace_ai_match'
       });
@@ -890,7 +954,7 @@ export async function agent2SearchRootAndCompleteFromWeb(agent1Result, rawTaskTe
           anchorName: best.title || cleanTask,
           imageUrl: best.imageUrl,
           emoji: best.emoji || '⭐',
-          explanation: '',
+          explanation: revealingExplanation(best.title || taskText, taskText, best.explanation),
           fromPool: true,
           source: 'thematic_pool_fallback'
         });
@@ -969,7 +1033,7 @@ export async function agent2SearchRootAndCompleteFromWeb(agent1Result, rawTaskTe
           anchorName: missingAssoc.anchorName,
           imageUrl: finalImageUrl,
           emoji: missingAssoc.emoji || '🌐',
-          explanation: missingAssoc.explanation || '',
+          explanation: revealingExplanation(missingAssoc.anchorName, cleanTask, missingAssoc.explanation),
           englishQuery: missingAssoc.englishQuery || '',
           fromPool: finalImageUrl.includes('/staged_images/pool/'),
           source: finalImageUrl.includes('/staged_images/pool/') ? 'ingested_permanent' : 'web_search'
@@ -1197,9 +1261,11 @@ export async function processTaskListWithSynergy(rawItems = []) {
       imageUrl: primary.imageUrl,
       celebrationImage: primary.imageUrl,
       emoji: primary.emoji || '⭐',
-      story: primary.explanation || '',
-      explanation: primary.explanation || '',
-      hasRepositoryImage: Boolean(primary.imageUrl && !primary.imageUrl.startsWith('data:image/svg')),
+      story: revealingExplanation(primary.anchorName, taskText, primary.explanation),
+      explanation: revealingExplanation(primary.anchorName, taskText, primary.explanation),
+      hasRepositoryImage: Boolean(primary.imageUrl && !isPlaceholderImage(primary.imageUrl)),
+      isDraftAnchor: isPlaceholderImage(primary.imageUrl),
+      imageStatus: isPlaceholderImage(primary.imageUrl) ? 'placeholder_spec_only' : 'ready',
       candidates,
       currentCandidateIndex: chosenIdx,
       weakAnchor: Boolean(assignment && assignment.weak),
@@ -1285,7 +1351,7 @@ export async function processTaskListChronologically(rawItems = [], {
           anchorName: best.title || taskText,
           imageUrl: best.imageUrl,
           emoji: best.emoji || '⭐',
-          explanation: '',
+          explanation: revealingExplanation(best.title || taskText, taskText, best.explanation),
           fromPool: true,
           source: 'thematic_pool_fallback'
         }];
@@ -1316,9 +1382,11 @@ export async function processTaskListChronologically(rawItems = [], {
       imageUrl: primary.imageUrl,
       celebrationImage: primary.imageUrl,
       emoji: primary.emoji || '⭐',
-      story: primary.explanation || '',
-      explanation: primary.explanation || '',
-      hasRepositoryImage: Boolean(primary.imageUrl && !primary.imageUrl.startsWith('data:image/svg')),
+      story: revealingExplanation(primary.anchorName, taskText, primary.explanation),
+      explanation: revealingExplanation(primary.anchorName, taskText, primary.explanation),
+      hasRepositoryImage: Boolean(primary.imageUrl && !isPlaceholderImage(primary.imageUrl)),
+      isDraftAnchor: isPlaceholderImage(primary.imageUrl),
+      imageStatus: isPlaceholderImage(primary.imageUrl) ? 'placeholder_spec_only' : 'ready',
       candidates: [primary],
       currentCandidateIndex: 0,
       aiReasoning: agent1Result.aiReasoning || '',
@@ -1367,6 +1435,34 @@ export async function processTaskListChronologically(rawItems = [], {
       }
     }
   }
+
+  // תיקון חי 21.12: אחרי העשרת החלופות משבצים מחדש את העוגן הראשי
+  // בכל תחנה (נדיר־קודם, בלי כפילות שורש ובלי סילואטה סמוכה זהה).
+  // קודם העוגן של Pass 1 נשאר ראשי לנצח, גם כשהגיעה חלופה טובה יותר.
+  try {
+    const assignments = assignAnchorsToList(
+      stations.map(st => ({ candidates: diversifyCandidates(st.candidates || [], MAX_CANDIDATES_PER_STATION) }))
+    );
+    assignments.forEach((assignment, i) => {
+      const st = stations[i];
+      const chosen = assignment && assignment.chosen;
+      if (!st || !chosen || !chosen.imageUrl) return;
+      const rest = (st.candidates || []).filter(c => c.imageUrl !== chosen.imageUrl);
+      st.candidates = [chosen, ...rest].slice(0, MAX_CANDIDATES_PER_STATION);
+      st.currentCandidateIndex = 0;
+      st.associationWord = chosen.anchorName || st.associationWord;
+      st.imageUrl = chosen.imageUrl;
+      st.celebrationImage = chosen.imageUrl;
+      st.emoji = chosen.emoji || st.emoji;
+      st.explanation = revealingExplanation(chosen.anchorName, st.title, chosen.explanation);
+      st.story = st.explanation;
+      st.hasRepositoryImage = !isPlaceholderImage(chosen.imageUrl);
+      st.isDraftAnchor = isPlaceholderImage(chosen.imageUrl);
+      st.imageStatus = st.isDraftAnchor ? 'placeholder_spec_only' : 'ready';
+      st.weakAnchor = Boolean(assignment.weak);
+      if (typeof onStationReady === 'function') onStationReady(st, i, [...stations]);
+    });
+  } catch (_) {}
 
   // בסיום כל התחנות והחלופות — אורגים את סיפור הדרך הסופי של "הסופר"
   const grandFinaleStory = await weavePalaceStoryAsync(stations);
