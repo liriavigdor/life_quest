@@ -31,7 +31,10 @@ export const CURATED_USER_REPOSITORY_SEED = [
       "אלוף",
       "חוג",
       "משחק",
-      "מלך"
+      "מלך",
+      "אסטרטגיה",
+      "החלטה",
+      "מתמטיקה"
     ],
     "association": "שחמט, לוח, אלוף, חוג",
     "domain": "daily_life",
@@ -51,7 +54,10 @@ export const CURATED_USER_REPOSITORY_SEED = [
       "דפים",
       "צילום",
       "מרצה",
-      "אוניברסיטה"
+      "אוניברסיטה",
+      "מסמכים",
+      "סריקה",
+      "תיקיות"
     ],
     "association": "סמינריון, הדפסה, דפים, צילום",
     "domain": "daily_life",
@@ -71,7 +77,11 @@ export const CURATED_USER_REPOSITORY_SEED = [
       "צ'ק",
       "הפקדה",
       "חיסכון",
-      "אוצר"
+      "אוצר",
+      "סוד",
+      "פנסיה",
+      "אמון",
+      "הבטחה"
     ],
     "association": "בנק, כסף, צ'ק, הפקדה",
     "domain": "daily_life",
@@ -231,7 +241,8 @@ export const CURATED_USER_REPOSITORY_SEED = [
       "דלק",
       "תדלוק",
       "משאבה",
-      "פקק דלק"
+      "פקק דלק",
+      "רכב"
     ],
     "association": "סולר, דיזל, דלק, תדלוק, משאבה",
     "domain": "daily_life",
@@ -251,7 +262,8 @@ export const CURATED_USER_REPOSITORY_SEED = [
       "בטיחות",
       "בדיקה",
       "בלמים",
-      "זהירות"
+      "זהירות",
+      "עבודה"
     ],
     "association": "טסט, רכב, בטיחות, בדיקה",
     "domain": "daily_life",
@@ -270,7 +282,8 @@ export const CURATED_USER_REPOSITORY_SEED = [
       "חגיגה",
       "מתנה",
       "מסיבה",
-      "ילדים"
+      "ילדים",
+      "בלונים"
     ],
     "association": "יום הולדת, חגיגה, מתנה, מסיבה",
     "domain": "daily_life",
@@ -308,7 +321,10 @@ export const CURATED_USER_REPOSITORY_SEED = [
       "שביל",
       "הרים",
       "מקלות",
-      "שקיעה"
+      "שקיעה",
+      "הר",
+      "טיול",
+      "דרך"
     ],
     "association": "שביל, הרים, מקלות, שקיעה",
     "domain": "daily_life",
@@ -327,7 +343,8 @@ export const CURATED_USER_REPOSITORY_SEED = [
       "שיחה",
       "צלצול",
       "תקשורת",
-      "הודעה"
+      "הודעה",
+      "טלפון"
     ],
     "association": "שיחה, צלצול, תקשורת, הודעה",
     "domain": "daily_life",
@@ -365,7 +382,10 @@ export const CURATED_USER_REPOSITORY_SEED = [
       "פטיש",
       "שופטים",
       "אשם",
-      "אשמים"
+      "אשמים",
+      "משפט",
+      "חוזה",
+      "אשמה"
     ],
     "association": "פטיש, שופטים, אשם, אשמים",
     "domain": "daily_life",
@@ -383,7 +403,8 @@ export const CURATED_USER_REPOSITORY_SEED = [
     "keywords": [
       "מאשימה",
       "אשם",
-      "אשמה"
+      "אשמה",
+      "טעות"
     ],
     "association": "מאשימה, אשם, אשמה",
     "domain": "daily_life",
@@ -400,7 +421,8 @@ export const CURATED_USER_REPOSITORY_SEED = [
     "imageUrl": "/staged_images/pool/mickey_mouse_v3.jpg",
     "keywords": [
       "ילדים",
-      "פארק"
+      "פארק",
+      "גן"
     ],
     "association": "ילדים, פארק",
     "domain": "daily_life",
@@ -418,7 +440,10 @@ export const CURATED_USER_REPOSITORY_SEED = [
     "keywords": [
       "פוקימון",
       "חשמל",
-      "משחק"
+      "משחק",
+      "חשמלאי",
+      "מטען",
+      "סוללות"
     ],
     "association": "פוקימון, חשמל, משחק",
     "domain": "daily_life",
@@ -639,7 +664,10 @@ export const CURATED_USER_REPOSITORY_SEED = [
       "דב",
       "דבש",
       "יער",
-      "חברים"
+      "חברים",
+      "ילדים",
+      "הורים",
+      "אמא"
     ],
     "association": "דב, דבש, יער, חברים",
     "domain": "daily_life",
@@ -656,7 +684,9 @@ export const CURATED_USER_REPOSITORY_SEED = [
     "imageUrl": "/staged_images/pool/hello_kitty.jpg",
     "keywords": [
       "חתול",
-      "ילדות"
+      "ילדות",
+      "ילדים",
+      "גן"
     ],
     "association": "חתול, ילדות",
     "domain": "daily_life",
@@ -694,7 +724,10 @@ export const CURATED_USER_REPOSITORY_SEED = [
       "שיניים",
       "שיננית",
       "עטלף",
-      "תחפושת"
+      "תחפושת",
+      "בדיקת דם",
+      "דם",
+      "עישון"
     ],
     "association": "שיניים, שיננית, עטלף, תחפושת",
     "domain": "daily_life",
@@ -713,7 +746,10 @@ export const CURATED_USER_REPOSITORY_SEED = [
       "כושר",
       "זעם",
       "הובלות",
-      "שרירים"
+      "שרירים",
+      "אימון",
+      "לחץ",
+      "עישון"
     ],
     "association": "כושר, זעם, הובלות, שרירים",
     "domain": "daily_life",
@@ -903,7 +939,8 @@ export const CURATED_USER_REPOSITORY_SEED = [
       "מלח",
       "נוצות",
       "רוגז",
-      "ספינה"
+      "ספינה",
+      "ברווז"
     ],
     "association": "מלח, נוצות, רוגז, ספינה",
     "domain": "daily_life",
@@ -959,7 +996,8 @@ export const CURATED_USER_REPOSITORY_SEED = [
       "תרד",
       "מקטרת",
       "עוגן",
-      "שרירים"
+      "שרירים",
+      "אימון"
     ],
     "association": "תרד, מקטרת, עוגן, שרירים",
     "domain": "daily_life",
@@ -1035,7 +1073,9 @@ export const CURATED_USER_REPOSITORY_SEED = [
       "קוסם",
       "זקן",
       "חוכמה",
-      "ספר"
+      "ספר",
+      "חכמה",
+      "סיפור"
     ],
     "association": "קוסם, זקן, חוכמה, ספר",
     "domain": "daily_life",
@@ -1261,7 +1301,9 @@ export const CURATED_USER_REPOSITORY_SEED = [
     "keywords": [
       "הגנה",
       "אבנים",
-      "מבצר"
+      "מבצר",
+      "חומה",
+      "חומות"
     ],
     "association": "הגנה, אבנים, מבצר",
     "domain": "daily_life",
@@ -1346,7 +1388,8 @@ export const CURATED_USER_REPOSITORY_SEED = [
       "קשר",
       "לחדש קשר",
       "לפתח קשרים",
-      "חברים"
+      "חברים",
+      "גשר"
     ],
     "association": "חיבור, קשר, לחדש קשר, מעבר, סן פרנסיסקו",
     "contextExplanations": {
@@ -1503,7 +1546,9 @@ export const CURATED_USER_REPOSITORY_SEED = [
       "קרח",
       "קוטב",
       "שלג",
-      "כפור"
+      "כפור",
+      "חורף",
+      "קור"
     ],
     "association": "קרח, קוטב, שלג, כפור",
     "domain": "daily_life",
@@ -1541,7 +1586,9 @@ export const CURATED_USER_REPOSITORY_SEED = [
       "המזרח הרחוק",
       "מקדש",
       "שלווה",
-      "אדריכלות"
+      "אדריכלות",
+      "הר",
+      "טיול"
     ],
     "association": "המזרח הרחוק, מקדש, שלווה, אדריכלות",
     "domain": "daily_life",
@@ -1559,7 +1606,9 @@ export const CURATED_USER_REPOSITORY_SEED = [
     "keywords": [
       "חוף",
       "ים",
-      "אור"
+      "אור",
+      "אורות",
+      "חלון"
     ],
     "association": "חוף, ים, אור",
     "domain": "daily_life",
@@ -1653,7 +1702,10 @@ export const CURATED_USER_REPOSITORY_SEED = [
       "החלטה",
       "ייעוץ",
       "פסל",
-      "מחשבה"
+      "מחשבה",
+      "בעיה",
+      "רעיון",
+      "ריכוז"
     ],
     "association": "החלטה, ייעוץ, פסל, מחשבה",
     "domain": "daily_life",
@@ -1690,7 +1742,8 @@ export const CURATED_USER_REPOSITORY_SEED = [
       "ריקוד",
       "הופעה",
       "חוג",
-      "אימון"
+      "אימון",
+      "מסיבה"
     ],
     "association": "ריקוד, הופעה, חוג, אימון",
     "domain": "daily_life",
@@ -1805,7 +1858,8 @@ export const CURATED_USER_REPOSITORY_SEED = [
       "שינה",
       "נוצות",
       "רוגע",
-      "מנוחה"
+      "מנוחה",
+      "חלום"
     ],
     "association": "שינה, נוצות, רוגע, מנוחה",
     "domain": "daily_life",
@@ -1843,7 +1897,8 @@ export const CURATED_USER_REPOSITORY_SEED = [
       "מנורה",
       "חנוכה",
       "זהב",
-      "אור"
+      "אור",
+      "חג"
     ],
     "association": "מנורה, חנוכה, זהב, אור",
     "domain": "daily_life",
@@ -1902,7 +1957,9 @@ export const CURATED_USER_REPOSITORY_SEED = [
       "תאורה",
       "המצאה",
       "חשמלאי",
-      "חשמל"
+      "חשמל",
+      "נורות",
+      "ניצוץ"
     ],
     "association": "אור, רעיון, תאורה, המצאה",
     "domain": "daily_life",
@@ -1921,7 +1978,9 @@ export const CURATED_USER_REPOSITORY_SEED = [
       "זהב",
       "כסף",
       "חיסכון",
-      "יהלומים"
+      "יהלומים",
+      "פנסיה",
+      "סוד"
     ],
     "association": "זהב, כסף, חיסכון, יהלומים",
     "domain": "daily_life",
@@ -1940,7 +1999,10 @@ export const CURATED_USER_REPOSITORY_SEED = [
       "אלומה",
       "ספינה",
       "חוף",
-      "ניווט"
+      "ניווט",
+      "אור",
+      "אורות",
+      "חלון"
     ],
     "association": "אלומה, ספינה, חוף, ניווט",
     "domain": "daily_life",
@@ -1959,7 +2021,8 @@ export const CURATED_USER_REPOSITORY_SEED = [
       "חיפוש",
       "בדיקה",
       "חקירה",
-      "בלש"
+      "בלש",
+      "מפה"
     ],
     "association": "חיפוש, בדיקה, חקירה, בלש",
     "domain": "daily_life",
@@ -1978,7 +2041,8 @@ export const CURATED_USER_REPOSITORY_SEED = [
       "מוסך",
       "תיקון",
       "בורג",
-      "כלים"
+      "כלים",
+      "מפתחות"
     ],
     "association": "מוסך, תיקון, בורג, כלים",
     "domain": "daily_life",
@@ -1997,7 +2061,11 @@ export const CURATED_USER_REPOSITORY_SEED = [
       "בנק",
       "חיסכון",
       "דולר",
-      "משכורת"
+      "משכורת",
+      "הלוואה",
+      "כסף",
+      "מחירים",
+      "מנוי"
     ],
     "association": "בנק, חיסכון, דולר, משכורת",
     "domain": "daily_life",
@@ -2016,7 +2084,8 @@ export const CURATED_USER_REPOSITORY_SEED = [
       "בועה",
       "רעיון",
       "דיבור",
-      "קומיקס"
+      "קומיקס",
+      "מחשבה"
     ],
     "association": "בועה, רעיון, דיבור, קומיקס",
     "domain": "daily_life",
@@ -2035,7 +2104,9 @@ export const CURATED_USER_REPOSITORY_SEED = [
       "אהבה",
       "פרידה",
       "כאב",
-      "רגש"
+      "רגש",
+      "סליחה",
+      "רגשות"
     ],
     "association": "אהבה, פרידה, כאב, רגש",
     "domain": "daily_life",
@@ -2054,7 +2125,9 @@ export const CURATED_USER_REPOSITORY_SEED = [
       "מכונה",
       "הגדרות",
       "הנדסה",
-      "מנוע"
+      "מנוע",
+      "גדר",
+      "תקלה"
     ],
     "association": "מכונה, הגדרות, הנדסה, מנוע",
     "domain": "daily_life",
@@ -2111,7 +2184,8 @@ export const CURATED_USER_REPOSITORY_SEED = [
       "יעד",
       "מכירות",
       "הצלחה",
-      "קליעה"
+      "קליעה",
+      "מטרה"
     ],
     "association": "יעד, מכירות, הצלחה, קליעה",
     "domain": "daily_life",
@@ -2128,7 +2202,9 @@ export const CURATED_USER_REPOSITORY_SEED = [
     "imageUrl": "/staged_images/pool/authentic_item_165_מד_חום_של_כספית_מתפוצץ_למעלה__מסמל.jpg",
     "keywords": [
       "טמפרטורה",
-      "אש"
+      "אש",
+      "חום",
+      "מדחום"
     ],
     "association": "טמפרטורה, אש",
     "domain": "daily_life",
@@ -2147,7 +2223,9 @@ export const CURATED_USER_REPOSITORY_SEED = [
       "זמן",
       "דקות",
       "גרגרים",
-      "מדד"
+      "מדד",
+      "סבלנות",
+      "מבחן"
     ],
     "association": "זמן, דקות, גרגרים, מדד",
     "domain": "daily_life",
@@ -2242,7 +2320,9 @@ export const CURATED_USER_REPOSITORY_SEED = [
       "אבטחה",
       "כספת",
       "סיסמה",
-      "סוד"
+      "סוד",
+      "מנעול",
+      "מפתחות"
     ],
     "association": "נעילה, אבטחה, כספת, סיסמה",
     "domain": "daily_life",
@@ -2318,7 +2398,8 @@ export const CURATED_USER_REPOSITORY_SEED = [
       "ספק",
       "תעלומה",
       "בלבול",
-      "תהייה"
+      "תהייה",
+      "שאלה"
     ],
     "association": "ספק, תעלומה, בלבול, תהייה",
     "domain": "daily_life",
@@ -2412,7 +2493,10 @@ export const CURATED_USER_REPOSITORY_SEED = [
       "אירוע",
       "חליפה",
       "אלגנטי",
-      "חתונה"
+      "חתונה",
+      "גינה",
+      "פרחים",
+      "אביב"
     ],
     "association": "אירוע, חליפה, אלגנטי, חתונה",
     "domain": "daily_life",
@@ -2449,7 +2533,11 @@ export const CURATED_USER_REPOSITORY_SEED = [
       "רומנטיקה",
       "חיצים",
       "לבבות",
-      "התאהבות"
+      "התאהבות",
+      "אהבה",
+      "דייט",
+      "תודה",
+      "רגשות"
     ],
     "association": "רומנטיקה, חיצים, לבבות, התאהבות",
     "domain": "daily_life",
@@ -2487,7 +2575,9 @@ export const CURATED_USER_REPOSITORY_SEED = [
       "בילוש",
       "ראיות",
       "זיהוי",
-      "חקירה"
+      "חקירה",
+      "תעודת זהות",
+      "אבטחת מידע"
     ],
     "association": "בילוש, ראיות, זיהוי, חקירה",
     "domain": "daily_life",
@@ -2563,7 +2653,9 @@ export const CURATED_USER_REPOSITORY_SEED = [
       "מודעות",
       "פתק",
       "תזכורת",
-      "לוח"
+      "לוח",
+      "משרד",
+      "עבודה"
     ],
     "association": "מודעות, פתק, תזכורת, לוח",
     "domain": "daily_life",
@@ -2620,7 +2712,8 @@ export const CURATED_USER_REPOSITORY_SEED = [
       "עתיד",
       "כישוף",
       "נבואה",
-      "קוסמת"
+      "קוסמת",
+      "החלטה"
     ],
     "association": "עתיד, כישוף, נבואה, קוסמת",
     "domain": "daily_life",
@@ -2659,7 +2752,8 @@ export const CURATED_USER_REPOSITORY_SEED = [
       "טאטוא",
       "מכשפה",
       "אבק",
-      "יעה"
+      "יעה",
+      "ניקיון"
     ],
     "association": "טאטוא, מכשפה, אבק, יעה",
     "domain": "daily_life",
@@ -2719,7 +2813,14 @@ export const CURATED_USER_REPOSITORY_SEED = [
       "דפים",
       "ספרים",
       "שיעור",
-      "דף חדש"
+      "דף חדש",
+      "ספר",
+      "סיפור",
+      "אנגלית",
+      "שפה",
+      "מאמר",
+      "היסטוריה",
+      "בר מצווה"
     ],
     "association": "קריאה, לימודים, אקדמיה, דפים",
     "domain": "daily_life",
@@ -2738,7 +2839,10 @@ export const CURATED_USER_REPOSITORY_SEED = [
       "מכבסה",
       "חליפה",
       "ארון",
-      "תלייה"
+      "תלייה",
+      "כביסה",
+      "בגדים",
+      "חולצה"
     ],
     "association": "מכבסה, חליפה, ארון, תלייה",
     "domain": "daily_life",
@@ -2795,7 +2899,8 @@ export const CURATED_USER_REPOSITORY_SEED = [
       "לונדון",
       "נסיעה",
       "תחנה",
-      "תיירות"
+      "תיירות",
+      "אוטובוס"
     ],
     "association": "לונדון, נסיעה, תחנה, תיירות",
     "domain": "daily_life",
@@ -3272,7 +3377,12 @@ export const CURATED_USER_REPOSITORY_SEED = [
       "גלגלים",
       "מעקה",
       "קפיצה",
-      "רמפה"
+      "רמפה",
+      "אהבה",
+      "תודה",
+      "פרחים",
+      "רגשות",
+      "הורים"
     ],
     "association": "גלגלים, מעקה, קפיצה, רמפה",
     "domain": "daily_life",
@@ -3462,7 +3572,9 @@ export const CURATED_USER_REPOSITORY_SEED = [
       "משוט",
       "זרם",
       "חתירה",
-      "אגם"
+      "אגם",
+      "נהר",
+      "שחייה"
     ],
     "association": "משוט, זרם, חתירה, אגם",
     "domain": "daily_life",
@@ -3540,7 +3652,8 @@ export const CURATED_USER_REPOSITORY_SEED = [
       "מכונית",
       "פולקסווגן",
       "אספנות",
-      "מוסך"
+      "מוסך",
+      "גינה"
     ],
     "association": "אוטו, רכב, מכונית, פולקסווגן",
     "domain": "daily_life",
@@ -3886,7 +3999,8 @@ export const CURATED_USER_REPOSITORY_SEED = [
       "קור",
       "קפוא",
       "אנטארקטיקה",
-      "חורף"
+      "חורף",
+      "קרח"
     ],
     "association": "קור, קפוא, אנטארקטיקה, חורף",
     "domain": "daily_life",
@@ -3924,7 +4038,8 @@ export const CURATED_USER_REPOSITORY_SEED = [
       "חשמל",
       "סופה",
       "רעם",
-      "חורף"
+      "חורף",
+      "סערה"
     ],
     "association": "חשמל, סופה, רעם, חורף",
     "domain": "daily_life",
@@ -4019,7 +4134,9 @@ export const CURATED_USER_REPOSITORY_SEED = [
       "כתמים",
       "נביחה",
       "גור",
-      "כלב"
+      "כלב",
+      "רצועה",
+      "ווטרינר"
     ],
     "association": "כתמים, נביחה, גור",
     "domain": "daily_life",
@@ -4058,7 +4175,9 @@ export const CURATED_USER_REPOSITORY_SEED = [
       "מעוף",
       "שמיים",
       "גובה",
-      "גולן"
+      "גולן",
+      "עוף",
+      "כנפיים"
     ],
     "association": "מעוף, שמיים, גובה, גולן",
     "domain": "daily_life",
@@ -4208,7 +4327,9 @@ export const CURATED_USER_REPOSITORY_SEED = [
       "יער",
       "שורשים",
       "צל",
-      "טבע"
+      "טבע",
+      "גינה",
+      "זרעים"
     ],
     "association": "יער, שורשים, צל, טבע",
     "domain": "daily_life",
@@ -4245,7 +4366,11 @@ export const CURATED_USER_REPOSITORY_SEED = [
       "אהבה",
       "רומנטיקה",
       "זר",
-      "מתנה"
+      "מתנה",
+      "תודה",
+      "פרחים",
+      "רגשות",
+      "הורים"
     ],
     "association": "אהבה, רומנטיקה, זר, מתנה",
     "domain": "daily_life",
@@ -4321,7 +4446,8 @@ export const CURATED_USER_REPOSITORY_SEED = [
       "זרימה",
       "טבע",
       "טיול",
-      "נהר"
+      "נהר",
+      "מים"
     ],
     "association": "זרימה, טבע, טיול, נהר",
     "domain": "daily_life",
@@ -5230,7 +5356,8 @@ export const CURATED_USER_REPOSITORY_SEED = [
       "בריכה",
       "כלור",
       "צלילה",
-      "מים"
+      "מים",
+      "שחייה"
     ],
     "association": "בריכה, כלור, צלילה, מים",
     "domain": "daily_life",
@@ -5344,7 +5471,8 @@ export const CURATED_USER_REPOSITORY_SEED = [
       "מנוחה",
       "שינה",
       "חופשה",
-      "גינה"
+      "גינה",
+      "מגבת"
     ],
     "association": "מנוחה, שינה, חופשה, גינה",
     "domain": "daily_life",
@@ -6049,7 +6177,8 @@ export const CURATED_USER_REPOSITORY_SEED = [
       "בוקר",
       "השכמה",
       "שינה",
-      "זמן"
+      "זמן",
+      "שעון"
     ],
     "association": "בוקר, השכמה, שינה, זמן",
     "domain": "daily_life",
@@ -6068,7 +6197,8 @@ export const CURATED_USER_REPOSITORY_SEED = [
       "בגדים",
       "ארון",
       "כביסה",
-      "גיהוץ"
+      "גיהוץ",
+      "חולצה"
     ],
     "association": "בגדים, ארון, כביסה, גיהוץ",
     "domain": "daily_life",
@@ -6203,7 +6333,12 @@ export const CURATED_USER_REPOSITORY_SEED = [
       "קניות",
       "לימודים",
       "שיעור",
-      "דף חדש"
+      "דף חדש",
+      "יומן",
+      "סיכום",
+      "משימות",
+      "פרוטוקול",
+      "קורות חיים"
     ],
     "association": "רשימה, כתיבה, קניות, לימודים",
     "domain": "daily_life",
@@ -6652,7 +6787,8 @@ export const CURATED_USER_REPOSITORY_SEED = [
     "keywords": [
       "חתול",
       "בובה",
-      "ילדים"
+      "ילדים",
+      "גן"
     ],
     "association": "חתול, בובה, ילדים",
     "domain": "daily_life",
@@ -6860,7 +6996,9 @@ export const CURATED_USER_REPOSITORY_SEED = [
       "מזומן",
       "בנק",
       "דולרים",
-      "עסקה"
+      "עסקה",
+      "הלוואה",
+      "מחירים"
     ],
     "association": "מזומן, בנק, דולרים, עסקה",
     "domain": "daily_life",
@@ -6879,7 +7017,8 @@ export const CURATED_USER_REPOSITORY_SEED = [
       "עתיד",
       "תחזית",
       "קסם",
-      "זכוכית"
+      "זכוכית",
+      "החלטה"
     ],
     "association": "עתיד, תחזית, קסם, זכוכית",
     "domain": "daily_life",
@@ -6974,7 +7113,9 @@ export const CURATED_USER_REPOSITORY_SEED = [
       "כושר",
       "אימון",
       "משקל",
-      "שרירים"
+      "שרירים",
+      "משקולות",
+      "פיזיותרפיה"
     ],
     "association": "כושר, אימון, משקל, שרירים",
     "domain": "daily_life",
@@ -6993,7 +7134,8 @@ export const CURATED_USER_REPOSITORY_SEED = [
       "זמן",
       "דקות",
       "המתנה",
-      "סבלנות"
+      "סבלנות",
+      "מבחן"
     ],
     "association": "זמן, דקות, המתנה, סבלנות",
     "domain": "daily_life",
@@ -7031,7 +7173,9 @@ export const CURATED_USER_REPOSITORY_SEED = [
       "לולאה",
       "קשר",
       "קשירה",
-      "מערבון"
+      "מערבון",
+      "גבול",
+      "סיכון"
     ],
     "association": "לולאה, קשר, קשירה, מערבון",
     "domain": "daily_life",
@@ -7051,7 +7195,8 @@ export const CURATED_USER_REPOSITORY_SEED = [
       "התקשרות",
       "קשר",
       "צלצול",
-      "חברים"
+      "חברים",
+      "הקשבה"
     ],
     "association": "שיחה, התקשרות, קשר, צלצול",
     "domain": "daily_life",
@@ -7127,7 +7272,8 @@ export const CURATED_USER_REPOSITORY_SEED = [
       "חיפוש",
       "בדיקה",
       "בלש",
-      "חקירה"
+      "חקירה",
+      "מפה"
     ],
     "association": "חיפוש, בדיקה, בלש, חקירה",
     "domain": "daily_life",
@@ -7277,7 +7423,8 @@ export const CURATED_USER_REPOSITORY_SEED = [
     "keywords": [
       "לונדון",
       "שעון",
-      "מגדל"
+      "מגדל",
+      "זמן"
     ],
     "association": "לונדון, שעון, מגדל",
     "domain": "daily_life",
@@ -7336,7 +7483,8 @@ export const CURATED_USER_REPOSITORY_SEED = [
     "keywords": [
       "אמנות",
       "מוזיאון",
-      "שיש"
+      "שיש",
+      "דוד"
     ],
     "association": "אמנות, מוזיאון, שיש",
     "domain": "daily_life",
@@ -7504,7 +7652,8 @@ export const CURATED_USER_REPOSITORY_SEED = [
       "איזון",
       "הרמוניה",
       "ניגודים",
-      "זן"
+      "זן",
+      "סבלנות"
     ],
     "association": "איזון, הרמוניה, ניגודים, זן",
     "domain": "daily_life",
@@ -7717,7 +7866,9 @@ export const CURATED_USER_REPOSITORY_SEED = [
       "ציפור",
       "שמיים",
       "מעוף",
-      "כנפיים"
+      "כנפיים",
+      "עוף",
+      "חופש"
     ],
     "association": "ציפור, שמיים, מעוף, כנפיים",
     "domain": "daily_life",
@@ -7736,7 +7887,9 @@ export const CURATED_USER_REPOSITORY_SEED = [
       "עזרה",
       "הליכה",
       "וטרינר",
-      "טיול"
+      "טיול",
+      "כלב",
+      "רצועה"
     ],
     "association": "עזרה, הליכה, וטרינר, טיול",
     "domain": "daily_life",
@@ -7793,7 +7946,8 @@ export const CURATED_USER_REPOSITORY_SEED = [
       "קור",
       "ים",
       "שלג",
-      "חורף"
+      "חורף",
+      "קרח"
     ],
     "association": "קור, ים, שלג, חורף",
     "domain": "daily_life",
@@ -7848,7 +8002,12 @@ export const CURATED_USER_REPOSITORY_SEED = [
     "keywords": [
       "כדור",
       "אימון",
-      "סל"
+      "סל",
+      "אהבה",
+      "תודה",
+      "פרחים",
+      "רגשות",
+      "הורים"
     ],
     "association": "כדור, אימון, סל",
     "domain": "daily_life",
@@ -8151,7 +8310,10 @@ export const CURATED_USER_REPOSITORY_SEED = [
       "מדיטציה",
       "שלווה",
       "רוגע",
-      "מזרח"
+      "מזרח",
+      "ריכוז",
+      "סבלנות",
+      "איזון"
     ],
     "association": "מדיטציה, שלווה, רוגע, מזרח",
     "domain": "daily_life",
@@ -8246,7 +8408,9 @@ export const CURATED_USER_REPOSITORY_SEED = [
       "הייטק",
       "תוכנה",
       "מסך",
-      "פייתון"
+      "פייתון",
+      "אקסל",
+      "מחשב"
     ],
     "association": "תכנות, הייטק, תוכנה, מסך",
     "domain": "daily_life",
@@ -8265,7 +8429,9 @@ export const CURATED_USER_REPOSITORY_SEED = [
       "זיהוי",
       "משטרה",
       "אבטחה",
-      "חקירה"
+      "חקירה",
+      "תעודת זהות",
+      "אבטחת מידע"
     ],
     "association": "זיהוי, משטרה, אבטחה, חקירה",
     "domain": "daily_life",
@@ -8417,7 +8583,9 @@ export const CURATED_USER_REPOSITORY_SEED = [
       "ווייפיי",
       "רשת",
       "מחשב",
-      "טלפון"
+      "טלפון",
+      "אינטרנט",
+      "אפליקציה"
     ],
     "association": "ווייפיי, רשת, מחשב, טלפון",
     "domain": "daily_life",
@@ -8475,7 +8643,10 @@ export const CURATED_USER_REPOSITORY_SEED = [
       "חוזה",
       "פגישה",
       "עסקים",
-      "עבודה"
+      "עבודה",
+      "אמון",
+      "הבטחה",
+      "חברים"
     ],
     "association": "הסכם, חוזה, פגישה, עסקים, עבודה",
     "domain": "daily_life",
@@ -8614,7 +8785,9 @@ export const CURATED_USER_REPOSITORY_SEED = [
       "אמבטיה",
       "בריכה",
       "מקור",
-      "נוצות"
+      "נוצות",
+      "מים",
+      "מגבת"
     ],
     "association": "אמבטיה, בריכה, מקור, נוצות",
     "domain": "animals_nature",
@@ -8651,7 +8824,9 @@ export const CURATED_USER_REPOSITORY_SEED = [
       "מרק",
       "ראמן",
       "פסטה",
-      "מקלות"
+      "מקלות",
+      "אורז",
+      "תבלינים"
     ],
     "association": "מרק, ראמן, פסטה, מקלות",
     "domain": "daily_life",
@@ -8758,7 +8933,9 @@ export const CURATED_USER_REPOSITORY_SEED = [
       "הוצאות",
       "מספרים",
       "בנק",
-      "לימודים"
+      "לימודים",
+      "מתמטיקה",
+      "חשבון"
     ],
     "association": "תקציב, הוצאות, מספרים, בנק, לימודים",
     "domain": "daily_life",
@@ -8778,7 +8955,11 @@ export const CURATED_USER_REPOSITORY_SEED = [
       "מסמכים",
       "ביטוח",
       "חשבונות",
-      "סדר"
+      "סדר",
+      "קורות חיים",
+      "משרד",
+      "עבודה",
+      "תיקיות"
     ],
     "association": "תיוק, מסמכים, ביטוח, חשבונות, סדר",
     "domain": "daily_life",
@@ -8899,7 +9080,9 @@ export const CURATED_USER_REPOSITORY_SEED = [
       "פגישה",
       "תזכורת",
       "תור",
-      "חופשה"
+      "חופשה",
+      "זמן",
+      "יומן"
     ],
     "association": "תאריך, פגישה, תזכורת, תור, חופשה",
     "domain": "daily_life",
@@ -8920,7 +9103,8 @@ export const CURATED_USER_REPOSITORY_SEED = [
       "משלוח",
       "חשבונות",
       "הודעה",
-      "מייל"
+      "מייל",
+      "דואר"
     ],
     "association": "מכתב, חבילה, משלוח, חשבונות, הודעה",
     "domain": "daily_life",
@@ -8940,7 +9124,8 @@ export const CURATED_USER_REPOSITORY_SEED = [
       "משלוח",
       "דואר",
       "אריזה",
-      "הובלה"
+      "הובלה",
+      "קובץ"
     ],
     "association": "חבילה, משלוח, דואר, אריזה, הובלה",
     "domain": "daily_life",
@@ -8981,7 +9166,8 @@ export const CURATED_USER_REPOSITORY_SEED = [
       "שיחה",
       "ריצה",
       "אימון",
-      "פגישה"
+      "פגישה",
+      "הקשבה"
     ],
     "association": "מוזיקה, שיחה, ריצה, אימון, פגישה",
     "domain": "daily_life",
@@ -9045,7 +9231,9 @@ export const CURATED_USER_REPOSITORY_SEED = [
       "חשמל",
       "תאורה",
       "מנורה",
-      "אור"
+      "אור",
+      "נורות",
+      "חלון"
     ],
     "association": "כיבוי, הדלקה, חשמל, תאורה, מנורה",
     "domain": "daily_life",
@@ -9145,7 +9333,8 @@ export const CURATED_USER_REPOSITORY_SEED = [
       "הרכבה",
       "תיקון",
       "שיפוץ",
-      "קיר"
+      "קיר",
+      "קדיחה"
     ],
     "association": "בנייה, הרכבה, תיקון, שיפוץ, קיר",
     "domain": "daily_life",
@@ -9326,7 +9515,9 @@ export const CURATED_USER_REPOSITORY_SEED = [
       "חום",
       "קיץ",
       "חורף",
-      "תיקון"
+      "תיקון",
+      "מזגן",
+      "מזג אוויר"
     ],
     "association": "קור, חום, קיץ, חורף, תיקון",
     "domain": "daily_life",
@@ -9468,7 +9659,8 @@ export const CURATED_USER_REPOSITORY_SEED = [
       "מטבח",
       "סופרמרקט",
       "קניות",
-      "סלט"
+      "סלט",
+      "שמן זית"
     ],
     "association": "בישול, מטבח, סופרמרקט, קניות, סלט",
     "domain": "daily_life",
@@ -9654,7 +9846,9 @@ export const CURATED_USER_REPOSITORY_SEED = [
       "לב",
       "אחות",
       "מרפאה",
-      "רופא"
+      "רופא",
+      "לחץ דם",
+      "לחץ"
     ],
     "association": "בדיקה, לב, אחות, מרפאה, רופא",
     "domain": "daily_life",
@@ -9775,7 +9969,9 @@ export const CURATED_USER_REPOSITORY_SEED = [
       "גלגל",
       "מוסך",
       "טסט",
-      "נהיגה"
+      "נהיגה",
+      "צמיג",
+      "רכב"
     ],
     "association": "פנצר, גלגל, מוסך, טסט, נהיגה",
     "domain": "daily_life",
@@ -9859,7 +10055,9 @@ export const CURATED_USER_REPOSITORY_SEED = [
       "ביטוח",
       "זיהוי",
       "כרטיס",
-      "רכב"
+      "רכב",
+      "רישיון",
+      "תעודת זהות"
     ],
     "association": "טסט, ביטוח, זיהוי, כרטיס, רכב",
     "domain": "daily_life",
@@ -9899,7 +10097,8 @@ export const CURATED_USER_REPOSITORY_SEED = [
       "נסיעה",
       "כרטיס",
       "עבודה",
-      "לימודים"
+      "לימודים",
+      "אוטובוס"
     ],
     "association": "תחנה, נסיעה, כרטיס, עבודה, לימודים",
     "domain": "daily_life",
@@ -10288,7 +10487,11 @@ export const CURATED_USER_REPOSITORY_SEED = [
       "אירוע",
       "שבת",
       "אהבה",
-      "חגיגה"
+      "חגיגה",
+      "פרחים",
+      "תודה",
+      "הורים",
+      "אמא"
     ],
     "association": "מתנה, אירוע, שבת, אהבה, חגיגה",
     "domain": "daily_life",
@@ -10328,7 +10531,10 @@ export const CURATED_USER_REPOSITORY_SEED = [
       "טיול",
       "חופשה",
       "אירוע",
-      "זיכרון"
+      "זיכרון",
+      "צלם",
+      "תמונות",
+      "תמונה"
     ],
     "association": "צילום, טיול, חופשה, אירוע, זיכרון",
     "domain": "daily_life",
@@ -10368,7 +10574,10 @@ export const CURATED_USER_REPOSITORY_SEED = [
       "כושר",
       "מתיחות",
       "חוג",
-      "רוגע"
+      "רוגע",
+      "יוגה",
+      "מדיטציה",
+      "שרירים"
     ],
     "association": "אימון, כושר, מתיחות, חוג, רוגע",
     "domain": "daily_life",
@@ -10592,7 +10801,10 @@ export const CURATED_USER_REPOSITORY_SEED = [
       "תכנון",
       "לימודים",
       "רעיון",
-      "מצגת"
+      "מצגת",
+      "צוות",
+      "משימות",
+      "פרוטוקול"
     ],
     "association": "פגישה, תרשים, תכנון, לימודים, רעיון",
     "domain": "daily_life",
@@ -10613,7 +10825,8 @@ export const CURATED_USER_REPOSITORY_SEED = [
       "הרצאה",
       "אירוע",
       "שידור",
-      "מצגת"
+      "מצגת",
+      "ראיון"
     ],
     "association": "הופעה, פגישה, הרצאה, אירוע, שידור",
     "domain": "daily_life",
@@ -10976,7 +11189,10 @@ export const CURATED_USER_REPOSITORY_SEED = [
       "תזונה",
       "שתייה",
       "מטבח",
-      "דיאטה"
+      "דיאטה",
+      "מיץ",
+      "שייק",
+      "תבלינים"
     ],
     "association": "פירות, תזונה, שתייה, מטבח, דיאטה",
     "domain": "daily_life",
@@ -11396,7 +11612,8 @@ export const CURATED_USER_REPOSITORY_SEED = [
       "דואר",
       "חשבונות",
       "הזמנה",
-      "משלוח"
+      "משלוח",
+      "הזמנות"
     ],
     "association": "מכתב, דואר, חשבונות, הזמנה, משלוח",
     "domain": "daily_life",
@@ -11476,7 +11693,8 @@ export const CURATED_USER_REPOSITORY_SEED = [
       "לילה",
       "מנוחה",
       "רהיטים",
-      "מלון"
+      "מלון",
+      "פיגמה"
     ],
     "association": "שינה, לילה, מנוחה, רהיטים, מלון",
     "domain": "daily_life",
@@ -11765,7 +11983,9 @@ export const CURATED_USER_REPOSITORY_SEED = [
       "דרקולה",
       "ערפד",
       "מרפאה",
-      "מעבדה"
+      "מעבדה",
+      "שיניים",
+      "עישון"
     ],
     "association": "בדיקת דם, דם, דרקולה, ערפד, מרפאה",
     "domain": "daily_life",
@@ -11965,13 +12185,15 @@ export const CURATED_USER_REPOSITORY_SEED = [
     "id": "batch1_exam_hourglass",
     "name": "שעון חול על דף מבחן",
     "title": "שעון חול על דף מבחן",
-    "imageUrl": "/staged_images/pool/placeholder_batch1_exam_hourglass.jpg",
+    "imageUrl": "/staged_images/pool/commons_exam_handwriting.jpg",
     "keywords": [
       "מבחן",
       "בחינה",
       "לימודים",
       "ציון",
-      "חזרה"
+      "חזרה",
+      "זמן",
+      "סבלנות"
     ],
     "association": "מבחן, בחינה, לימודים, ציון",
     "domain": "daily_life",
@@ -12053,7 +12275,7 @@ export const CURATED_USER_REPOSITORY_SEED = [
     "id": "batch1_tomatoes_cluster",
     "name": "אשכול עגבניות על הגבעול",
     "title": "אשכול עגבניות על הגבעול",
-    "imageUrl": "/staged_images/pool/placeholder_batch1_tomatoes_cluster.jpg",
+    "imageUrl": "/staged_images/pool/commons_tomato_vine.jpg",
     "keywords": [
       "עגבניות",
       "ירקות",
@@ -12075,7 +12297,7 @@ export const CURATED_USER_REPOSITORY_SEED = [
     "id": "batch1_steak_board",
     "name": "סטייק על קרש עץ",
     "title": "סטייק על קרש עץ",
-    "imageUrl": "/staged_images/pool/placeholder_batch1_steak_board.jpg",
+    "imageUrl": "/staged_images/pool/commons_steak_board.jpg",
     "keywords": [
       "בשר",
       "סטייק",
@@ -12097,7 +12319,7 @@ export const CURATED_USER_REPOSITORY_SEED = [
     "id": "batch1_electrician",
     "name": "חשמלאי עם קסדה צהובה",
     "title": "חשמלאי עם קסדה צהובה",
-    "imageUrl": "/staged_images/pool/placeholder_batch1_electrician.jpg",
+    "imageUrl": "/staged_images/pool/commons_electrician_working.jpg",
     "keywords": [
       "חשמלאי",
       "חשמל",
@@ -12136,6 +12358,129 @@ export const CURATED_USER_REPOSITORY_SEED = [
     "imageStatus": "placeholder_spec_only",
     "imageSpec": "תבנית ביצים פתוחה, ביצה אחת סדוקה עם אפרוח מציץ",
     "createdAt": 1795200000000
+  },
+  {
+    "id": "commons_chocolate",
+    "name": "שוקולד שבור",
+    "title": "שוקולד שבור",
+    "imageUrl": "/staged_images/pool/commons_chocolate_bar.jpg",
+    "keywords": [
+      "שוקולד",
+      "מתוק",
+      "קינוח",
+      "סוכר"
+    ],
+    "association": "שוקולד, מתוק, קינוח, סוכר",
+    "domain": "daily_life",
+    "category": "🌐 Wikimedia Commons",
+    "isUserApproved": true,
+    "isCuratedSeed": true,
+    "contextExplanations": {
+      "שוקולד": "קוביות שבורות — מתוק שנשבר לחתיכות"
+    },
+    "createdAt": 1797889351922
+  },
+  {
+    "id": "commons_bus",
+    "name": "אוטובוס צבעוני",
+    "title": "אוטובוס צבעוני",
+    "imageUrl": "/staged_images/pool/commons_colorful_bus.jpg",
+    "keywords": [
+      "אוטובוס",
+      "נסיעה",
+      "תחבורה"
+    ],
+    "association": "אוטובוס, נסיעה, תחבורה",
+    "domain": "daily_life",
+    "category": "🌐 Wikimedia Commons",
+    "isUserApproved": true,
+    "isCuratedSeed": true,
+    "contextExplanations": {
+      "אוטובוס": "אוטובוס צבוע כולו — אי אפשר לפספס אותו בתחנה"
+    },
+    "createdAt": 1797889351923
+  },
+  {
+    "id": "commons_lemon",
+    "name": "לימון חצוי",
+    "title": "לימון חצוי",
+    "imageUrl": "/staged_images/pool/commons_lemon_half.jpg",
+    "keywords": [
+      "לימון",
+      "לימונים",
+      "חמוץ",
+      "סלט"
+    ],
+    "association": "לימון, לימונים, חמוץ, סלט",
+    "domain": "daily_life",
+    "category": "🌐 Wikimedia Commons",
+    "isUserApproved": true,
+    "isCuratedSeed": true,
+    "contextExplanations": {
+      "לימון": "חצי לימון חשוף — החמיצות קופצת לעין"
+    },
+    "createdAt": 1797889351923
+  },
+  {
+    "id": "commons_piano",
+    "name": "פסנתר כנף",
+    "title": "פסנתר כנף",
+    "imageUrl": "/staged_images/pool/commons_grand_piano.png",
+    "keywords": [
+      "פסנתר",
+      "נגינה",
+      "מוזיקה",
+      "קונצרט"
+    ],
+    "association": "פסנתר, נגינה, מוזיקה, קונצרט",
+    "domain": "daily_life",
+    "category": "🌐 Wikimedia Commons",
+    "isUserApproved": true,
+    "isCuratedSeed": true,
+    "contextExplanations": {
+      "פסנתר": "כנף פתוחה — המוזיקה עפה החוצה"
+    },
+    "createdAt": 1797889351924
+  },
+  {
+    "id": "commons_pizza",
+    "name": "פיצה שלמה",
+    "title": "פיצה שלמה",
+    "imageUrl": "/staged_images/pool/commons_pizza.jpg",
+    "keywords": [
+      "פיצה",
+      "אוכל",
+      "ארוחה"
+    ],
+    "association": "פיצה, אוכל, ארוחה",
+    "domain": "daily_life",
+    "category": "🌐 Wikimedia Commons",
+    "isUserApproved": true,
+    "isCuratedSeed": true,
+    "contextExplanations": {
+      "פיצה": "עיגול שלם שמחכה לחיתוך למשולשים"
+    },
+    "createdAt": 1797889351925
+  },
+  {
+    "id": "commons_vitamins",
+    "name": "טבליות ויטמין C",
+    "title": "טבליות ויטמין C",
+    "imageUrl": "/staged_images/pool/commons_vitamin_c.jpg",
+    "keywords": [
+      "ויטמינים",
+      "בריאות",
+      "תרופות"
+    ],
+    "association": "ויטמינים, בריאות, תרופות",
+    "domain": "daily_life",
+    "category": "🌐 Wikimedia Commons",
+    "isUserApproved": true,
+    "isCuratedSeed": true,
+    "contextExplanations": {
+      "ויטמינים": "צינור טבליות תוססות — בריאות בבועות"
+    },
+    "createdAt": 1797889351925
   }
 ];
 
