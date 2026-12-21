@@ -6,7 +6,6 @@ import { processTaskListChronologically } from '../utils/mnemonicPipelineOrchest
 import { startSessionLog } from '../utils/sessionLogger';
 import { curateListWithAi } from '../utils/aiMnemonicCurator';
 import { 
-  getGeminiApiKey, 
   setGeminiApiKey, 
   hasGeminiApiKey, 
   curateListWithLiveGemini 
@@ -19,14 +18,14 @@ export function QuickListInputModal({
   onStreamStationUpdate,
   onAllStationsReady
 }) {
-  const [textInput, setTextInput] = useState(
-    'לסדר את החדר\nלקנות שוקולית\nשיעור נהיגה מחר ב10'
-  );
+  const EXAMPLE_LIST = 'לסדר את החדר\nלקנות שוקולית\nשיעור נהיגה מחר ב־10:00';
+  const [textInput, setTextInput] = useState('');
   const [isCurating, setIsCurating] = useState(false);
   const [curationStatus, setCurationStatus] = useState('');
+  const [formError, setFormError] = useState('');
+  const itemCount = textInput.split('\n').map((l) => l.trim()).filter(Boolean).length;
+  const canSubmit = itemCount >= 2 && !isCurating;
   
-  const apiKey = getGeminiApiKey();
-  const isAiConnected = Boolean(apiKey && apiKey.trim().length > 10);
 
   if (!isOpen) return null;
 
@@ -40,9 +39,10 @@ export function QuickListInputModal({
       .filter((line) => line.length > 0);
 
     if (parsedItems.length < 2) {
-      alert('אנא הזן לפחות 2-3 פריטים לשינון.');
+      setFormError('צריך לפחות 2 פריטים כדי לבנות מסע — פריט אחד בכל שורה.');
       return;
     }
+    setFormError('');
 
     setIsCurating(true);
     sounds?.playTap?.();
@@ -91,6 +91,7 @@ export function QuickListInputModal({
         if (!firstReleased) {
           setIsCurating(false);
           setCurationStatus('');
+          setFormError('משהו נתקע בהכנת התחנה הראשונה. הרשימה שלך נשמרה כאן — נסה שוב.');
         }
       });
     } catch (err) {
@@ -109,8 +110,8 @@ export function QuickListInputModal({
 
   return (
     <div 
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/85 backdrop-blur-md animate-fade-in font-sans"
-      onClick={onClose}
+      className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/85 backdrop-blur-md animate-fade-in font-sans"
+      onClick={() => { if (!isCurating) onClose(); }}
     >
       <div 
         className="relative w-full max-w-xl max-h-[88vh] overflow-y-auto rounded-2xl shadow-2xl border-2 p-6 text-right"
@@ -120,6 +121,9 @@ export function QuickListInputModal({
           color: '#fef3c7'
         }}
         dir="rtl"
+        role="dialog"
+        aria-modal="true"
+        aria-label="הזנת רשימה לשינון"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}
@@ -139,80 +143,102 @@ export function QuickListInputModal({
           </div>
 
           <button
+            type="button"
             onClick={onClose}
-            className="p-1 rounded-lg text-amber-300/70 hover:text-amber-100 hover:bg-amber-950/60 transition"
+            disabled={isCurating}
+            aria-label="סגור"
+            className="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-lg text-amber-300/70 hover:text-amber-100 hover:bg-amber-950/60 transition disabled:opacity-40"
           >
             <X className="w-5 h-5" />
           </button>
         </div>
 
-        {/* AI Processing Mode Banner */}
-        <div className="mb-4 p-3 rounded-xl border text-xs" style={{
-          backgroundColor: 'rgba(16, 185, 129, 0.12)',
-          borderColor: 'rgba(16, 185, 129, 0.4)'
-        }}>
-          <div className="flex items-center gap-2">
-            <span className="text-base">🧠</span>
-            <div>
-              <span className="font-black text-emerald-400">
-                מנוע הזיכרון פועל ומאתר עוגנים חזותיים בזמן אמת! ✨
-              </span>
-              <p className="text-[11px] text-amber-200/70 mt-0.5">
-                המערכת תפרק כל משימה לעוגנים מוחשיים (תמונות מהחיים) ותארוג סיפור הרפתקה בארמון.
-              </p>
-            </div>
-          </div>
-        </div>
+        {/* Guided flow: where am I, what happens next */}
+        <ol className="mb-4 flex items-center gap-1.5 text-[11px] sm:text-xs font-bold" aria-label="שלבי המסע">
+          <li className="px-2.5 py-1.5 rounded-full bg-amber-500 text-stone-950">1 · הרשימה שלך</li>
+          <li aria-hidden="true" className="text-amber-500">←</li>
+          <li className="px-2.5 py-1.5 rounded-full bg-amber-950/60 border border-amber-800/50 text-amber-200/80">2 · עוגן ותמונה לכל תחנה</li>
+          <li aria-hidden="true" className="text-amber-500">←</li>
+          <li className="px-2.5 py-1.5 rounded-full bg-amber-950/60 border border-amber-800/50 text-amber-200/80">3 · סיפור המסע ושליפה</li>
+        </ol>
 
         {/* Form */}
         <form onSubmit={handleSubmit} className="space-y-4">
           <div>
-            <label className="block text-xs font-bold text-amber-200 mb-1.5">
-              רשימת המשימות / הפריטים שלך:
-            </label>
+            <div className="flex items-center justify-between mb-1.5">
+              <label htmlFor="quick-list-input" className="block text-xs font-bold text-amber-200">
+                רשימת המשימות / הפריטים שלך:
+              </label>
+              <span aria-live="polite" className={`text-[11px] font-bold ${itemCount >= 2 ? 'text-emerald-400' : 'text-amber-200/60'}`}>
+                {itemCount === 0 ? 'פריט אחד בכל שורה' : itemCount === 1 ? 'פריט אחד — הוסף עוד אחד לפחות' : `${itemCount} פריטים · מוכן למסע ✓`}
+              </span>
+            </div>
             <textarea
+              id="quick-list-input"
               rows={6}
               value={textInput}
-              onChange={(e) => setTextInput(e.target.value)}
+              disabled={isCurating}
+              onChange={(e) => { setTextInput(e.target.value); if (formError) setFormError(''); }}
+              onKeyDown={(e) => { if ((e.ctrlKey || e.metaKey) && e.key === 'Enter' && canSubmit) handleSubmit(e); }}
               placeholder="הקלד פריט בכל שורה...&#10;למשל:&#10;לסדר את החדר&#10;לקנות שוקולית&#10;שיעור נהיגה מחר ב10"
               className="w-full p-3.5 rounded-xl bg-black/60 border border-amber-700/60 text-amber-100 placeholder-stone-500 text-sm font-bold focus:outline-none focus:border-amber-400 leading-relaxed font-sans"
               autoFocus
             />
           </div>
 
-          <div className="p-3 rounded-xl bg-amber-950/30 border border-amber-800/40 text-xs text-amber-200/80 leading-relaxed">
-            <span className="font-bold text-amber-300">✨ חוקי הארמון:</span> {isAiConnected 
-              ? 'Gemini מנתח את המשימות שלך בזמן אמת, מוציא עוגנים חזותיים מוחשיים, ורוקם סיפור הרפתקה אחד קולח שנחרט בזיכרון.'
-              : 'המערכת משבצת את הפריטים בחדרי הארמון לפי תורת 5 השלבים הקוגניטיבית.'}
+          {formError && (
+            <p role="alert" className="p-3 rounded-xl bg-red-950/50 border border-red-500/50 text-xs font-bold text-red-200 leading-relaxed">
+              ⚠️ {formError}
+            </p>
+          )}
+
+          <div className="flex items-center justify-between gap-2 text-[11px] text-amber-200/60">
+            <span>כל פריט הופך לתחנה עם תמונה וסיפור. שליחה מהירה: Ctrl+Enter</span>
+            {itemCount === 0 && (
+              <button
+                type="button"
+                onClick={() => setTextInput(EXAMPLE_LIST)}
+                className="shrink-0 min-h-[36px] px-3 rounded-full border border-amber-700/60 text-amber-200 font-bold hover:bg-amber-950/60 transition"
+              >
+                נסה רשימת דוגמה
+              </button>
+            )}
           </div>
 
-          <div className="flex items-center justify-end gap-3 pt-2">
+          <div className="flex flex-col-reverse sm:flex-row sm:items-center sm:justify-end gap-2 sm:gap-3 pt-2">
             <button
               type="button"
               onClick={onClose}
-              className="px-4 py-2 rounded-xl text-xs font-bold text-amber-300/80 hover:text-amber-100 transition"
+              disabled={isCurating}
+              className="min-h-[44px] px-4 py-2 rounded-xl text-xs font-bold text-amber-300/80 hover:text-amber-100 transition disabled:opacity-40"
             >
               ביטול
             </button>
 
             <button
               type="submit"
-              disabled={isCurating}
-              className="flex items-center gap-2 px-6 py-2.5 rounded-xl font-black text-sm bg-gradient-to-r from-amber-500 via-amber-400 to-yellow-500 text-stone-950 hover:brightness-110 shadow-lg transition active:scale-95 disabled:opacity-75 disabled:cursor-wait"
+              disabled={!canSubmit}
+              aria-describedby={!canSubmit && !isCurating ? 'quick-list-need-two' : undefined}
+              className="flex items-center justify-center gap-2 min-h-[52px] px-6 py-2.5 rounded-xl font-black text-base bg-gradient-to-r from-amber-500 via-amber-400 to-yellow-500 text-stone-950 hover:brightness-110 shadow-lg transition active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed"
             >
               {isCurating ? (
                 <>
                   <Loader2 className="w-4 h-4 text-stone-950 animate-spin" />
-                  <span>{curationStatus || 'מעבד ב-AI... ✨'}</span>
+                  <span>{curationStatus || 'מכין תחנות... ✨'}</span>
                 </>
               ) : (
                 <>
                   <Sparkles className="w-4 h-4 text-stone-950" />
-                  <span>{isAiConnected ? 'שנן עם Gemini Live AI 🚀' : 'שנן בארמון 🚀'}</span>
+                  <span>{itemCount >= 2 ? `בנה לי מסע מ־${itemCount} פריטים 🚀` : 'בנה לי מסע בארמון 🚀'}</span>
                 </>
               )}
             </button>
           </div>
+          {itemCount < 2 && !isCurating && (
+            <p id="quick-list-need-two" className="text-center sm:text-left text-[11px] text-amber-200/50">
+              הכפתור ייפתח אחרי שתזין לפחות 2 פריטים.
+            </p>
+          )}
         </form>
       </div>
     </div>

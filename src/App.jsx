@@ -584,6 +584,9 @@ export default function App() {
 
   // Mnemonic Image & Association Studio Modal
   const [showImageStudioModal, setShowImageStudioModal] = useState(false);
+  const [showJourneyGuideStrip, setShowJourneyGuideStrip] = useState(() => {
+    try { return !localStorage.getItem('lifequest_journey_strip_dismissed_v1'); } catch { return true; }
+  });
 
   // Gentle Daily Village Care Ritual State (מים לצמחים ואוכל לחיות)
   const todayStrDate = useMemo(() => new Date().toLocaleDateString('he-IL', { day: 'numeric', month: 'numeric', year: 'numeric' }), []);
@@ -8880,9 +8883,30 @@ export default function App() {
         <Compass size={14} className="realm-hud-compass" />
       </button>
 
+      {/* Guided entry: the one core flow, in one line (dismissible) */}
+      {showJourneyGuideStrip && (
+        <div className="journey-guide-strip glass-card" role="note" aria-label="איך מתחילים מסע זיכרון">
+          <span className="journey-guide-steps">
+            <strong>מסע זיכרון:</strong> 1 · היכנס למבנה&nbsp;←&nbsp;2 · הזן רשימה לשינון&nbsp;←&nbsp;3 · עבור תחנה־תחנה וסיים בסיפור ובשליפה
+          </span>
+          <button
+            type="button"
+            className="journey-guide-dismiss"
+            aria-label="הסתר את ההנחיה"
+            onClick={() => {
+              setShowJourneyGuideStrip(false);
+              try { localStorage.setItem('lifequest_journey_strip_dismissed_v1', '1'); } catch {}
+            }}
+          >
+            הבנתי ✕
+          </button>
+        </div>
+      )}
+
       {/* 📸 Top Unmissable Quick-Launcher for Image & Association Studio */}
       <button
         type="button"
+        className="image-studio-hud-btn"
         onClick={() => {
           sounds.playTap();
           setShowImageStudioModal(true);

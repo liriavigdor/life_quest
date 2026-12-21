@@ -15642,3 +15642,60 @@ body, html {
 
 
 
+
+/* ===== UX round 2026-12-22: guided entry + narrow-screen fixes ===== */
+.journey-guide-strip {
+  position: fixed;
+  bottom: max(14px, env(safe-area-inset-bottom, 14px));
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 950;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  max-width: min(92vw, 760px);
+  padding: 10px 16px;
+  border-radius: 999px;
+  border: 1.5px solid rgba(245, 158, 11, 0.55);
+  color: #fef3c7;
+  font-size: 0.88rem;
+  line-height: 1.45;
+  text-align: center;
+}
+.journey-guide-dismiss {
+  flex-shrink: 0;
+  min-height: 40px;
+  padding: 6px 14px;
+  border-radius: 999px;
+  border: 1px solid rgba(245, 158, 11, 0.7);
+  background: rgba(245, 158, 11, 0.18);
+  color: #fde047;
+  font-weight: 800;
+  font-family: inherit;
+  cursor: pointer;
+}
+@media (max-width: 768px) {
+  .journey-guide-strip {
+    border-radius: 20px;
+    font-size: 0.8rem;
+    padding: 8px 12px;
+    /* keep clear of the side dock / zoom HUD on phones */
+    bottom: max(76px, env(safe-area-inset-bottom, 76px));
+  }
+  /* Was fixed at left:260px inline — collided/overflowed on narrow screens.
+     Inline styles win over this unless !important; that is intentional here. */
+  .image-studio-hud-btn {
+    top: auto !important;
+    bottom: max(14px, env(safe-area-inset-bottom, 14px)) !important;
+    left: 12px !important;
+    max-width: 62vw;
+    font-size: 0.78rem !important;
+    padding: 8px 12px !important;
+    min-height: 44px;
+  }
+  .village-realm-pill-hud { max-width: 58vw; }
+  .dock-btn { min-width: 44px; min-height: 44px; }
+}
+@media (max-height: 550px) and (orientation: landscape) {
+  .journey-guide-strip { display: none; }
+}

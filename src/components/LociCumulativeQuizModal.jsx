@@ -27,6 +27,7 @@ export function LociCumulativeQuizModal({
   const [errorFeedback, setErrorFeedback] = useState(null);
   const [showHint, setShowHint] = useState(false);
   const [isPassed, setIsPassed] = useState(false);
+  const [correctFeedback, setCorrectFeedback] = useState('');
 
   // Determine stage requirements based on door or fallback to Stage 1
   const stageConfig = LOCI_DOOR_STAGES[door?.id] || {
@@ -52,6 +53,7 @@ export function LociCumulativeQuizModal({
     setErrorFeedback(null);
     setShowHint(false);
     setIsPassed(false);
+    setCorrectFeedback('');
     // Shuffle the items for active recall challenge
     const copy = [...practiceItems];
     for (let i = copy.length - 1; i > 0; i--) {
@@ -75,6 +77,10 @@ export function LociCumulativeQuizModal({
       const nextChain = [...selectedChain, item];
       setSelectedChain(nextChain);
       setErrorFeedback(null);
+      setShowHint(false);
+      setCorrectFeedback(nextChain.length === requiredOrders.length
+        ? 'בדיוק! השרשרת כולה נשלפה מהזיכרון 🎉'
+        : `בדיוק! תחנה ${currentSlotIndex + 1} נשלפה ✓ עכשיו התחנה הבאה.`);
 
       // Check if chain is fully assembled
       if (nextChain.length === requiredOrders.length) {
@@ -92,8 +98,9 @@ export function LociCumulativeQuizModal({
       // Mistake: gentle feedback without shaming
       sounds.playBlip?.();
       const currentTargetStation = practiceItems.find(i => i.order === expectedOrder);
+      setCorrectFeedback('');
       setErrorFeedback({
-        message: `לא מדויק עבור תחנה ${currentSlotIndex + 1} (${currentTargetStation?.roomShortName || 'בחדר'}). נסה שוב או לחץ על רמז!`,
+        message: `עוד לא — זו לא התמונה של תחנה ${currentSlotIndex + 1} (${currentTargetStation?.roomShortName || 'בחדר'}). דמיין את החדר ונסה שוב, או פתח רמז.`,
         hint: currentTargetStation?.hint
       });
     }
@@ -103,6 +110,7 @@ export function LociCumulativeQuizModal({
     sounds.playTap?.();
     setSelectedChain([]);
     setErrorFeedback(null);
+    setCorrectFeedback('');
     setIsPassed(false);
   };
 
@@ -135,6 +143,7 @@ export function LociCumulativeQuizModal({
         style={{
           width: '100%',
           maxWidth: '680px',
+          maxHeight: 'calc(100dvh - 32px)',
           backgroundColor: '#111827',
           borderRadius: '20px',
           border: isPassed ? '2px solid #22c55e' : '2px solid #f59e0b',
@@ -199,7 +208,10 @@ export function LociCumulativeQuizModal({
 
           <button
             onClick={onClose}
+            aria-label="סגור את המבחן"
             style={{
+              minWidth: '44px',
+              minHeight: '44px',
               background: 'transparent',
               border: 'none',
               color: '#94a3b8',
@@ -216,7 +228,7 @@ export function LociCumulativeQuizModal({
         </div>
 
         {/* Content Body */}
-        <div style={{ padding: '20px 24px', display: 'flex', flexDirection: 'column', gap: '18px' }}>
+        <div style={{ padding: 'clamp(14px, 4vw, 20px) clamp(14px, 4vw, 24px)', display: 'flex', flexDirection: 'column', gap: '18px', overflowY: 'auto', minHeight: 0 }}>
           
           {/* Instructions Banner */}
           <div style={{
@@ -251,7 +263,7 @@ export function LociCumulativeQuizModal({
                   background: 'rgba(239, 68, 68, 0.15)',
                   border: '1px solid rgba(239, 68, 68, 0.3)',
                   color: '#fca5a5',
-                  padding: '4px 10px',
+                  padding: '8px 12px', minHeight: '40px',
                   borderRadius: '8px',
                   cursor: 'pointer',
                   fontSize: '0.75rem',
@@ -275,7 +287,7 @@ export function LociCumulativeQuizModal({
 
             <div style={{
               display: 'grid',
-              gridTemplateColumns: `repeat(${Math.max(requiredOrders.length, 1)}, 1fr)`,
+              gridTemplateColumns: `repeat(auto-fit, minmax(min(120px, 100%), 1fr))`,
               gap: '10px'
             }}>
               {requiredOrders.map((targetOrder, idx) => {
@@ -372,6 +384,12 @@ export function LociCumulativeQuizModal({
             </div>
           </div>
 
+          {correctFeedback && (
+            <div role="status" aria-live="polite" style={{ backgroundColor: 'rgba(34, 197, 94, 0.14)', border: '1px solid rgba(34, 197, 94, 0.45)', borderRadius: '10px', padding: '10px 14px', fontSize: '0.9rem', fontWeight: 700, color: '#86efac' }}>
+              {correctFeedback}
+            </div>
+          )}
+
           {/* Feedback & Hint Message */}
           {errorFeedback && !isPassed && (
             <div style={{
@@ -393,7 +411,7 @@ export function LociCumulativeQuizModal({
                   background: 'rgba(245, 158, 11, 0.2)',
                   border: '1px solid #f59e0b',
                   color: '#fef08a',
-                  padding: '3px 8px',
+                  padding: '8px 12px', minHeight: '40px',
                   borderRadius: '6px',
                   fontSize: '0.75rem',
                   cursor: 'pointer',
@@ -401,7 +419,7 @@ export function LociCumulativeQuizModal({
                   flexShrink: 0
                 }}
               >
-                💡 {showHint ? 'הסתר רמז' : 'רמז לאבא'}
+                💡 {showHint ? 'הסתר רמז' : 'הצג רמז'}
               </button>
             </div>
           )}
@@ -419,7 +437,7 @@ export function LociCumulativeQuizModal({
               gap: '8px'
             }}>
               <HelpCircle size={18} style={{ color: '#fbbf24', flexShrink: 0 }} />
-              <span><strong>רמז לאבא:</strong> {errorFeedback.hint}</span>
+              <span><strong>רמז:</strong> {errorFeedback.hint}</span>
             </div>
           )}
 
@@ -445,6 +463,11 @@ export function LociCumulativeQuizModal({
               gridTemplateColumns: 'repeat(auto-fit, minmax(130px, 1fr))',
               gap: '12px'
             }}>
+              {shuffledPool.length === 0 && (
+                <p style={{ gridColumn: '1 / -1', textAlign: 'center', color: '#94a3b8', fontSize: '0.9rem', padding: '18px 8px' }}>
+                  עדיין אין תחנות לתרגול כאן. הזן רשימה לשינון וצא למסע — ואז חזור למבחן השליפה.
+                </p>
+              )}
               {shuffledPool.map((item) => {
                 const isAlreadyPlaced = selectedChain.some(c => c.order === item.order);
 
@@ -521,6 +544,7 @@ export function LociCumulativeQuizModal({
           {/* Action Footer Button when Passed */}
           {isPassed && (
             <button
+              autoFocus
               onClick={handleCompleteUnlock}
               style={{
                 background: 'linear-gradient(135deg, #16a34a 0%, #15803d 100%)',

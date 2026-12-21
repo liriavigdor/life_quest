@@ -218,6 +218,7 @@ export function LociSurpriseCelebrationModal({
         style={{
           width: '100%',
           maxWidth: '740px',
+          maxHeight: 'calc(100dvh - 32px)',
           backgroundColor: '#0f172a',
           borderRadius: '26px',
           border: '3px solid #fbbf24',
@@ -256,7 +257,10 @@ export function LociSurpriseCelebrationModal({
 
           <button
             onClick={onClose}
+            aria-label="סגור וחזור לארמון"
             style={{
+              minWidth: '44px',
+              minHeight: '44px',
               background: 'rgba(255, 255, 255, 0.1)',
               border: 'none',
               color: '#cbd5e1',
@@ -273,8 +277,8 @@ export function LociSurpriseCelebrationModal({
           </button>
         </div>
 
-        {/* Modal Body */}
-        <div style={{ padding: '24px', display: 'flex', flexDirection: 'column', gap: '18px' }}>
+        {/* Modal Body (scrolls on short screens so the CTA is never cut off) */}
+        <div style={{ padding: 'clamp(14px, 4vw, 24px)', display: 'flex', flexDirection: 'column', gap: '18px', overflowY: 'auto', minHeight: 0 }}>
           
           {isLastStation ? (
             /* ========================================================== */
@@ -384,7 +388,8 @@ export function LociSurpriseCelebrationModal({
             <>
               <div style={{
                 width: '100%',
-                height: '420px',
+                height: 'min(420px, 42dvh)',
+                minHeight: '220px',
                 borderRadius: '20px',
                 overflow: 'hidden',
                 backgroundColor: '#020617',
@@ -507,7 +512,7 @@ export function LociSurpriseCelebrationModal({
                       background: userRating === 'liked' ? '#15803d' : 'rgba(255, 255, 255, 0.08)',
                       border: userRating === 'liked' ? '1.5px solid #4ade80' : '1px solid rgba(255, 255, 255, 0.15)',
                       borderRadius: '10px',
-                      padding: '6px 14px',
+                      padding: '10px 16px', minHeight: '44px',
                       color: userRating === 'liked' ? '#ffffff' : '#cbd5e1',
                       display: 'flex',
                       alignItems: 'center',
@@ -530,7 +535,7 @@ export function LociSurpriseCelebrationModal({
                       background: isRegenerating ? '#4338ca' : (userRating === 'disliked' ? '#b91c1c' : 'rgba(255, 255, 255, 0.08)'),
                       border: isRegenerating ? '1.5px solid #818cf8' : (userRating === 'disliked' ? '1.5px solid #f87171' : '1px solid rgba(255, 255, 255, 0.15)'),
                       borderRadius: '10px',
-                      padding: '6px 14px',
+                      padding: '10px 16px', minHeight: '44px',
                       color: '#ffffff',
                       display: 'flex',
                       alignItems: 'center',
@@ -550,7 +555,7 @@ export function LociSurpriseCelebrationModal({
 
               {/* Autonomous AI Regeneration Status Banner */}
               {regenerationMessage && (
-                <div style={{
+                <div role="status" aria-live="polite" style={{
                   backgroundColor: 'rgba(99, 102, 241, 0.2)',
                   border: '1.5px solid #818cf8',
                   borderRadius: '12px',
@@ -665,8 +670,12 @@ export function LociSurpriseCelebrationModal({
               }
               onClose();
             }}
+            autoFocus
             style={{
+              position: 'sticky',
+              bottom: 0,
               width: '100%',
+              minHeight: '56px',
               padding: '14px',
               borderRadius: '14px',
               border: 'none',

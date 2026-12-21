@@ -124,6 +124,18 @@ export function ActiveRecallLocker({
         </div>
       )}
 
+      {cardItems.length === 0 ? (
+        <p style={{ margin: 0, textAlign: 'center', color: '#94a3b8', fontSize: '0.9rem', padding: '16px 8px' }}>
+          עדיין אין פריטים לשליפה. הזן רשימה לשינון — והפריטים יופיעו כאן לתרגול.
+        </p>
+      ) : (
+        <p style={{ margin: 0, fontSize: '0.82rem', color: '#94a3b8', textAlign: 'center' }} aria-live="polite">
+          {Object.values(openedIds).filter(Boolean).length === 0
+            ? 'נסה לזכור כל פריט לפני שאתה לוחץ עליו לחשיפה'
+            : `נחשפו ${Object.values(openedIds).filter(Boolean).length} מתוך ${cardItems.length}`}
+        </p>
+      )}
+
       {/* Simple Clean Cards */}
       <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
         {cardItems.map((item, index) => {
@@ -132,7 +144,12 @@ export function ActiveRecallLocker({
           return (
             <div
               key={item.id}
+              role="button"
+              tabIndex={0}
+              aria-expanded={isOpen}
+              aria-label={isOpen ? `פריט ${index + 1}: ${item.name}. לחץ להסתרה` : `פריט ${index + 1} מוסתר. נסה לזכור ולחץ לחשיפה`}
               onClick={() => handleToggleCard(item.id)}
+              onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); handleToggleCard(item.id); } }}
               style={{
                 display: 'flex',
                 alignItems: 'center',
@@ -145,6 +162,7 @@ export function ActiveRecallLocker({
                   : '1px solid rgba(255, 255, 255, 0.08)',
                 borderRadius: '12px',
                 padding: '10px 14px',
+                minHeight: '56px',
                 cursor: 'pointer',
                 transition: 'all 0.15s ease',
                 userSelect: 'none'
@@ -193,14 +211,15 @@ export function ActiveRecallLocker({
                     background: 'transparent',
                     border: 'none',
                     color: index === 0 ? 'rgba(255, 255, 255, 0.15)' : '#cbd5e1',
-                    width: '28px',
-                    height: '28px',
+                    width: '40px',
+                    height: '40px',
                     borderRadius: '6px',
                     cursor: index === 0 ? 'default' : 'pointer',
                     display: 'flex',
                     alignItems: 'center',
                     justifyContent: 'center'
                   }}
+                  aria-label="העלה למעלה"
                   title="העלה למעלה"
                 >
                   <ChevronUp size={18} />
@@ -214,14 +233,15 @@ export function ActiveRecallLocker({
                     background: 'transparent',
                     border: 'none',
                     color: index === cardItems.length - 1 ? 'rgba(255, 255, 255, 0.15)' : '#cbd5e1',
-                    width: '28px',
-                    height: '28px',
+                    width: '40px',
+                    height: '40px',
                     borderRadius: '6px',
                     cursor: index === cardItems.length - 1 ? 'default' : 'pointer',
                     display: 'flex',
                     alignItems: 'center',
                     justifyContent: 'center'
                   }}
+                  aria-label="הורד למטה"
                   title="הורד למטה"
                 >
                   <ChevronDown size={18} />

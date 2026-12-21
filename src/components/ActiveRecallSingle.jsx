@@ -27,8 +27,16 @@ export function ActiveRecallSingle({
         direction: 'rtl'
       }}
     >
+      <p style={{ margin: 0, fontSize: '0.82rem', color: '#94a3b8', textAlign: 'center' }} aria-live="polite">
+        {isRevealed ? 'זכרת? מעולה — זו השליפה שעובדת ✓' : 'נסה לזכור מה מסתתר, ואז לחץ לחשיפה'}
+      </p>
       <div
+        role="button"
+        tabIndex={0}
+        aria-expanded={isRevealed}
+        aria-label={isRevealed ? `הפריט שנחשף: ${itemName}. לחץ להסתרה` : 'פריט מוסתר. נסה לזכור ולחץ לחשיפה'}
         onClick={handleToggle}
+        onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); handleToggle(); } }}
         style={{
           display: 'flex',
           alignItems: 'center',
@@ -37,6 +45,7 @@ export function ActiveRecallSingle({
           border: '1px solid rgba(255, 255, 255, 0.08)',
           borderRadius: '12px',
           padding: '12px 16px',
+          minHeight: '56px',
           cursor: 'pointer',
           transition: 'all 0.15s ease',
           userSelect: 'none'
@@ -52,7 +61,7 @@ export function ActiveRecallSingle({
             letterSpacing: isRevealed ? 'normal' : '2px'
           }}
         >
-          {isRevealed ? itemName : '•••••'}
+          {isRevealed ? itemName : '•••••  לחץ לחשיפה'}
         </span>
       </div>
     </div>
