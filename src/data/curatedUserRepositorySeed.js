@@ -12200,8 +12200,8 @@ export const CURATED_USER_REPOSITORY_SEED = [
     "category": "📚 לימודים",
     "isUserApproved": false,
     "isCuratedSeed": true,
-    "isDraftAnchor": true,
-    "imageStatus": "placeholder_spec_only",
+    "isDraftAnchor": false,
+    "imageStatus": "ready",
     "imageSpec": "דף לבן גדול, שאלון מטושטש, סימן ? אדום ענק מעליו, שעון חול קטן בצד",
     "createdAt": 1795200000000
   },
@@ -12209,7 +12209,7 @@ export const CURATED_USER_REPOSITORY_SEED = [
     "id": "batch1_presentation_projector",
     "name": "מקרן עם גרף עולה",
     "title": "מקרן עם גרף עולה",
-    "imageUrl": "/staged_images/pool/placeholder_batch1_presentation_projector.jpg",
+    "imageUrl": "/staged_images/pool/presentation_projector_chart.jpg",
     "keywords": [
       "מצגת",
       "ישיבה",
@@ -12222,8 +12222,8 @@ export const CURATED_USER_REPOSITORY_SEED = [
     "category": "💼 עבודה",
     "isUserApproved": false,
     "isCuratedSeed": true,
-    "isDraftAnchor": true,
-    "imageStatus": "placeholder_spec_only",
+    "isDraftAnchor": false,
+    "imageStatus": "ready",
     "imageSpec": "מקרן מקרין על מסך לבן גרף עמודות צבעוני גדול, בלי מקלדת ובלי שולחן",
     "createdAt": 1795200000000
   },
@@ -12231,7 +12231,7 @@ export const CURATED_USER_REPOSITORY_SEED = [
     "id": "batch1_email_envelope",
     "name": "מעטפה עם כנפיים",
     "title": "מעטפה עם כנפיים",
-    "imageUrl": "/staged_images/pool/placeholder_batch1_email_envelope.jpg",
+    "imageUrl": "/staged_images/pool/email_winged_envelope.jpg",
     "keywords": [
       "מייל",
       "הודעה",
@@ -12244,8 +12244,8 @@ export const CURATED_USER_REPOSITORY_SEED = [
     "category": "💼 עבודה",
     "isUserApproved": false,
     "isCuratedSeed": true,
-    "isDraftAnchor": true,
-    "imageStatus": "placeholder_spec_only",
+    "isDraftAnchor": false,
+    "imageStatus": "ready",
     "imageSpec": "מעטפה לבנה גדולה עם @ כחול ענק וכנפיים קטנות, רקע נקי",
     "createdAt": 1795200000000
   },
@@ -12253,7 +12253,7 @@ export const CURATED_USER_REPOSITORY_SEED = [
     "id": "batch1_backup_cloud",
     "name": "ענן גיבוי עם חץ עולה",
     "title": "ענן גיבוי עם חץ עולה",
-    "imageUrl": "/staged_images/pool/placeholder_batch1_backup_cloud.jpg",
+    "imageUrl": "/staged_images/pool/backup_cloud_drive.jpg",
     "keywords": [
       "גיבוי",
       "קבצים",
@@ -12266,8 +12266,8 @@ export const CURATED_USER_REPOSITORY_SEED = [
     "category": "💻 טכנולוגיה",
     "isUserApproved": false,
     "isCuratedSeed": true,
-    "isDraftAnchor": true,
-    "imageStatus": "placeholder_spec_only",
+    "isDraftAnchor": false,
+    "imageStatus": "ready",
     "imageSpec": "ענן לבן־כחול גדול, חץ ירוק עולה לתוכו, כונן חיצוני קטן מתחת",
     "createdAt": 1795200000000
   },
@@ -12288,8 +12288,8 @@ export const CURATED_USER_REPOSITORY_SEED = [
     "category": "🛒 קניות",
     "isUserApproved": false,
     "isCuratedSeed": true,
-    "isDraftAnchor": true,
-    "imageStatus": "placeholder_spec_only",
+    "isDraftAnchor": false,
+    "imageStatus": "ready",
     "imageSpec": "אשכול עגבניות אדומות על גבעול ירוק, טיפת מים, רקע לבן; לא לצלם כמו תפוח",
     "createdAt": 1795200000000
   },
@@ -12310,8 +12310,8 @@ export const CURATED_USER_REPOSITORY_SEED = [
     "category": "🛒 קניות",
     "isUserApproved": false,
     "isCuratedSeed": true,
-    "isDraftAnchor": true,
-    "imageStatus": "placeholder_spec_only",
+    "isDraftAnchor": false,
+    "imageStatus": "ready",
     "imageSpec": "נתח סטייק נא עם שיש שומן ברור על קרש עץ, סכין שף גדולה לצדו",
     "createdAt": 1795200000000
   },
@@ -12332,8 +12332,8 @@ export const CURATED_USER_REPOSITORY_SEED = [
     "category": "🏠 בית",
     "isUserApproved": false,
     "isCuratedSeed": true,
-    "isDraftAnchor": true,
-    "imageStatus": "placeholder_spec_only",
+    "isDraftAnchor": false,
+    "imageStatus": "ready",
     "imageSpec": "דמות עם קסדת בטיחות צהובה וכפפות, אוחזת צבת וחוטים אדום/כחול/צהוב; מובחן מאינסטלטור",
     "createdAt": 1795200000000
   },
@@ -12341,7 +12341,7 @@ export const CURATED_USER_REPOSITORY_SEED = [
     "id": "batch1_eggs_chick",
     "name": "תבנית ביצים עם אפרוח",
     "title": "תבנית ביצים עם אפרוח",
-    "imageUrl": "/staged_images/pool/placeholder_batch1_eggs_chick.jpg",
+    "imageUrl": "/staged_images/pool/eggs_carton_chick.jpg",
     "keywords": [
       "ביצים",
       "חביתה",
@@ -12354,8 +12354,8 @@ export const CURATED_USER_REPOSITORY_SEED = [
     "category": "🛒 קניות",
     "isUserApproved": false,
     "isCuratedSeed": true,
-    "isDraftAnchor": true,
-    "imageStatus": "placeholder_spec_only",
+    "isDraftAnchor": false,
+    "imageStatus": "ready",
     "imageSpec": "תבנית ביצים פתוחה, ביצה אחת סדוקה עם אפרוח מציץ",
     "createdAt": 1795200000000
   },
