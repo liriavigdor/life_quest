@@ -1485,6 +1485,8 @@ export function findBestUserImagesForTask(taskText = '', limit = 5, options = {}
 
   const mode = typeof options === 'string' ? options : (options?.mode || 'all');
   const minScore = typeof options === 'object' && typeof options?.minScore === 'number' ? options.minScore : 0;
+  // מפתחות הסבר נוספים (ענף מחולץ): הסבר שמור לפי ענף לא נמצא מטוקני המשימה בלבד
+  const explanationKeys = (typeof options === 'object' && Array.isArray(options?.explanationKeys)) ? options.explanationKeys : [];
 
   // פירוק המשימה לקבוצות מושגים (Concept Groups)
   const rawTokens = rawClean.split(/[,\s+./\-–—!?()[\]{}'"]+/).filter(Boolean);
@@ -1665,6 +1667,14 @@ export function findBestUserImagesForTask(taskText = '', limit = 5, options = {}
     if (s.item.contextExplanations) {
       const canonTask = toCanonicalKey(rawClean);
       itemCopy.explanation = s.item.contextExplanations[canonTask] || s.item.contextExplanations[rawClean] || '';
+      if (!itemCopy.explanation) {
+        for (const k of explanationKeys) {
+          if (s.item.contextExplanations[k] || s.item.contextExplanations[toCanonicalKey(k)]) {
+            itemCopy.explanation = s.item.contextExplanations[k] || s.item.contextExplanations[toCanonicalKey(k)];
+            break;
+          }
+        }
+      }
       if (!itemCopy.explanation) {
         for (const tok of rawTokens) {
           const cTok = toCanonicalKey(tok);

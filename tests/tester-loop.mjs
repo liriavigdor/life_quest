@@ -23,8 +23,9 @@ function imageExists(item) {
   return existsSync(p);
 }
 
-const data = JSON.parse(readFileSync(new URL('./tester-lists-2026-12-21.json', import.meta.url), 'utf8'));
-let tot = 0, clean = 0, weak = 0, missing = 0, brokenImg = 0, collisions = 0, adjFam = 0, withExpl = 0;
+const listFile = process.argv.find(a => a.endsWith('.json')) || './tester-lists-2026-12-21.json';
+const data = JSON.parse(readFileSync(new URL(listFile, import.meta.url), 'utf8'));
+let tot = 0, clean = 0, weak = 0, missing = 0, brokenImg = 0, collisions = 0, adjFam = 0, withExpl = 0, withBranchExpl = 0;
 const failures = [];
 const branchMissing = new Map();
 
@@ -53,13 +54,14 @@ for (const list of data.lists) {
     } else clean++;
     if (a.chosen && !imageExists(a.chosen)) { brokenImg++; failures.push(`${list.id} BROKEN-IMG "${stations[i].task}" -> ${a.chosen.title} ${a.chosen.imageUrl}`); }
     if (a.chosen?.contextExplanations && Object.keys(a.chosen.contextExplanations).length) withExpl++;
+    if (a.chosen?.contextExplanations?.[stations[i].branch]) withBranchExpl++;
   });
   if (verbose) console.log(list.id, assigned.map((a, i) => `${stations[i].branch}→${a.chosen?.title || '∅'}`).join(' | '));
 }
 
 console.log(`\n=== TESTER LOOP: ${data.lists.length} lists, ${tot} items ===`);
 console.log(`clean(>=3 distinct): ${clean} (${(100 * clean / tot).toFixed(1)}%)  weak(1-2): ${weak}  missing: ${missing}  broken-img chosen: ${brokenImg}`);
-console.log(`lists with root collision: ${collisions}  adjacent silhouette pairs: ${adjFam}  chosen with stored explanation: ${withExpl}/${tot}`);
+console.log(`lists with root collision: ${collisions}  adjacent silhouette pairs: ${adjFam}  chosen with any stored explanation: ${withExpl}/${tot}  with explanation for its branch: ${withBranchExpl}/${tot}`);
 console.log('\nMissing branches:', [...branchMissing].sort((a, b) => b[1] - a[1]).map(([b, c]) => `${b}×${c}`).join(', ') || '(none)');
 console.log('\nFailures:');
 failures.forEach(f => console.log(' ', f));
