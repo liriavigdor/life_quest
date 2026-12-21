@@ -20,6 +20,7 @@ import { CURATED_USER_REPOSITORY_SEED, DISCARDED_STAGED_IDS } from '../data/cura
 import { getAssociativeLeapBridges } from './associativeLeapGraph.js';
 import { getHebrewSynonyms } from './hebrewSynonymThesaurus.js';
 import { areHebrewWordsLinguisticallyLinked } from './hebrewLinguisticsEngine.js';
+import { diversifyCandidates } from './candidateDiversity.js';
 
 const CURATED_SEED_BY_ID = new Map(
   (Array.isArray(CURATED_USER_REPOSITORY_SEED) ? CURATED_USER_REPOSITORY_SEED : []).map(item => [item.id, item])
@@ -71,7 +72,7 @@ if (Array.isArray(MASTER_MNEMONIC_ARSENAL)) {
 }
 
 // User-mandated strict anchor: Michael Jordan MUST be ['כדור', 'אדום', 'אימון']
-const JORDAN_CANONICAL = ['כדור', 'אדום', 'אימון'];
+const JORDAN_CANONICAL = ['כדור', 'כדורסל', 'אימון'];
 CANONICAL_KEYWORDS_MAP.set('michaeljordan', JORDAN_CANONICAL);
 CANONICAL_KEYWORDS_MAP.set(toCanonicalKey("מייקל ג'ורדן"), JORDAN_CANONICAL);
 CANONICAL_KEYWORDS_MAP.set(toCanonicalKey('מייקל גורדן'), JORDAN_CANONICAL);
@@ -1378,15 +1379,19 @@ export function hebrewWordMatches(searchWord = '', targetText = '') {
   return false;
 }
 
+// באצ' 1 P0-2: ענפים פסיביים לעולם אינם מחברים שורש לשליפה; ענפי־על כלליים מורדי משקל.
+export const PASSIVE_BRANCHES = new Set(['צהוב','ירוק','ורוד','אדום','שחור','לבן','חמוד','רטרו','נקודות','אתה','אוזניים','עכבר','דיסני','סרט','אגדה','מפלצת','איטליה','סין','אנגליה','אמריקה','היסטוריה']);
+export const DEMOTED_BRANCH_WEIGHTS = { 'ילדים': 0.3, 'בוקר': 0.3, 'טבע': 0.3 };
+
 const SEMANTIC_CONCEPT_EXPANSIONS = {
-  'חביתה': ['חביתה', 'ביצים', 'ביצה', 'תרנגול', 'לול', 'בוקר', 'טיגון'],
+  'חביתה': ['חביתה', 'ביצים', 'תרנגול', 'לול', 'טיגון'],
   'ביצה': ['ביצים', 'ביצה', 'חביתה', 'תרנגול', 'לול', 'בוקר', 'טיגון'],
-  'ביצימ': ['ביצים', 'ביצה', 'חביתה', 'תרנגול', 'לול', 'בוקר', 'טיגון'],
-  'ביצים': ['ביצים', 'ביצה', 'חביתה', 'תרנגול', 'לול', 'בוקר', 'טיגון'],
-  'תרנגול': ['תרנגול', 'ביצים', 'ביצה', 'חביתה', 'לול', 'כרבולת', 'בוקר', 'השכמה', 'זריחה'],
+  'ביצימ': ['ביצים', 'חביתה', 'תרנגול', 'לול', 'טיגון'],
+  'ביצים': ['ביצים', 'חביתה', 'תרנגול', 'לול', 'טיגון'],
+  'תרנגול': ['תרנגול', 'ביצים', 'חביתה', 'לול', 'כרבולת', 'השכמה', 'זריחה'],
   'בייקון': ['בייקון', 'חזיר', 'דיר', 'בשר', 'בוקר', 'טיגון'],
   'בייקונ': ['בייקון', 'חזיר', 'דיר', 'בשר', 'בוקר', 'טיגון'],
-  'חזיר': ['חזיר', 'בייקון', 'דיר', 'בוץ', 'קופת חיסכון', 'ורוד'],
+  'חזיר': ['חזיר', 'בייקון', 'דיר', 'בוץ', 'קופת חיסכון'],
   'כדרור': ['כדרור', 'לכדרר', 'כדורסל', 'מגרש', 'ספורט', 'קליעה', 'כדור'],
   'לכדרר': ['כדרור', 'לכדרר', 'כדורסל', 'מגרש', 'ספורט', 'קליעה', 'כדור'],
   'איטריות': ['איטריות', 'אטריות', 'נודלס', 'ראמן', 'מרק', 'פסטה', 'ספגטי', 'בישול', 'ארוחה', 'אוכל'],
@@ -1565,12 +1570,14 @@ export function findBestUserImagesForTask(taskText = '', limit = 5, options = {}
       const origLow = group.original.toLowerCase();
 
       // חוק ענפים של סוכן 1: פסילת הצגת החפץ עצמו
-      if (mode === 'branches' && (itemTitle === origLow || (origLow.length >= 3 && hebrewWordMatches(origLow, itemTitle)))) {
+      // חיבור ענף מפורש במאגר גובר על פסילת החפץ עצמו (למשל בקבוק שמפו לענף שמפו, באצ' 1 P1)
+      if (mode === 'branches' && !itemKeywords.includes(origLow) && (itemTitle === origLow || (origLow.length >= 3 && hebrewWordMatches(origLow, itemTitle)))) {
         continue;
       }
 
       for (const variant of group.variants) {
         const vLow = variant.toLowerCase();
+        if (PASSIVE_BRANCHES.has(vLow)) continue;
         const isPrimaryTerm = (vLow === origLow || vLow === rawClean);
 
         // איסור התאמה שגויה בין "מסדר" לבין "סדר" של כביסה/ניקיון
@@ -1578,7 +1585,7 @@ export function findBestUserImagesForTask(taskText = '', limit = 5, options = {}
           continue;
         }
         // איסור התאמה של "ביצה" (Swamp - בִּצָּה) למשימות אוכל/חביתה
-        if ((rawClean.includes('חביתה') || rawClean.includes('לאכול') || rawClean.includes('ארוחה')) && (item.id === 'item_290_ביצה' || item.id === 'shrek' || item.id === 'item_405_שרק')) {
+        if ((rawClean.includes('ביצים') || rawClean.includes('חביתה') || rawClean.includes('לאכול') || rawClean.includes('ארוחה')) && (item.id === 'item_290_ביצה' || item.id === 'shrek' || item.id === 'item_405_שרק' || item.id === 'item_298_צפרדע_ירוקה')) {
           continue;
         }
 
@@ -1621,6 +1628,8 @@ export function findBestUserImagesForTask(taskText = '', limit = 5, options = {}
       }
 
       if (groupBest > 0) {
+        const demote = DEMOTED_BRANCH_WEIGHTS[group.original.toLowerCase()];
+        if (demote) groupBest *= demote;
         matchedGroupsCount++;
         score += groupBest * group.weight;
       }
@@ -1670,10 +1679,12 @@ export function findBestUserImagesForTask(taskText = '', limit = 5, options = {}
     }
 
     uniqueResults.push(itemCopy);
-    if (uniqueResults.length >= limit) break;
+    // Batch 2: collect a wider pool, then diversify by silhouette family so
+    // the top-N is never three wrenches / three bottles in disguise.
+    if (uniqueResults.length >= Math.max(limit * 4, 12)) break;
   }
 
-  return uniqueResults;
+  return diversifyCandidates(uniqueResults, limit);
 }
 
 /**

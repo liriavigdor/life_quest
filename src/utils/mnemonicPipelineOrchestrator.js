@@ -36,6 +36,7 @@ import { generateDynamicFallbackCard } from './deterministicStoryEngine.js';
 import { authorWeaveStory, authorWeaveStoryWithGemini } from './theAuthorStoryEngine.js';
 import { getHebrewSynonyms } from './hebrewSynonymThesaurus.js';
 import { getSafeMorphologicalFamily, extractHebrewWordLemmas } from './hebrewLinguisticsEngine.js';
+import { assignAnchorsToList, diversifyCandidates } from './candidateDiversity.js';
 
 // ============================================================================
 // עובד 1: מאגר אסוציאציות עוגנים מנמוניים (Mnemonic Anchor Specialist)
@@ -65,6 +66,34 @@ export function extractTaskBranchKeyword(rawText = '') {
     clean = maintainMatch[1].trim();
   }
 
+  // 0.5. כלל־על (באצ' 1, P0-1): ביטוי ספציפי/רב־מילתי לפני מילה בודדת,
+  // גבול־מילה עברי לכלל קצר, וענף פסיבי (צבע/מדינה/טריוויה) לעולם אינו תוצאת חילוץ.
+  // כל כלל חדש חייב מבחן קבלה ברשימת הרגרסיה (tests/batch1-acceptance.test.mjs).
+  if (/(?:ספרייה|ספרים|ספר\s+קריאה)/.test(lowerRaw)) return 'ספרים';
+  if (/(?:בית\s+ספר|ילקוט)/.test(lowerRaw)) return 'לימודים';
+  if (/(?:מבחן|בחינה|ללמוד\s+ל|ללמוד\s+את|חזרה\s+למבחן)/.test(lowerRaw)) return 'מבחן';
+  if (/(?:מייל|אימייל|דואר\s+אלקטרוני)/.test(lowerRaw)) return 'מייל';
+  if (/(?:מצגת|שקפים)/.test(lowerRaw)) return 'מצגת';
+  if (/(?:גיבוי|לגבות|גבה\s+את)/.test(lowerRaw)) return 'גיבוי';
+  if (/(?:שיעור|הרצאה\s+באוניברסיטה)/.test(lowerRaw)) return 'שיעור';
+  if (/(?:ביצים|חביתה)/.test(lowerRaw)) return 'ביצים';
+  if (/(?:גבינה)/.test(lowerRaw)) return 'גבינה';
+  if (/(?:לתדלק|תדלוק|דלק|בנזין|סולר)/.test(lowerRaw)) return 'דלק';
+  if (/(?:חשמלאי)/.test(lowerRaw)) return 'חשמלאי';
+  if (/(?:מזוודה|מזוודת)/.test(lowerRaw)) return 'מזוודה';
+  if (/(?:שמפו)/.test(lowerRaw)) return 'שמפו';
+  if (/(?:עגבניות|עגבנייה)/.test(lowerRaw)) return 'עגבניות';
+  if (/(?:קרם\s+הגנה)/.test(lowerRaw)) return 'קרם הגנה';
+  if (/(?:מטען)/.test(lowerRaw)) return 'מטען';
+  if (/(?:נייר\s+טואלט)/.test(lowerRaw)) return 'היגיינה';
+  // מטאפורות חיים (חוק הגשר): ליבה מושגית לפני מילים משניות
+  if (/(?:לחדש|לחזק|לפתח|לשקם)\s+(?:את\s+)?(?:ה)?קשר/.test(lowerRaw) || /(?:קשרים\s+עם\s+חברים)/.test(lowerRaw)) return 'קשר';
+  if (/(?:דף\s+חדש)/.test(lowerRaw)) return 'דף חדש';
+  if (/(?:סוד)/.test(lowerRaw)) return 'סוד';
+  if (/(?:פחד|חרדה|אומץ)/.test(lowerRaw)) return 'פחד';
+  if (/(?:פגישה|להיפגש)/.test(lowerRaw)) return 'פגישה';
+  if (/(?:^|\s)(?:צהוב|ירוק|ורוד|אדום|שחור|לבן|חמוד|רטרו|דיסני|איטליה|סין|אנגליה|אמריקה|היסטוריה)(?:\s|$)/.test(lowerRaw) && clean.split(/\s+/).length === 1) return '';
+
   // 1. מיפוי פעולות בית, סדר והיגיינה שבהן המהות היא פעולת הניקיון/סדר
   if (/(לנקות|ניקיון|ספונג'?ה?|לשטוף\s+רצפה|לקרצף)/.test(lowerRaw)) return 'ניקיון';
   if (/(?:^|\s)סדר(?:$|\s)|(?:לסדר|סדר\s+ב|סידור)/.test(lowerRaw) || /(?:^|\s)סדר(?:$|\s)/.test(clean)) return 'סדר';
@@ -80,9 +109,9 @@ export function extractTaskBranchKeyword(rawText = '') {
   if (/(?:חיסון|זריקה|להזריק)/.test(lowerRaw)) return 'חיסון';
   if (/(?:אקמול|תרופות?|כדורים?|טיפות\s+עיניים|בית\s+מרקחת|רוקח|סירופ)/.test(lowerRaw)) return 'תרופות';
   if (/(?:בדיקת\s+ראייה|אופטומטריסט|משקפיים|מספר\s+למשקפיים)/.test(lowerRaw)) return 'משקפיים';
-  if (/(להסתפר|תספורת|מספרה|ספר)/.test(lowerRaw)) return 'תספורת';
+  if (/(להסתפר|תספורת|מספרה|(?:^|\s)(?:ה)?ספר(?:\s|$))/.test(lowerRaw)) return 'תספורת';
   if (/(אינסטלטור|שרברב|סתימה|נזילה|ברז\s+דולף)/.test(lowerRaw)) return 'אינסטלטור';
-  if (/(חשבון\s+חשמל|חשמלאי|קצר\s+בחשמל|חשמל)/.test(lowerRaw)) return 'חשמל';
+  if (/(חשבון\s+חשמל|קצר\s+בחשמל|חשמל)/.test(lowerRaw)) return 'חשמל';
   if (/(מוסך|טיפול\s+10000|טסט\s+לרכב)/.test(lowerRaw)) return 'מוסך';
   if (/(פנצ'?ר|אופניים)/.test(lowerRaw)) {
     if (lowerRaw.includes('אופניים')) return 'אופניים';
@@ -116,7 +145,7 @@ export function extractTaskBranchKeyword(rawText = '') {
   if (/^(?:להזכיר|תזכורת)\s+(?:ל|אל\s+)\S+$/.test(lowerRaw)) return 'תזכורת';
   if (/^(?:להזמין|לארח)\s+את\s+\S+$/.test(lowerRaw)) return 'אירוח';
   if (/(?:^|\s)(?:חופשה|חופשות)(?:\s|$)/.test(lowerRaw)) return 'חופשה';
-  if (/(?:מילוי|תדלוק)\s+(?:סולר|דלק|בנזין)/.test(lowerRaw)) return 'סולר';
+  if (/(?:מילוי|תדלוק)\s+(?:סולר|דלק|בנזין)/.test(lowerRaw)) return 'דלק';
 
   // 2.6. תרבות, מופעים והופעות (למשל: "להזמין כרטיסים להופעה של עומר אדם" -> "הופעה")
   if (/(?:כרטיסים?\s+ל)?(?:הופעה|קונצרט|מופע|הצגה|פסטיבל)/i.test(lowerRaw)) {
@@ -249,8 +278,9 @@ ${existingClause}
    - כל שם עוגן (anchorName) חייב להכיל **מילה אחת או שתיים בלבד בעברית**!
 6. **שאילתת צילום חדה באנגלית (englishQuery — 2 עד 4 מילים):**
    תאר את העוגן באנגלית פוטוגרפית מדויקת.
-7. **הסבר המהות המשותפת (explanation — 2 עד 5 מילים):**
-   התשובה הקצרצרה שמחברת את העוגן למילה ברגע (למשל: "מחבר בין שני צדדים", "מטאטא ועושה סדר", "רובוט שהופך למשאית").
+7. **הסבר כחשיפה (explanation — משפט חד אחד, עד 9 מילים):**
+   ההסבר מתחת לתמונה הוא חלק מאירוע הקידוד, לא קביים לעוגן חלש. כתוב משפט אחד ש**חושף** את המטאפורה כך שרגע ההבנה ("אה!") חוקק את הזיכרון (למשל גשר ל"לחדש קשר עם חברים": "גשר מחבר שתי נקודות — כך גם חידוש קשר"). הסבר ש**מתנצל** על קשר מאולץ או מסביר בטריוויה — פסול; אם ההסבר לא חושף כלום, החלף עוגן.
+8. **גיוון סילואטה:** העוגנים המוצעים חייבים להיות ממשפחות חזותיות שונות (לא שלושה בקבוקים, לא שלושה מפתחות, לא אותה דמות פעמיים). שופטים תמונה+הסבר כיחידה אחת.
 
 החזר אך ורק אובייקט JSON תקין (ללא markdown וללא טקסט עודף):
 {
@@ -261,7 +291,7 @@ ${existingClause}
       "anchorName": "מילה אחת או שתיים בלבד בעברית",
       "englishQuery": "2 to 4 concrete english words",
       "emoji": "אימוג'י יחיד",
-      "explanation": "הסבר קצרצר ב-2 עד 5 מילים"
+      "explanation": "משפט חשיפה חד אחד, עד 9 מילים"
     }
   ]
 }
@@ -332,7 +362,9 @@ ${itemsBlock}
    - **איסור מוחלט על שרשורים סביבתיים מקריים ומאולצים** (כמו מתג תאורה לבלגן!).
 3. **הצגת האובייקט עצמו במילה:** עדיפות אחרונה בלבד (כשאין עוגן בעל מהות משותפת).
 4. **שמות אישיים:** התעלם משמות פרטיים/משפחה והתמקד בנושא האוניברסלי.
-5. **אובייקט חזותי יחיד וצילומי:** anchorName ב-1 עד 2 מילים בעברית, englishQuery ב-2 עד 4 מילים צילומיות באנגלית, emoji יחיד, explanation ב-2 עד 5 מילים (הסבר המהות המשותפת).
+5. **אובייקט חזותי יחיד וצילומי:** anchorName ב-1 עד 2 מילים בעברית, englishQuery ב-2 עד 4 מילים צילומיות באנגלית, emoji יחיד.
+6. **הסבר כחשיפה:** explanation הוא משפט חד אחד (עד 9 מילים) שחושף את המטאפורה — ההסבר מתחת לתמונה הוא חלק מאירוע הקידוד (גשר ל"לחדש קשר": "גשר מחבר שתי נקודות — כך גם חידוש קשר"). הסבר שמתנצל על קשר מאולץ פסול. שופטים תמונה+הסבר כיחידה.
+7. **גיוון סילואטה:** לכל משימה, העוגנים ממשפחות חזותיות שונות — לא שלושה בקבוקים/מפתחות, לא אותה דמות פעמיים.
 
 החזר אך ורק JSON תקין במבנה מערך שבו מופיע **כל id מהרשימה ללא יוצא מן הכלל**:
 {
@@ -1066,23 +1098,21 @@ export async function processTaskListWithSynergy(rawItems = []) {
     return { idx, taskText, agent1Result, candidates };
   }));
 
-  // הבטחה שכל תחנה ברשימה מקבלת תמונה ראשית ייחודית (ללא כפילויות בין תחנות באותה רשימה)
-  const usedPrimaryUrls = new Set();
-  const processedStations = rawStations.map(({ idx, taskText, agent1Result, candidates }) => {
-    let chosenIdx = 0;
-    for (let i = 0; i < candidates.length; i++) {
-      if (candidates[i]?.imageUrl && !usedPrimaryUrls.has(candidates[i].imageUrl)) {
-        chosenIdx = i;
-        break;
-      }
-    }
-    const primary = candidates[chosenIdx] || candidates[0] || {
+  // Batch 2: scarce-first in-list assignment — same root/character never
+  // twice in one list, same silhouette family never in adjacent stations,
+  // station order preserved. Weak stations are flagged, not silently padded.
+  const assignments = assignAnchorsToList(
+    rawStations.map(({ candidates }) => ({ candidates: diversifyCandidates(candidates, MAX_CANDIDATES_PER_STATION) }))
+  );
+  const processedStations = rawStations.map(({ idx, taskText, agent1Result, candidates }, stationPos) => {
+    const assignment = assignments[stationPos];
+    const chosenIdx = assignment && assignment.chosen ? assignment.chosenIndex : 0;
+    const primary = (assignment && assignment.chosen) || candidates[0] || {
       anchorName: taskText,
       imageUrl: generateDynamicFallbackCard(taskText),
       emoji: '📌',
       explanation: ''
     };
-    if (primary.imageUrl) usedPrimaryUrls.add(primary.imageUrl);
 
     return {
       order: idx + 1,
@@ -1098,6 +1128,8 @@ export async function processTaskListWithSynergy(rawItems = []) {
       hasRepositoryImage: Boolean(primary.imageUrl && !primary.imageUrl.startsWith('data:image/svg')),
       candidates,
       currentCandidateIndex: chosenIdx,
+      weakAnchor: Boolean(assignment && assignment.weak),
+      weakAnchorReason: (assignment && assignment.reason) || '',
       aiReasoning: agent1Result.aiReasoning || '',
       visionAuditLog: Array.isArray(agent1Result.visionAuditLog) ? agent1Result.visionAuditLog : [],
       isAiCurated: true

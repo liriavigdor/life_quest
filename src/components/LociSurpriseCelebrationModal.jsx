@@ -433,6 +433,28 @@ export function LociSurpriseCelebrationModal({
                 </div>
               </div>
 
+              {(() => {
+                const revealingExplanation = getMnemonicConnectionExplanation(
+                  data.title || '', data.associationWord || '', currentAnchor,
+                  currentImg || data.imageUrl || '', data.explanation || ''
+                );
+                return revealingExplanation ? (
+                  <div style={{
+                    backgroundColor: 'rgba(245, 158, 11, 0.12)',
+                    border: '1.5px solid rgba(245, 158, 11, 0.55)',
+                    borderRadius: '16px',
+                    padding: '12px 18px',
+                    color: '#fef3c7',
+                    fontSize: '1.02rem',
+                    fontWeight: 600,
+                    lineHeight: 1.55,
+                    textAlign: 'center'
+                  }}>
+                    💡 {revealingExplanation}
+                  </div>
+                ) : null;
+              })()}
+
               <div style={{
                 backgroundColor: 'rgba(30, 41, 59, 0.75)',
                 border: '1.5px solid rgba(245, 158, 11, 0.3)',

@@ -95,7 +95,7 @@ function extractStationNode(item) {
   const label = simplifyMnemonicTerm(rawLabel);
   if (!label) return null;
 
-  return { label, category, raw: rawLabel };
+  return { label, category, raw: rawLabel, isDraft: Boolean(item.isDraftAnchor || item.imageStatus === 'placeholder_spec_only' || activeCandidate?.isDraftAnchor) };
 }
 
 // ============================================================================
@@ -366,7 +366,37 @@ function tryToolObjectFusion(actionNodes, attachedAdjs, isPlural) {
  * מנוע "הסופר" המכווץ v3 — מקסימום 2 פעלים במשפט (אפס רשימות פעלים בפסיקים!).
  * שוזר 2–7 תמונות לתמונה עלילתית חיה אחת (6–10 מילים).
  */
-export function authorWeaveStory(items = []) {
+
+// באצ' 1 P3: שימור סדר תחנות + ולידציה לפני הצגה.
+export function validateStoryOrder(story = '', labels = []) {
+  const text = String(story || '');
+  let pos = -1;
+  for (const label of labels) {
+    const clean = String(label || '').trim();
+    if (!clean) continue;
+    // התאמה גמישה: התווית המלאה, או המילה המשמעותית הראשונה שלה (הטיה/יידוע מותרים)
+    let idx = text.indexOf(clean, pos + 1);
+    if (idx === -1) {
+      const firstWord = clean.split(/\s+/)[0];
+      idx = text.indexOf(firstWord, pos + 1);
+    }
+    if (idx === -1 || idx <= pos) return false;
+    pos = idx;
+  }
+  return true;
+}
+
+export function orderedStationStory(nodes = []) {
+  const parts = nodes.map(n => n.isDraft ? `${n.label} (טיוטה)` : n.label);
+  const sentences = [];
+  for (let i = 0; i < parts.length; i += 4) {
+    const chunk = parts.slice(i, i + 4);
+    sentences.push(chunk.length === 1 ? `ואז ${chunk[0]}.` : `ואז ${chunk.slice(0, -1).join(', ')} ו${chunk[chunk.length - 1]}.`);
+  }
+  return sentences.join(' ').replace(/^ואז /, 'המסע מתחיל ב');
+}
+
+function authorWeaveStoryCompressed(items = []) {
   if (!Array.isArray(items) || items.length === 0) return '';
 
   const nodes = [];
@@ -380,6 +410,8 @@ export function authorWeaveStory(items = []) {
   }
 
   if (nodes.length === 0) return '';
+  // P3: 6+ תחנות — פסוקית לתחנה בסדר, בלי דחיסה שמסדרת מחדש.
+  if (nodes.length >= 6) return orderedStationStory(nodes);
   const labelsSet = new Set(nodes.map(n => n.label));
 
   // תבניות מופת
@@ -573,6 +605,21 @@ export function authorWeaveStory(items = []) {
   return `${subjectText} ${head}, ו${tail}.`;
 }
 
+export function authorWeaveStory(items = []) {
+  const story = authorWeaveStoryCompressed(items);
+  if (!story || !Array.isArray(items)) return story;
+  const nodes = [];
+  const seen = new Set();
+  for (const item of items) {
+    const node = extractStationNode(item);
+    if (node && !seen.has(node.label)) { seen.add(node.label); nodes.push(node); }
+  }
+  if (nodes.length >= 2 && !validateStoryOrder(story, nodes.map(n => n.label))) {
+    return orderedStationStory(nodes);
+  }
+  return story;
+}
+
 let lastStoryReasoning = '';
 
 export function getLastStoryReasoning() {
@@ -609,7 +656,7 @@ export async function authorWeaveStoryWithGemini(items = []) {
 ${nodes.map((n, i) => `${i + 1}. ${n}`).join('\n')}
 
 חוקי ברזל מוחלטים:
-1. **משפט אחד בלבד!** קצר, הדוק וקולח (עד ${maxWords} מילים סה"כ).
+1. **סדר תחנות קדוש:** העוגנים חייבים להופיע בדיוק בסדר הרשימה. עד 5 תחנות — משפט אחד (עד ${maxWords} מילים). 6+ תחנות — 2–3 משפטים, כל משפט 3–4 תחנות עוקבות, בלי ערבוב.
 2. **חובה לשלב את כל ${nodes.length} העוגנים** בתוך המשפט בצורה טבעית ומזוהה (מותר להטות דקדוקית או להוסיף אותיות יחס ב/ל/מ/ה/ו, אבל אסור להשמיט אף עוגן!).
 3. **איסור מוחלט על "רשימת מכולת" או שרשור פעלים מכני** (אסור: "הוא לקח את X, בדק את Y, סידר את Z").
 4. **איסור מוחלט להמציא דמות או חיה שלא הופיעה בעוגנים!** (למשל אסור להמציא "חתול רחוב" או "ילד" אם הם לא ברשימה — זה מוסיף עוגן מזויף לזיכרון!). אם יש דמות/חיה בעוגנים — היא הגיבור; אם אין — כתוב בגוף ראשון קצר וחי ("תלשתי...", "שחיתי...") או הפוך אחד מהחפצים לנושא פעיל.
@@ -647,7 +694,7 @@ ${nodes.map((n, i) => `${i + 1}. ${n}`).join('\n')}
             const story = String(parsed.story || '').replace(/\s+/g, ' ').trim();
             // ולידציה: טקסט עברי נקי ללא אותיות זרות (ערבית/קירילית/סינית) ולא ארוך מדי
             const hasForeignScript = /[\u0400-\u04FF\u0600-\u06FF\u4E00-\u9FFF]/.test(story);
-            if (!hasForeignScript && story.length >= 8 && story.length <= 220 && /[\u0590-\u05FF]/.test(story)) {
+            if (!hasForeignScript && story.length >= 8 && story.length <= 400 && /[\u0590-\u05FF]/.test(story) && validateStoryOrder(story, nodes)) {
               lastStoryReasoning = String(parsed.reasoning || '').trim();
               return story.endsWith('.') || story.endsWith('!') ? story : `${story}.`;
             }
