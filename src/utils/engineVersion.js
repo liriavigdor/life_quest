@@ -28,13 +28,15 @@
 // בלי ReferenceError ועם קנס מילולי, טוקן־דור לרשימה, תחנות חלקיות
 // לא מולבנות כגרסה נוכחית, סיפור מקומי עובר ולידציה, הסבר דליל/
 // טאוטולוגי נדחה, seed מנצח localEdits, healing לא בולע כשל.
-export const ENGINE_VERSION = '2026-12-22.8';
+// 2026-12-22.9: הסברים שמורים 3056/3056 ok (סבב 13 אחרון + תיקוני
+// 20:16 מהדפדפן החי: מטריה/פיצה/אופניים/דואר/ספר חושפים את המשימה).
+export const ENGINE_VERSION = '2026-12-22.9';
 
 // חתימת מקורות המנוע (orchestrator/theAuthor/candidateDiversity/
 // userImageRepository/seed/rejectedImages). שער מבני
 // (tests/tester-structural.mjs, רץ ב-prebuild) מחשב hash מהקבצים
 // ונכשל אם השתנו בלי bump של ENGINE_VERSION + עדכון החתימה כאן.
-export const ENGINE_SOURCE_HASH = '6623aa814153b7ad1a75bc679ee91172a551d7b81cba9797a3ea84d63f515875';
+export const ENGINE_SOURCE_HASH = 'bc96fcd520c554107fbbaf8030d4fe8570b4ea2d255b5e46831703eb78fe72f6';
 
 // גרסת מוצר אחת לכל התצוגות (כותרת, תחתית, מסכים) — לא מספרים קשיחים מפוזרים.
 export const APP_VERSION = '7.0';
