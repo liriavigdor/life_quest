@@ -1,18 +1,19 @@
 /**
- * The Author (הסופר) — מנוע סיפור מתומצת לפי קודקס הסיפורים
+ * The Author (הסופר) — מנוע סיפור דרך מהודק לפי תקן לירי
  * (.agents/rules/story-construction-rules.md):
  *
- * הסיפור הוא משפט אחד בלבד, פשוט, קולח ומהודק — לא מגילה.
- * עד 10 פריטים: משפט אחד. רשימה ארוכה יותר: צ'אנקים קצרים
- * (משפט לכל 5–7 פריטים) באותו תקציב מילים.
+ * הסיפור הוא סצנה אחת, לא מניית תחנות. העוגנים מתאחדים לתפקידים
+ * בסצנה ומסודרים מחדש לטובתה: אנשים יחד כנושא, רכב ככלי, מקום
+ * כרקע, טבע כתואר, חפץ כמושא/אביזר. פועל אחד עיקרי, בלי פועל
+ * לכל תחנה, בלי הסבר שזור ובלי "ומיד נזכרת".
  *
- * כל עוגן מופיע בשמו ובסדר התחנות, בתפקיד תחבירי שונה ככל האפשר
- * (דמות שפוגשים, כלי שנוסעים בו, לבוש, מאכל, מקום שנכנסים אליו...),
- * בתוך סיטואציה הגיונית אחת של המספר. ההסבר החושף נשאר מתחת
- * לתמונה ואינו נארג לסיפור; אין "ומיד נזכרת" ואין פעולה מוזרה לתחנה.
+ * תקן הזהב של לירי (2026-12-22):
+ * עוגנים: פרארי, שמש, רונאלדו, ים, סטיב גובס
+ * סיפור: "רונאלדו וסטיב גובס נהגו בפרארי בים השמשי" — 7 מילים.
  *
- * תקציב מילים קשיח (STORY_BUDGET) נאכף בקוד גם על הסיפור המקומי
- * וגם על סיפור Gemini: חריגה מהתקציב נדחית ונופלת למקומי.
+ * תקציב קשיח: כ-1.5 מילים לעוגן, עד ~9 מילים ל-5 עוגנים.
+ * כל עוגן חייב להופיע בצורה מזוהה (שם מלא או מילתו המובהקת).
+ * רשימה ארוכה מ-7 מתחלקת לסצנות קצרות באותו תקציב.
  */
 
 import { getGeminiApiKey } from './geminiLiveEngine.js';
@@ -21,14 +22,14 @@ import { getGeminiApiKey } from './geminiLiveEngine.js';
 // תקציב מילים קשיח
 // ============================================================================
 export const STORY_BUDGET = {
-  // עד 4 מילים לפריט בממוצע (עוגן + פועל/מילת יחס), לא 25 כמו קודם.
-  WORDS_PER_ITEM: 4,
-  // תקרה למשפט בודד, גם כשהצ'אנק מלא (10 פריטים).
-  SENTENCE_CEILING: 40,
-  // עד 10 פריטים — משפט אחד.
-  MAX_ITEMS_PER_SENTENCE: 10,
-  // מעל 10 פריטים — צ'אנקים של עד 7 (בפועל 5–7, מאוזנים).
-  CHUNK_TARGET: 7,
+  // כ-1.5 מילים לעוגן: העוגן עצמו + חלקו בפועל/מילת היחס המשותפים.
+  WORDS_PER_ITEM: 1.5,
+  // תקרה למשפט/סצנה בודדת (7 עוגנים).
+  SENTENCE_CEILING: 12,
+  // עד 7 עוגנים — סצנה אחת.
+  MAX_ITEMS_PER_SENTENCE: 7,
+  // מעל 7 — סצנות מאוזנות של כ-5.
+  CHUNK_TARGET: 5,
 };
 
 // מחרוזות שאסור שיופיעו בסיפור: שרידי מנוע התחנות הישן והסבר שזור.
@@ -39,7 +40,7 @@ export function countStoryWords(text = '') {
   return clean ? clean.split(/\s+/).length : 0;
 }
 
-// גדלי הצ'אנקים (מספר פריטים למשפט) לרשימה באורך n.
+// גדלי הצ'אנקים (מספר עוגנים לסצנה) לרשימה באורך n.
 export function storyChunkSizes(n = 0) {
   if (!n || n < 1) return [];
   if (n <= STORY_BUDGET.MAX_ITEMS_PER_SENTENCE) return [n];
@@ -49,23 +50,40 @@ export function storyChunkSizes(n = 0) {
   return Array.from({ length: chunks }, (_, i) => base + (i < extra ? 1 : 0));
 }
 
-// תקציב המילים לצ'אנק אחד, לפי שמות העוגנים שבו.
-// התקרה יורדת רק כששמות העוגנים עצמם ארוכים ממנה — עוגן לא נחתך לעולם.
+const GENERIC_HEADS = new Set([
+  'קופסת', 'קופסה', 'בקבוק', 'כוס', 'ספל', 'צלחת', 'שקית', 'ארגז', 'צנצנת',
+  'עץ', 'מגדל', 'הר', 'פסל', 'תמונת', 'תמונה', 'סמל', 'אייקון',
+  'תבנית', 'אשכול', 'חריץ', 'קערת', 'סלסלת', 'זר', 'שק', 'חבילת', 'מכונת', 'תיקיית', 'מד',
+]);
+const KEEP_COMPOUND_REGEX = /^(משקפי שמש|בית חולים|בית קפה|כדור פורח|לחיצת ידיים|שעון מעורר|שעון חול|מברשת שיניים|מכונת כביסה|מכונת תפירה|כרטיס אשראי|מפתח ברגים|סכין גילוח|חכת דיג|שק שינה|נייר דבק|ארגז כלים|בדיקת דם|סדרת אנימציה|הבית הלבן|הכותל המערבי|החומה הסינית|גביע זהב|שטיח אדום|לב שבור|בועת מחשבה|סימן שאלה|שלט עצור|מד חום)/;
+
+// הצורה הקצרה המובהקת של עוגן: "קופסת שימורים" -> "שימורים",
+// "מקרן עם גרף עולה" -> "מקרן", "עץ דקל" -> "דקל".
+// דמות נשארת בשמה המלא (עד 2 מילים) — היא נושא הסצנה.
+export function shortAnchorForm(label = '', role = '') {
+  const words = String(label || '').trim().split(/\s+/).filter(Boolean);
+  if (words.length <= 1) return words[0] || '';
+  if (role === 'actor') return words[1] === 'עם' ? words[0] : words.slice(0, 2).join(' ');
+  if (KEEP_COMPOUND_REGEX.test(words.join(' '))) return words.slice(0, 2).join(' ');
+  if (GENERIC_HEADS.has(words[0])) return words[1];
+  return words[0];
+}
+
+// תקציב המילים לסצנה אחת: כ-1.5 לעוגן + פועל, אך לא פחות
+// מהצורות הקצרות של העוגנים עצמם + פועל — עוגן לא נעלם לעולם.
 export function storyWordBudget(labels = []) {
   const n = labels.length;
   if (!n) return 0;
-  const anchorWords = labels.reduce((sum, label) => sum + countStoryWords(label), 0);
-  return Math.max(
-    anchorWords,
-    Math.min(STORY_BUDGET.SENTENCE_CEILING, Math.max(STORY_BUDGET.WORDS_PER_ITEM * n, anchorWords + n))
-  );
+  const shortWords = labels.reduce(
+    (sum, label) => sum + countStoryWords(shortAnchorForm(label, classifyLabel(label))), 0);
+  return Math.max(shortWords + 1, Math.min(STORY_BUDGET.SENTENCE_CEILING, Math.ceil(STORY_BUDGET.WORDS_PER_ITEM * n) + 1));
 }
 
 export function splitStorySentences(story = '') {
   return String(story || '').split(/[.!?]+/).map(s => s.trim()).filter(Boolean);
 }
 
-// אכיפת התקציב: מספר משפטים כנדרש, וכל משפט בתקציב הצ'אנק שלו.
+// אכיפת התקציב: מספר סצנות כנדרש, וכל סצנה בתקציב הצ'אנק שלה.
 export function validateStoryBudget(story = '', labels = []) {
   const sentences = splitStorySentences(story);
   const sizes = storyChunkSizes(labels.length);
@@ -133,184 +151,274 @@ export function simplifyMnemonicTerm(raw = '') {
 // ============================================================================
 // זיהוי תפקידים: לכל עוגן תפקיד תחבירי שונה ככל האפשר
 // ============================================================================
-const ACTOR_REGEX = /בובספוג|דרקולה|סופר\s*מריו|מריו|סוניק|פיקאצ'ו|מר\s*בין|צ'רלי\s*צ'פלין|צפלין|איינשטיין|הענק\s*הירוק|האלק|שוורצנגר|מייקל\s*ג'ורדן|ג'ורדן|באטמן|איש\s*העטלף|סופרמן|איש\s*הפלדה|ספיידרמן|איירון\s*מן|קפטן\s*אמריקה|שרק|דונלד\s*דאק|מיקי\s*מאוס|פו\s*הדב|פינוקיו|מיניונים|סקובי|גולום|ברבי|הומר\s*סימפסון|רונלד\s*מקדונלד|הלו\s*קיטי|פרדי\s*מרקיורי|ביל\s*גייטס|מרילין\s*מונרו|הארי\s*פוטר|הגרינץ'|ג'וקר|דדפול|וונדר\s*וומן|סטיב\s*ג'ובס|ג'ובס|אלביס|טראמפ|אובמה|ביבי|הרצל|נפוליאון|שייקספיר|שרלוק|פרנקנשטיין|טרזן|פופאי|באגס\s*באני|מסי|רונאלדו|רונלדו|(?:^|\s)(?:לוחם|אביר|חייל|חיילת|שוטר|שוטרת|רופא|רופאה|תינוק|צנחן|ליצן|מתאגרף|תרמילאי|מלאך|הורים|אינסטלטור|חשמלאי|ספר|נגר|שף|טבח|נהג|טייס|קברניט|מורה|מוזיקאי)(?:\s|$)/;
+// ============================================================================
+// תפקידים בסצנה: נושא / כלי / רקע / תואר / מושא
+// ============================================================================
+const ACTOR_REGEX = /בובספוג|דרקולה|סופר\s*מריו|מריו|סוניק|פיקאצ'ו|מר\s*בין|צ'רלי\s*צ'פלין|צפלין|איינשטיין|הענק\s*הירוק|האלק|שוורצנגר|מייקל\s*ג'ורדן|ג'ורדן|באטמן|איש\s*העטלף|סופרמן|איש\s*הפלדה|ספיידרמן|איירון\s*מן|קפטן\s*אמריקה|שרק|דונלד\s*דאק|מיקי\s*מאוס|פו\s*הדב|פינוקיו|מיניונים|סקובי|גולום|ברבי|הומר\s*סימפסון|רונלד\s*מקדונלד|הלו\s*קיטי|פרדי\s*מרקיורי|ביל\s*גייטס|גייטס|מרילין\s*מונרו|הארי\s*פוטר|דמבלדור|הגרינץ'|ג'וקר|דדפול|וונדר\s*וומן|סטיב\s*ג'ובס|סטיב\s*גובס|ג'ובס|גובס|אלביס|טראמפ|אובמה|ביבי|הרצל|נפוליאון|שייקספיר|שרלוק|פרנקנשטיין|טרזן|פופאי|באגס\s*באני|מסי|רונאלדו|רונלדו|מרי\s*פופינס|פופינס|(?:^|\s)(?:לוחם|אביר|חייל|חיילת|שוטר|שוטרת|רופא|רופאה|תינוק|צנחן|ליצן|מתאגרף|תרמילאי|מלאך|הורים|אינסטלטור|חשמלאי|נגר|שף|טבח|נהג|טייס|קברניט|מורה|מוזיקאי|זמר|זמרת|שחקן|ילד|ילדה|איש|אישה)(?:\s|$)/;
+const FEMALE_ACTOR_REGEX = /ברבי|מרילין|וונדר\s*וומן|הלו\s*קיטי|חיילת|שוטרת|רופאה|זמרת|ילדה|אישה|מיני\s*מאוס|פופינס|^(פרה|ג'ירפה|יונה|זיקית|חיפושית|צפרדע|תרנגולת)(\s|$)/;
 
-const ANIMAL_REGEX = /(?:^|\s)(?:תרנגול|צפרדע|דרקון|אריה|נמר|כריש|דולפין|לווייתן|ינשוף|נשר|יונה|גמל|סוס|ג'ירפה|פיל|קוף|כלב|חתול|זיקית|חיפושית|עקרב|נחש|צב|דוב|פרה|שועל|זאב|פינגווין|תוכי|עטלף)(?:ים|ות|ה)?(?:\s|$)/;
-
-const PROPER_NAME_REGEX = /^(בובספוג|דרקולה|סופר מריו|סוניק|פיקאצ'ו|מר בין|צ'רלי צ'פלין|איינשטיין|שוורצנגר|מייקל ג'ורדן|באטמן|סופרמן|ספיידרמן|איירון מן|קפטן אמריקה|שרק|דונלד דאק|מיקי מאוס|פו הדב|פינוקיו|גולום|ברבי|הומר סימפסון|רונלד מקדונלד|הלו קיטי|פרדי מרקיורי|ביל גייטס|אלביס|נפוליאון|שייקספיר|שרלוק|פרנקנשטיין|טרזן|פופאי|באגס באני|מסי|רונאלדו|פיזה|אייפל)/;
+const ANIMAL_REGEX = /(?:^|\s)(?:תרנגול|צפרדע|דרקון|אריה|נמר|כריש|דולפין|לווייתן|ינשוף|נשר|יונה|גמל|סוס|ג'ירפה|פיל|קוף|כלב|חתול|זיקית|חיפושית|עקרב|נחש|צב|דוב|פרה|שועל|זאב|פינגווין|תוכי|עטלף|דג|ציפור|פרפר|דבורה|עכביש|ארנב|עכבר)(?:ים|ות|ה)?(?:\s|$)/;
+const MOUNT_REGEX = /סוס|גמל|פיל|דרקון/;
 
 const VEHICLE_AIR_REGEX = /מטוס|מסוק|חללית|טיל|כדור\s*פורח|שאטל/;
 const VEHICLE_SEA_REGEX = /ספינה|אונייה|אוניה|יאכטה|סירה|גונדולה|צוללת|ג'ט\s*סקי/;
-const VEHICLE_LAND_REGEX = /פרארי|למבורגיני|פורשה|טסלה|מכונית|רכב|אופנוע|אופניים|רכבת|משאית|ג'יפ|מונית|קורקינט|כרכרה|דחפור/;
+const VEHICLE_LAND_REGEX = /פרארי|למבורגיני|פורשה|טסלה|מכונית|רכב|אופנוע|אופניים|רכבת|משאית|ג'יפ|מונית|קורקינט|כרכרה|דחפור|אוטובוס|טרקטור/;
+const VEHICLE_RIDE_REGEX = /אופנוע|אופניים|קורקינט/;
+const VEHICLE_DRIVE_REGEX = /פרארי|למבורגיני|פורשה|טסלה|מכונית|ג'יפ|מונית/;
 
-const LOCATION_REGEX = /(?:^|\s)(?:פירמידות|הבית\s*הלבן|פיזה|אייפל|קוליסאום|הכותל|חומה\s*הסינית|צ'יצ'ן\s*איצה|עזריאלי|הר\s*פוג'י|כנסיית|טירת|טירה|ארמון|מוסך|בנק|מרפאה|בית\s*חולים|סופר|מספרה|חוף|מדבר|יער|ג'ונגל|גינה|ים|קרח|מגדלור|גשר|הר\s*געש|מפלי\s*מים|מסעדה|מאפייה)(?:\s|$)/;
+// טבע שהופך לתואר של המקום: ים + שמש -> "בים השמשי".
+const NATURE_ADJECTIVES = {
+  'שמש': ['שמשי', 'שמשית'],
+  'גשם': ['גשום', 'גשומה'],
+  'שלג': ['מושלג', 'מושלגת'],
+  'קרח': ['קפוא', 'קפואה'],
+  'ענן': ['מעונן', 'מעוננת'],
+  'עננים': ['מעונן', 'מעוננת'],
+  'כוכב': ['מנצנץ', 'מנצנצת'],
+  'כוכבים': ['מנצנץ', 'מנצנצת'],
+  'ירח': ['מואר', 'מוארת'],
+  'אש': ['בוער', 'בוערת'],
+  'להבה': ['בוער', 'בוערת'],
+  'רוח': ['סוער', 'סוערת'],
+};
+const NATURE_NOUN_REGEX = /^(קשת|ברק|רעם|רעמים|ערפל|שקיעה|זריחה|חושך|אור)$/;
 
-const FOOD_DRINK_REGEX = /(?:^|\s)(?:קפה|אספרסו|לחם|חלה|פיצה|המבורגר|פסטה|ספגטי|שניצל|עוגה|מרק|פחית|שוקולד|גלידה|תפוח|בננה|דונאט|סלט|גבינה|יין|בירה|מים|תה|קולה)(?:\s|$)/;
+const LOCATION_REGEX = /(?:^|\s)(?:פירמידות|הבית\s*הלבן|פיזה|אייפל|קוליסאום|הכותל|החומה\s*הסינית|עזריאלי|טירה|ארמון|מוסך|בנק|מרפאה|בית\s*חולים|בית\s*קפה|סופר|מספרה|חוף|מדבר|יער|ג'ונגל|גינה|פארק|ים|אגם|נהר|מפל|מפלי|אי|עיר|כפר|רחוב|כביש|שוק|חנות|תחנה|נמל|שדה|משרד|כיתה|אולם|חדר|בית|מערה|מנהרה|איגלו|מגדלור|גשר|הר|גבעה|בריכה|מסעדה|מאפייה|קרח|שלג)(?:\s|$)/;
+const TREE_REGEX = /^(עץ|דקל|אלון|אורן|תמר|ברוש|זית)(\s|$)/;
+const EVENT_REGEX = /^(ישיבה|פגישה|הרצאה|שיעור|כנס|טקס|חתונה|מסיבה|הופעה|קונצרט|אספה|מבחן)(\s|$)/;
+const WEARABLE_REGEX = /משקפי|משקפיים|כובע|חולצה|מעיל|שמלה|מכנס|נעליים|נעל|גרביים|צעיף|כפפות|שעון\s*יד|צמיד|שרשרת|טבעת|עניבה|מדליה|כתר|מגבת/;
+const INSTRUMENT_REGEX = /גיטרה|כינור|פסנתר|חליל|תוף|חצוצרה|מפוחית|אקורדיון/;
+const FOOD_REGEX = /(?:^|\s)(?:לחם|חלה|פיצה|המבורגר|פסטה|ספגטי|שניצל|עוגה|שוקולד|גלידה|תפוח|בננה|דונאט|סלט|גבינה|סטייק|בשר|עגבניות|ביצים|פירות|ירקות)(?:\s|$)/;
 const DRINK_REGEX = /(?:^|\s)(?:קפה|אספרסו|מרק|תה|מים|יין|בירה|פחית|קולה|מיץ|שייק)(?:\s|$)/;
+const CONTAINER_REGEX = /^(תיק|מזוודה|תרמיל|ילקוט|קופסת|קופסה|ארגז|צנצנת|שקית|תיקייה|קלסר)(\s|$)/;
 
-function classifyNode(node) {
-  const { label, category } = node;
+function classifyLabel(label = '', category = '') {
   const cat = String(category || '');
-
+  const words = String(label || '').trim().split(/\s+/).filter(Boolean);
+  const head = GENERIC_HEADS.has(words[0]) && words[1] ? words[1] : (words[0] || '');
+  if (/^(כובע|חולצה|מעיל|שמלה|משקפי|משקפיים)/.test(label)) return 'wearable';
   if (ACTOR_REGEX.test(label) || /דמויות|אישים|סלבס|אינטראקציות/.test(cat)) return 'actor';
+  if (VEHICLE_AIR_REGEX.test(head) || VEHICLE_SEA_REGEX.test(head) || VEHICLE_LAND_REGEX.test(head) || /^כדור פורח/.test(label) || /כלי\s*תחבורה/.test(cat)) return 'vehicle';
   if (ANIMAL_REGEX.test(label)) return 'animal';
-  if (VEHICLE_AIR_REGEX.test(label) || VEHICLE_SEA_REGEX.test(label) || VEHICLE_LAND_REGEX.test(label) || /כלי\s*תחבורה/.test(cat)) return 'vehicle';
+  if (words.length === 1 && (NATURE_ADJECTIVES[head] || NATURE_NOUN_REGEX.test(head))) return 'nature';
+  if (TREE_REGEX.test(label)) return 'place';
+  if (EVENT_REGEX.test(label)) return 'event';
+  if (INSTRUMENT_REGEX.test(label)) return 'instrument';
+  if (WEARABLE_REGEX.test(label)) return 'wearable';
+  if (DRINK_REGEX.test(head)) return 'drink';
+  if (FOOD_REGEX.test(head) || /^(לימון|תפוז|אבטיח|מלון|אגס|אפרסק|ענבים|תות|אננס|מנגו|אבוקדו|מלפפון|גזר|תירס|אורז|ביצה|חביתה|כריך|טוסט|סושי|גלידה)$/.test(head) || /מאכלים\s*ומאפים/.test(cat)) return 'food';
   if (LOCATION_REGEX.test(label) || /מבנים,\s*אתרים\s*וציוני\s*דרך/.test(cat)) return 'location';
-  if (FOOD_DRINK_REGEX.test(label) || /מאכלים\s*ומאפים/.test(cat)) return 'food';
   return 'object';
 }
 
-// רמזים סמנטיים: [regex, פועל בגוף ראשון, מילת יחס, פועל חלופי?]
-// העוגן עצמו תמיד מופיע בשמו המלא — הפועל רק נותן לו תפקיד.
+// רמזי פועל לחפץ: [regex, גוף ראשון, יחיד, רבים, מילת יחס למושא]
 const CLAUSE_HINTS = [
-  [/משקפי|משקפיים/, 'הרכבתי', ''],
-  [/כובע|חולצה|מעיל|שמלה|מכנס|נעליים|נעל|גרביים|צעיף|כפפות/, 'לבשתי', ''],
-  [/שעון\s*יד|צמיד|שרשרת|טבעת|עניבה|מדליה|כתר/, 'ענדתי', ''],
-  [/מגבת/, 'התנגבתי', 'ב'],
-  [/מטרייה/, 'פתחתי', ''],
-  [/תיקייה|קלסר|מסמכים/, 'תייקתי', 'ב'],
-  [/תיק|מזוודה|תרמיל|ילקוט/, 'נשאתי', ''],
-  [/קופסת|קופסה|ארגז|צנצנת/, 'פתחתי', ''],
-  [/ישיבה|פגישה|הרצאה|שיעור|אספה|כנס|טקס/, 'נכנסתי', 'ל', 'הגעתי'],
-  [/שירה|מוזיקה|מנגינה|קונצרט/, 'שמעתי', ''],
-  [/^(שיר)(\s|$)/, 'שמעתי', ''],
-  [/שיחה/, 'ניהלתי', ''],
-  [/חופשה|טיול/, 'יצאתי', 'ל'],
-  [/^(עץ|דקל)(\s|$)/, 'נשענתי', 'על'],
-  [/פרח|ורד|חמנייה|חמניות/, 'הרחתי', ''],
-  [/צמח|עציץ/, 'השקיתי', ''],
-  [/מספריים/, 'גזרתי', 'ב'],
-  [/מפתח\s*שוודי|מברג|פטיש|מסור|מקדחה|מפתח\s*ברגים/, 'השתמשתי', 'ב'],
-  [/מצלמה/, 'צילמתי', 'ב'],
-  [/טלפון|סמארטפון/, 'דיברתי', 'ב'],
-  [/מקלדת/, 'הקלדתי', 'ב'],
-  [/מחשבון/, 'חישבתי', 'ב'],
-  [/מחשב|לפטופ/, 'עבדתי', 'על'],
-  [/^(ספר)(\s|$)|מחברת|עיתון|מגזין/, 'קראתי', 'ב'],
-  [/גיטרה|כינור|פסנתר|חליל|תוף|חצוצרה/, 'ניגנתי', 'ב'],
-  [/כדור/, 'שיחקתי', 'ב'],
-  [/מיקרופון/, 'דיברתי', 'ב', 'שרתי'],
-  [/מטאטא/, 'טאטאתי', 'ב'],
-  [/מגהץ/, 'גיהצתי', 'ב'],
-  [/מכונת\s*כביסה/, 'הפעלתי', ''],
-  [/מכונת\s*תפירה|מחט/, 'תפרתי', 'ב'],
-  [/סכין\s*גילוח/, 'התגלחתי', 'ב'],
-  [/מברשת\s*שיניים/, 'צחצחתי', 'ב'],
-  [/שעון\s*מעורר/, 'התעוררתי', 'מ'],
-  [/שעון/, 'הבטתי', 'ב'],
-  [/מיטה/, 'נרדמתי', 'ב'],
-  [/כרית/, 'ישנתי', 'על'],
-  [/אוהל|שק\s*שינה/, 'ישנתי', 'ב'],
-  [/סולם/, 'טיפסתי', 'על'],
-  [/חכת\s*דיג|חכה/, 'דגתי', 'ב'],
-  [/מכחול|רולר\s*צביעה|צבע/, 'צבעתי', 'ב'],
-  [/חותמת/, 'החתמתי', 'ב'],
-  [/כספומט/, 'משכתי כסף', 'מ'],
-  [/אשראי|כרטיס/, 'שילמתי', 'ב'],
-  [/מזרק|סטטוסקופ|מדחום|מד\s*חום/, 'נבדקתי', 'ב'],
-  [/סבון|שמפו/, 'התקלחתי', 'עם'],
-  [/מפה|מצפן/, 'ניווטתי', 'ב'],
-  [/משקפת/, 'השקפתי', 'ב'],
-  [/דרכון/, 'טסתי', 'עם'],
-  [/משאבת\s*דלק/, 'תדלקתי', 'ב'],
-  [/תחמושת/, 'טענתי', ''],
-  [/חרב|רובה|אקדח|מגן/, 'אחזתי', 'ב'],
-  [/בלון/, 'החזקתי', ''],
-  [/^(נר)(\s|$)|פנס|מנורה|מנורת|גפרור/, 'הדלקתי', ''],
-  [/מטען/, 'חיברתי', ''],
-  [/שקע/, 'חיברתי', 'ל'],
-  [/מפתח/, 'השתמשתי', 'ב'],
-  [/דלת|חלון|שער/, 'פתחתי', ''],
-  [/כיסא|ספסל/, 'ישבתי', 'על'],
-  [/שולחן/, 'ישבתי', 'ליד'],
-  [/גשר/, 'חציתי', ''],
-  [/^(הר|גבעה)(\s|$)/, 'טיפסתי', 'על'],
-  [/בריכה|אגם|(^|\s)ים(\s|$)/, 'שחיתי', 'ב'],
-  [/שלג|קרח/, 'החלקתי', 'על'],
-  [/מדורה/, 'התחממתי', 'ליד'],
-  [/גשם/, 'נרטבתי', 'ב'],
-  [/שמש/, 'התחממתי', 'ב'],
-  [/ירח|כוכב|ענן/, 'הבטתי', 'ב'],
-  [/בקבוק/, 'פתחתי', ''],
+  [/משקפי|משקפיים/, 'הרכבתי', 'הרכיב', 'הרכיבו', ''],
+  [/כובע|חולצה|מעיל|שמלה|מכנס|נעליים|נעל|גרביים|צעיף|כפפות/, 'לבשתי', 'לבש', 'לבשו', ''],
+  [/שעון\s*יד|צמיד|שרשרת|טבעת|עניבה|מדליה|כתר/, 'ענדתי', 'ענד', 'ענדו', ''],
+  [/מגבת/, 'התנגבתי', 'התנגב', 'התנגבו', 'ב'],
+  [/מטרייה/, 'פתחתי', 'פתח', 'פתחו', ''],
+  [/תיקייה|קלסר|מסמכים/, 'תייקתי', 'תייק', 'תייקו', 'ב'],
+  [/תיק|מזוודה|תרמיל|ילקוט/, 'נשאתי', 'נשא', 'נשאו', ''],
+  [/קופסת|קופסה|ארגז|צנצנת/, 'פתחתי', 'פתח', 'פתחו', ''],
+  [/שירה|מוזיקה|מנגינה/, 'שמעתי', 'שמע', 'שמעו', ''],
+  [/^(שיר)(\s|$)/, 'שמעתי', 'שמע', 'שמעו', ''],
+  [/שיחה/, 'ניהלתי', 'ניהל', 'ניהלו', ''],
+  [/חופשה|טיול/, 'יצאתי', 'יצא', 'יצאו', 'ל'],
+  [/פרח|ורד|חמנייה|חמניות/, 'הרחתי', 'הריח', 'הריחו', ''],
+  [/צמח|עציץ/, 'השקיתי', 'השקה', 'השקו', ''],
+  [/מספריים/, 'גזרתי', 'גזר', 'גזרו', 'ב'],
+  [/מפתח\s*שוודי|מברג|פטיש|מסור|מקדחה|מפתח\s*ברגים/, 'השתמשתי', 'השתמש', 'השתמשו', 'ב'],
+  [/מצלמה/, 'צילמתי', 'צילם', 'צילמו', 'ב'],
+  [/טלפון|סמארטפון/, 'דיברתי', 'דיבר', 'דיברו', 'ב'],
+  [/מקלדת/, 'הקלדתי', 'הקליד', 'הקלידו', 'ב'],
+  [/מחשבון/, 'חישבתי', 'חישב', 'חישבו', 'ב'],
+  [/מחשב|לפטופ/, 'עבדתי', 'עבד', 'עבדו', 'על'],
+  [/^(ספר)(\s|$)|מחברת|עיתון|מגזין/, 'קראתי', 'קרא', 'קראו', 'ב'],
+  [/כדור/, 'שיחקתי', 'שיחק', 'שיחקו', 'ב'],
+  [/מיקרופון/, 'שרתי', 'שר', 'שרו', 'ב'],
+  [/מטאטא/, 'טאטאתי', 'טאטא', 'טאטאו', 'ב'],
+  [/מגהץ/, 'גיהצתי', 'גיהץ', 'גיהצו', 'ב'],
+  [/מכונת\s*כביסה|מכונת\s*תפירה/, 'הפעלתי', 'הפעיל', 'הפעילו', ''],
+  [/מחט/, 'תפרתי', 'תפר', 'תפרו', 'ב'],
+  [/סכין\s*גילוח/, 'התגלחתי', 'התגלח', 'התגלחו', 'ב'],
+  [/מברשת\s*שיניים/, 'צחצחתי', 'צחצח', 'צחצחו', 'ב'],
+  [/שעון\s*מעורר/, 'התעוררתי', 'התעורר', 'התעוררו', 'מ'],
+  [/שעון/, 'הבטתי', 'הביט', 'הביטו', 'ב'],
+  [/מיטה/, 'נרדמתי', 'נרדם', 'נרדמו', 'ב'],
+  [/כרית/, 'ישנתי', 'ישן', 'ישנו', 'על'],
+  [/אוהל|שק\s*שינה/, 'ישנתי', 'ישן', 'ישנו', 'ב'],
+  [/סולם/, 'טיפסתי', 'טיפס', 'טיפסו', 'על'],
+  [/חכת\s*דיג|חכה/, 'דגתי', 'דג', 'דגו', 'ב'],
+  [/מכחול|רולר\s*צביעה|צבע/, 'צבעתי', 'צבע', 'צבעו', 'ב'],
+  [/חותמת/, 'החתמתי', 'החתים', 'החתימו', 'ב'],
+  [/כספומט/, 'משכתי', 'משך', 'משכו', 'מ'],
+  [/אשראי|כרטיס/, 'שילמתי', 'שילם', 'שילמו', 'ב'],
+  [/מזרק|סטטוסקופ|מדחום|מד\s*חום/, 'נבדקתי', 'נבדק', 'נבדקו', 'ב'],
+  [/סבון|שמפו/, 'התקלחתי', 'התקלח', 'התקלחו', 'עם'],
+  [/מפה|מצפן/, 'ניווטתי', 'ניווט', 'ניווטו', 'ב'],
+  [/משקפת/, 'השקפתי', 'השקיף', 'השקיפו', 'ב'],
+  [/דרכון/, 'טסתי', 'טס', 'טסו', 'עם'],
+  [/משאבת\s*דלק/, 'תדלקתי', 'תדלק', 'תדלקו', 'ב'],
+  [/תחמושת/, 'טענתי', 'טען', 'טענו', ''],
+  [/חרב|רובה|אקדח|מגן/, 'אחזתי', 'אחז', 'אחזו', 'ב'],
+  [/בלון/, 'החזקתי', 'החזיק', 'החזיקו', ''],
+  [/^(נר)(\s|$)|פנס|מנורה|מנורת|גפרור/, 'הדלקתי', 'הדליק', 'הדליקו', ''],
+  [/מטען/, 'חיברתי', 'חיבר', 'חיברו', ''],
+  [/שקע/, 'חיברתי', 'חיבר', 'חיברו', 'ל'],
+  [/מפתח/, 'השתמשתי', 'השתמש', 'השתמשו', 'ב'],
+  [/דלת|חלון|שער/, 'פתחתי', 'פתח', 'פתחו', ''],
+  [/כיסא|ספסל/, 'ישבתי', 'ישב', 'ישבו', 'על'],
+  [/שולחן/, 'ישבתי', 'ישב', 'ישבו', 'ליד'],
+  [/גשר/, 'חציתי', 'חצה', 'חצו', ''],
+  [/בריכה|אגם/, 'שחיתי', 'שחה', 'שחו', 'ב'],
+  [/מדורה/, 'התחממתי', 'התחמם', 'התחממו', 'ליד'],
+  [/בקבוק/, 'פתחתי', 'פתח', 'פתחו', ''],
+  [/מקרר/, 'פתחתי', 'פתח', 'פתחו', ''],
+  [/מכונת|מצנם|טוסטר|תנור|מיקרוגל|קומקום/, 'הפעלתי', 'הפעיל', 'הפעילו', ''],
+  [/מצבר|סוללה|סוללות/, 'החלפתי', 'החליף', 'החליפו', ''],
 ];
 
-// רוטציות תפקיד: פועל שונה לכל פריט ככל האפשר, בלי לחזור על אותו פועל במשפט.
-const ROLE_ROTATIONS = {
-  actor: [['פגשתי', 'את'], ['דיברתי', 'עם'], ['הצטרפתי', 'ל'], ['הלכתי', 'עם'], ['שיחקתי', 'עם'], ['צחקתי', 'עם']],
-  animal: [['ליטפתי', 'את'], ['האכלתי', 'את'], ['קראתי', 'ל'], ['הבטתי', 'ב']],
-  location: [['נכנסתי', 'ל'], ['הגעתי', 'ל'], ['טיילתי', 'ל'], ['חזרתי', 'ל']],
-  drink: [['שתיתי', ''], ['לגמתי', '']],
-  food: [['אכלתי', ''], ['טעמתי', '']],
-  object: [['לקחתי', 'את'], ['הנחתי', 'את'], ['בדקתי', 'את'], ['שמרתי', 'את'], ['הרמתי', 'את'], ['פתחתי', 'את']],
+function hintFor(label) {
+  for (const [test, first, sing, plural, prep] of CLAUSE_HINTS) {
+    if (test.test(label)) return { first, sing, plural, prep };
+  }
+  return null;
+}
+
+const FEMALE_VERB = {
+  'נהג': 'נהגה', 'נסע': 'נסעה', 'טס': 'טסה', 'הפליג': 'הפליגה', 'רכב': 'רכבה',
+  'אכל': 'אכלה', 'שתה': 'שתתה', 'לבש': 'לבשה', 'הרכיב': 'הרכיבה', 'ניגן': 'ניגנה',
+  'ביקר': 'ביקרה', 'נכנס': 'נכנסה', 'הלך': 'הלכה', 'עמד': 'עמדה', 'רץ': 'רצה',
+  'שמע': 'שמעה', 'קרא': 'קראה', 'נשא': 'נשאה', 'יצא': 'יצאה', 'ישב': 'ישבה',
 };
 
-function vehicleClauses(label) {
-  if (VEHICLE_AIR_REGEX.test(label)) return [['טסתי', 'ב'], ['המראתי', 'ב']];
-  if (VEHICLE_SEA_REGEX.test(label)) return [['הפלגתי', 'ב'], ['שטתי', 'ב']];
-  if (/אופנוע|אופניים|קורקינט/.test(label)) return [['רכבתי', 'על'], ['דהרתי', 'על']];
-  return [['נסעתי', 'ב'], ['דהרתי', 'ב']];
+function pickVerb(forms, mode) {
+  if (mode === 'first') return forms.first;
+  if (mode === 'plural') return forms.plural;
+  if (mode === 'fem') return FEMALE_VERB[forms.sing] || `${forms.sing}ה`;
+  return forms.sing;
 }
 
-// רמזי ראש-שם שגוברים על סיווג כללי: "כובע שף" הוא לבוש ולא שף,
-// "מצנם פרוסות לחם" הוא מכשיר ולא מאכל, "מצבר רכב" אינו כלי רכב.
-const PRE_HINTS = [
-  [/^(כובע|חולצה|מעיל|שמלה)/, 'לבשתי', ''],
-  [/^משקפי|^משקפיים/, 'הרכבתי', ''],
-  [/מכונת(?! תפירה)|מצנם|טוסטר|תנור|מיקרוגל|קומקום/, 'הפעלתי', ''],
-  [/מקרר/, 'פתחתי', ''],
-  [/מצבר|סוללה|סוללות/, 'החלפתי', ''],
-];
-
-function clauseOptions(node) {
-  const { label } = node;
-  for (const [test, verb, prep] of PRE_HINTS) {
-    if (test.test(label)) return { options: [[verb, prep]], droppable: false };
+// הפועל העיקרי של הסצנה ומילת היחס למושא שלו, לפי תפקיד העוגן הראשי.
+function primaryVerb(node, mode) {
+  const { label, role } = node;
+  let forms = null;
+  let prep = '';
+  if (role === 'vehicle' || node.mount) {
+    if (VEHICLE_AIR_REGEX.test(label)) forms = { first: 'טסתי', sing: 'טס', plural: 'טסו' };
+    else if (VEHICLE_SEA_REGEX.test(label)) forms = { first: 'הפלגתי', sing: 'הפליג', plural: 'הפליגו' };
+    else if (node.mount || VEHICLE_RIDE_REGEX.test(label)) forms = { first: 'רכבתי', sing: 'רכב', plural: 'רכבו' };
+    else if (VEHICLE_DRIVE_REGEX.test(label)) forms = { first: 'נהגתי', sing: 'נהג', plural: 'נהגו' };
+    else forms = { first: 'נסעתי', sing: 'נסע', plural: 'נסעו' };
+    prep = (node.mount || VEHICLE_RIDE_REGEX.test(label)) ? 'על' : 'ב';
+  } else if (role === 'instrument') {
+    forms = { first: 'ניגנתי', sing: 'ניגן', plural: 'ניגנו' }; prep = 'ב';
+  } else if (role === 'drink') {
+    forms = { first: 'שתיתי', sing: 'שתה', plural: 'שתו' };
+  } else if (role === 'food') {
+    forms = { first: 'אכלתי', sing: 'אכל', plural: 'אכלו' };
+  } else if (role === 'wearable') {
+    const hint = hintFor(label);
+    forms = hint || { first: 'לבשתי', sing: 'לבש', plural: 'לבשו' };
+    prep = hint ? hint.prep : '';
+  } else if (role === 'event') {
+    forms = { first: 'נכנסתי', sing: 'נכנס', plural: 'נכנסו' }; prep = 'ל';
+  } else if (role === 'location') {
+    forms = { first: 'ביקרתי', sing: 'ביקר', plural: 'ביקרו' }; prep = 'ב';
+  } else if (role === 'place') {
+    forms = { first: 'נשענתי', sing: 'נשען', plural: 'נשענו' }; prep = 'על';
+  } else if (role === 'nature') {
+    forms = { first: 'עמדתי', sing: 'עמד', plural: 'עמדו' }; prep = 'ב';
+  } else if (role === 'animal') {
+    forms = { first: 'ליטפתי', sing: 'ליטף', plural: 'ליטפו' }; prep = 'את';
+  } else if (role === 'actor') {
+    forms = { first: 'פגשתי', sing: 'פגש', plural: 'פגשו' }; prep = 'את';
+  } else {
+    const hint = hintFor(label);
+    if (hint) { forms = hint; prep = hint.prep; }
+    else forms = { first: 'לקחתי', sing: 'לקח', plural: 'לקחו' };
   }
-  const role = classifyNode(node);
-  // דמות/חיה קודם לרמזים, כדי ש"נהג" לא יהפוך לכלי ו"סוס" יישאר חיה.
-  if (role === 'actor') return { options: ROLE_ROTATIONS.actor, droppable: false };
-  if (role === 'animal') {
-    if (/סוס|גמל|דרקון|פיל/.test(label)) return { options: [['רכבתי', 'על']], droppable: false };
-    return { options: ROLE_ROTATIONS.animal, droppable: false };
-  }
-  if (role === 'vehicle') return { options: vehicleClauses(label), droppable: false };
-  if (role === 'food') {
-    return { options: DRINK_REGEX.test(label) ? ROLE_ROTATIONS.drink : ROLE_ROTATIONS.food, droppable: false };
-  }
-  for (const [test, verb, prep, altVerb] of CLAUSE_HINTS) {
-    if (test.test(label)) {
-      const options = altVerb ? [[verb, prep], [altVerb, prep]] : [[verb, prep]];
-      return { options, droppable: false };
-    }
-  }
-  if (role === 'location') return { options: ROLE_ROTATIONS.location, droppable: false };
-  return { options: ROLE_ROTATIONS.object, droppable: true };
+  return { verb: pickVerb(forms, mode), prep };
 }
 
-// חיבור מילת יחס לעוגן בעברית תקינה, כשהעוגן נשאר בשמו המלא.
-// "את" רק לפני שם מיודע/פרטי; לפני שם סתמי הוא מיותר ומבזבז תקציב.
-function renderClause(verb, prep, anchor) {
-  if (prep === 'את') {
-    return PROPER_NAME_REGEX.test(anchor) || anchor.startsWith('ה')
-      ? `${verb} את ${anchor}`
-      : `${verb} ${anchor}`;
+// מילת היחס של עוגן שאינו המושא הראשי — הוא נארג לסצנה כרקע/אביזר.
+function backgroundPrep(node) {
+  const { label, role } = node;
+  if (role === 'vehicle') return VEHICLE_RIDE_REGEX.test(label) ? 'על' : 'ב';
+  if (node.mount) return 'על';
+  if (role === 'location') return 'ב';
+  if (role === 'place') return 'ליד';
+  if (role === 'event') return 'ל';
+  if (role === 'wearable' || role === 'instrument') return 'ב';
+  if (role === 'nature') return 'ב';
+  if (role === 'object') {
+    const hint = hintFor(label);
+    if (hint && hint.prep === 'ב') return 'ב';
+    if (hint && (hint.prep === 'על' || hint.prep === 'ליד')) return hint.prep;
+    return 'עם';
   }
-  if (!prep) return `${verb} ${anchor}`;
+  return 'עם'; // actor / animal / food / drink
+}
+
+function definite(display) {
+  if (!display || display.startsWith('ה') || /['׳]/.test(display)) return display;
+  return `ה${display}`;
+}
+
+// חיבור מילת יחס לעוגן: ב/ל נצמדות (בפרארי, בים, לישיבה),
+// עם/על/ליד עומדות לפני שם מיודע (עם התיק, ליד הפסנתר).
+function renderPrep(prep, display) {
+  if (!prep) return display;
+  if (prep === 'את') return `את ${definite(display)}`;
   if (prep === 'ב' || prep === 'ל') {
-    // ה' הידיעה נבלעת אחרי ב/ל (בישיבה, לא בהישיבה) — אז מפרידים במילת יחס מלאה.
-    if (anchor.startsWith('ה')) return `${verb} ${prep === 'ב' ? 'בתוך' : 'אל'} ${anchor}`;
-    return `${verb} ${prep}${anchor}`;
+    const bare = display.startsWith('ה') ? display.slice(1) : display;
+    return `${prep}${bare}`;
   }
-  if (prep === 'מ') {
-    return anchor.startsWith('ה') ? `${verb} מ${anchor}` : `${verb} מה${anchor}`;
-  }
-  return `${verb} ${prep} ${anchor}`;
+  if (prep === 'מ') return `מ${definite(display)}`;
+  return `${prep} ${definite(display)}`;
 }
 
+function joinSubjects(names) {
+  if (names.length === 1) return names[0];
+  if (names.length === 2) return `${names[0]} ו${names[1]}`;
+  return `${names.slice(0, -1).join(', ')} ו${names[names.length - 1]}`;
+}
+
+// קיבוץ משלימים לפי מילת יחס: "עם מקרן ותיק", "ביער ובגינה".
+function renderComplements(items) {
+  const groups = [];
+  const byPrep = new Map();
+  for (const item of items) {
+    if (!byPrep.has(item.prep)) {
+      const group = { prep: item.prep, displays: [] };
+      byPrep.set(item.prep, group);
+      groups.push(group);
+    }
+    byPrep.get(item.prep).displays.push(item.display);
+  }
+  return groups.map(({ prep, displays }) => {
+    const [first, ...rest] = displays;
+    let text = renderPrep(prep, first);
+    for (const display of rest) {
+      if (prep === 'ב' || prep === 'ל') text += ` ו${renderPrep(prep, display)}`;
+      else text += ` ו${definite(display)}`;
+    }
+    return text;
+  });
+}
+
+function isFemininePlace(display) {
+  return /(ה|ת)$/.test(display) || /^(עיר|ארץ|שמש|רוח|אש)$/.test(display);
+}
+
+// ============================================================================
+// בניית סצנה אחת מצ'אנק עוגנים
+// ============================================================================
 function journeyNode(item) {
   if (!item) return null;
   if (typeof item === 'string') {
-    const label = item.trim();
+    const label = item.trim().replace(/׳/g, "'");
     return label ? { label, category: '' } : null;
   }
   const activeCandidate =
@@ -319,48 +427,167 @@ function journeyNode(item) {
       : null;
   const label = String(
     item.associationWord || activeCandidate?.anchorName || item.anchorName || item.card?.name || item.matchedCard?.name || item.title || item.itemTitle || ''
-  ).trim().replace(/['׳]+$/g, '');
+  ).trim().replace(/׳/g, "'").replace(/'+$/g, '');
   if (!label) return null;
   const category = item.category || activeCandidate?.category || item.card?.category || item.matchedCard?.category || '';
   return { label, category };
 }
 
-// משפט אחד לצ'אנק: פסוקית קצרה לכל תחנה, בסדר, בתקציב.
-// אם שמות העוגנים ארוכים מהתקציב, מוותרים קודם על "את" ואז על פועל
-// של חפץ רגיל — העוגן עצמו לעולם לא נחתך ולא נעלם.
-function buildChunkSentence(nodes) {
-  const usedVerbs = new Set();
-  const clauses = nodes.map(node => {
-    const { options, droppable } = clauseOptions(node);
-    const [verb, prep] = options.find(([v]) => !usedVerbs.has(v)) || options[0];
-    usedVerbs.add(verb);
-    const full = renderClause(verb, prep, node.label);
-    const variants = [full];
-    if (full.includes(' את ')) variants.push(full.replace(' את ', ' '));
-    variants.push(node.label);
-    return { variants, level: 0, droppable };
-  });
+function enrichNode(node) {
+  const role = classifyLabel(node.label, node.category);
+  const words = node.label.split(/\s+/).filter(Boolean);
+  const short = shortAnchorForm(node.label, role);
+  // תצוגה התחלתית: שם מלא עד 2 מילים, אחרת הצורה המובהקת.
+  let display = words.length <= 2 ? node.label : short;
+  if (role !== 'actor' && GENERIC_HEADS.has(words[0])) display = short;
+  // צורת מינימום לדחיסה: דמות בשם משפחה, השאר במילה המובהקת.
+  const CONSTRUCT_FIX = { 'מנורת': 'מנורה', 'תיקיית': 'תיקייה', 'עוגת': 'עוגה', 'כרכרת': 'כרכרה', 'מגלשת': 'מגלשה', 'רצועת': 'רצועה', 'מצלמת': 'מצלמה', 'תעודת': 'תעודה', 'נעלי': 'נעליים', 'קופסת': 'קופסה', 'קערת': 'קערה', 'סלסלת': 'סלסלה', 'חבילת': 'חבילה', 'מכונת': 'מכונה', 'תמונת': 'תמונה' };
+  display = display.split(' ').map(w => CONSTRUCT_FIX[w] || w).join(' ');
+  let min = short.split(' ').map(w => CONSTRUCT_FIX[w] || w).join(' ');
+  if (role !== 'actor' && min.includes(' ')) min = min.split(' ')[0];
+  if (role === 'actor' && words.length === 2 && !/^(מר|סופר|קפטן|איש|הענק|הלו|וונדר|מייקל|סקובי|מיקי|דונלד|באגס|פו|קופידון)$/.test(words[0])) {
+    min = words[1];
+  }
+  return { ...node, role, display, min, mount: false };
+}
 
-  const budget = storyWordBudget(nodes.map(n => n.label));
-  const totalWords = () => clauses.reduce((sum, c) => sum + countStoryWords(c.variants[c.level]), 0);
-  // דחיסה מדורגת עד התקציב: חפצים רגילים קודם, אחר כך כל השאר (חוץ מהפסוקית הראשונה).
-  for (const droppableOnly of [true, false]) {
-    for (let i = clauses.length - 1; i >= 1 && totalWords() > budget; i--) {
-      const clause = clauses[i];
-      if (droppableOnly && !clause.droppable) continue;
-      while (clause.level < clause.variants.length - 1 && totalWords() > budget) clause.level++;
+function buildScene(nodes) {
+  const actors = nodes.filter(n => n.role === 'actor');
+  const animals = nodes.filter(n => n.role === 'animal');
+  const vehicles = nodes.filter(n => n.role === 'vehicle');
+  const locations = nodes.filter(n => n.role === 'location' || n.role === 'place');
+  const natures = nodes.filter(n => n.role === 'nature');
+  const rest = nodes.filter(n => !['actor', 'animal', 'vehicle', 'location', 'place', 'nature'].includes(n.role));
+
+  // חיית רכיבה לצד דמות היא כלי, לא נושא שני.
+  const mounts = actors.length ? animals.filter(n => MOUNT_REGEX.test(n.label)) : [];
+  mounts.forEach(n => { n.mount = true; });
+  const subjectAnimals = actors.length ? [] : animals;
+  const companionAnimals = actors.length ? animals.filter(n => !n.mount) : [];
+
+  const subjects = [...actors, ...subjectAnimals];
+  const mode = subjects.length > 1 ? 'plural'
+    : subjects.length === 1 && FEMALE_ACTOR_REGEX.test(subjects[0].label) ? 'fem'
+    : subjects.length === 1 ? 'sing' : 'first';
+
+  // טבע מתמזג כתואר למקום הראשון; בלי מקום הוא רקע בפני עצמו.
+  let locationPhrase = null;
+  const backgroundLocations = [...locations];
+  const backgroundNatures = [...natures];
+  if (locations.length && natures.length) {
+    const loc = backgroundLocations.shift();
+    const nat = backgroundNatures.find(n => NATURE_ADJECTIVES[n.display] || NATURE_ADJECTIVES[n.label.split(/\s+/)[0]]);
+    if (nat) {
+      backgroundNatures.splice(backgroundNatures.indexOf(nat), 1);
+      const adj = (NATURE_ADJECTIVES[nat.display] || NATURE_ADJECTIVES[nat.label.split(/\s+/)[0]])[isFemininePlace(loc.display) ? 1 : 0];
+      locationPhrase = `${renderPrep(loc.role === 'place' ? 'ליד' : 'ב', loc.display)} ה${adj}`;
+    } else {
+      backgroundLocations.unshift(loc);
     }
   }
 
-  const parts = clauses.map(c => c.variants[c.level]);
-  if (parts.length === 1) return `${parts[0]}.`;
-  if (parts.length === 2) return `${parts[0]} ו${parts[1]}.`;
-  return `${parts.slice(0, -1).join(', ')} ו${parts[parts.length - 1]}.`;
+  // מושא ראשי לפועל: כלי > כלי נגינה > שתייה/מאכל > לבוש > אירוע >
+  // חפץ עם פועל טבעי > מקום > חפץ > טבע.
+  const primaryPool = [
+    ...vehicles, ...mounts,
+    ...rest.filter(n => n.role === 'instrument'),
+    ...rest.filter(n => n.role === 'drink' || n.role === 'food'),
+    ...rest.filter(n => n.role === 'wearable'),
+    ...rest.filter(n => n.role === 'event'),
+    ...rest.filter(n => n.role === 'object' && hintFor(n.label)),
+    ...backgroundLocations,
+    ...rest.filter(n => n.role === 'object'),
+    ...backgroundNatures,
+    ...companionAnimals,
+  ];
+  const primary = primaryPool[0] || null;
+
+  const complements = [];
+  const addComplement = (node) => {
+    if (node === primary) return;
+    complements.push({ prep: backgroundPrep(node), display: node.display, node });
+  };
+
+  let verb = '';
+  let primaryPhrase = '';
+  if (primary) {
+    const spec = primaryVerb(primary, mode);
+    verb = spec.verb;
+    primaryPhrase = renderPrep(spec.prep, primary.display);
+    if (backgroundLocations.includes(primary)) backgroundLocations.splice(backgroundLocations.indexOf(primary), 1);
+    if (backgroundNatures.includes(primary)) backgroundNatures.splice(backgroundNatures.indexOf(primary), 1);
+  } else if (subjects.length) {
+    verb = pickVerb({ first: 'הלכתי', sing: 'הלך', plural: 'הלכו' }, mode);
+  }
+
+  // בלי נושא ועם מיכל: החפצים נכנסים לתוכו, השאר לידו — סצנה, לא מנייה.
+  const container = !subjects.length
+    ? rest.filter(n => CONTAINER_REGEX.test(n.label) && n !== primary)
+        .sort((a, b) => (/^(תיק|מזוודה|תרמיל|ילקוט)/.test(b.label) ? 1 : 0) - (/^(תיק|מזוודה|תרמיל|ילקוט)/.test(a.label) ? 1 : 0))[0] || null
+    : null;
+  const looseObjects = rest.filter(n => n !== primary && n !== container);
+  if (container && looseObjects.length >= 2 && (!primary || primary.role === 'object' || primary.role === 'instrument')) {
+    const pool = [...looseObjects.filter(n => n.role === 'object'), ...(primary ? [primary] : []), ...looseObjects.filter(n => n.role !== 'object')];
+    const inside = pool.slice(0, 2);
+    const beside = pool.slice(2);
+    const parts = ['הנחתי', inside[0].display, ...inside.slice(1).map(n => `ו${definite(n.display)}`)];
+    parts.push(renderPrep('ב', container.display));
+    if (beside.length) {
+      parts.push(renderComplements(beside.map(n => ({ prep: 'ליד', display: n.display })))[0]);
+    }
+    vehicles.forEach(addComplement);
+    companionAnimals.forEach(addComplement);
+    backgroundNatures.forEach(addComplement);
+    const tail = renderComplements(complements);
+    if (locationPhrase) tail.push(locationPhrase);
+    else backgroundLocations.forEach(n => tail.push(renderPrep(n.role === 'place' ? 'ליד' : 'ב', n.display)));
+    return `${[...parts, ...tail].join(' ')}.`;
+  }
+
+  [...vehicles, ...mounts].forEach(addComplement);
+  rest.forEach(addComplement);
+  companionAnimals.forEach(addComplement);
+  backgroundNatures.forEach(addComplement);
+  // מקומות רקע בסוף, כמו "בים השמשי" בסוף הדוגמה של לירי.
+  const complementPhrases = renderComplements(complements);
+  if (locationPhrase) complementPhrases.push(locationPhrase);
+  backgroundLocations.forEach(n => {
+    if (n !== primary) complementPhrases.push(renderPrep(n.role === 'place' ? 'ליד' : 'ב', n.display));
+  });
+
+  const parts = [];
+  if (subjects.length) parts.push(joinSubjects(subjects.map(n => n.display)));
+  if (verb) parts.push(verb);
+  if (primaryPhrase) parts.push(primaryPhrase);
+  parts.push(...complementPhrases);
+  return `${parts.join(' ')}.`;
+}
+
+function buildChunkSentence(rawNodes) {
+  const nodes = rawNodes.map(enrichNode);
+  if (nodes.length === 1) {
+    const node = nodes[0];
+    if (node.role === 'actor' || node.role === 'animal') return `${node.display} ${pickVerb({ first: 'הלכתי', sing: 'הלך', plural: 'הלכו' }, FEMALE_ACTOR_REGEX.test(node.label) ? 'fem' : 'sing')}.`;
+    const spec = primaryVerb(node, 'first');
+    return `${spec.verb} ${renderPrep(spec.prep, node.display)}.`;
+  }
+  const budget = Math.max(4, storyWordBudget(nodes.map(n => n.label)) - 1); // שואפים מתחת לתקרה
+  let story = buildScene(nodes);
+  // דחיסה: מקצרים תצוגות ארוכות לצורה המובהקת עד התקציב.
+  while (countStoryWords(story) > budget) {
+    const shrinkable = nodes
+      .filter(n => countStoryWords(n.display) > countStoryWords(n.min))
+      .sort((a, b) => (a.role === 'actor') - (b.role === 'actor') || countStoryWords(b.display) - countStoryWords(a.display))[0];
+    if (!shrinkable) break;
+    shrinkable.display = shrinkable.min;
+    story = buildScene(nodes);
+  }
+  return story;
 }
 
 /**
- * הסיפור המקומי: משפט אחד מתומצת לרשימה של עד 10 פריטים;
- * רשימה ארוכה יותר מתחלקת לצ'אנקים קצרים באותו תקציב.
+ * הסיפור המקומי: סצנה אחת מהודקת לרשימה של עד 7 עוגנים;
+ * רשימה ארוכה יותר מתחלקת לסצנות קצרות באותו תקציב.
  * ההסבר החושף אינו נכנס לכאן — הוא נשאר מתחת לתמונה.
  */
 export function journeyStationStory(items = []) {
@@ -375,29 +602,57 @@ export function journeyStationStory(items = []) {
   return sentences.join(' ');
 }
 
-export function validateStoryOrder(story = '', labels = []) {
-  const text = String(story || '');
-  let pos = -1;
-  for (const label of labels) {
-    const clean = String(label || '').trim();
-    if (!clean) continue;
-    // התאמה גמישה: התווית המלאה, או המילה המשמעותית הראשונה שלה (הטיה/יידוע מותרים)
-    let idx = text.indexOf(clean, pos + 1);
-    if (idx === -1) {
-      const firstWord = clean.split(/\s+/)[0];
-      idx = text.indexOf(firstWord, pos + 1);
-    }
-    if (idx === -1 || idx <= pos) return false;
-    pos = idx;
-  }
-  return true;
+// כל עוגן מופיע בצורה מזוהה: שם מלא, מילה מובהקת, או תואר טבע
+// (שמש -> שמשי). הסדר חופשי — הסצנה מסדרת מחדש לטובת ההידוק.
+export function validateStoryAnchors(story = '', labels = []) {
+  const rawTokens = String(story || '')
+    .replace(/[.,!?;:()"״]/g, ' ')
+    .replace(/׳/g, "'")
+    .split(/\s+/)
+    .filter(Boolean);
+  const tokens = [...new Set(rawTokens.flatMap(token => [
+    token,
+    token.replace(/^[ובלמה]/, ''),
+    token.replace(/^ו[בלמה]/, ''),
+    token.replace(/^ה/, ''),
+    token.replace(/^מה/, ''),
+  ]))];
+  return labels.every(label => {
+    const clean = String(label || '').trim().replace(/׳/g, "'");
+    if (!clean) return true;
+    const role = classifyLabel(clean);
+    const candidates = new Set();
+    // רק הצורה המובהקת נדרשת — זנב תיאורי ("חשמלאי עם מברג") לא חייב להופיע.
+    shortAnchorForm(clean, role).split(/\s+/).forEach(w => {
+      if (w.length < 2) return;
+      candidates.add(w);
+      if (w.endsWith('ת')) candidates.add(`${w.slice(0, -1)}ה`); // עוגת -> עוגה
+      if (w.endsWith('ה')) candidates.add(`${w.slice(0, -1)}ת`);
+    });
+    candidates.add(clean.split(/\s+/)[0]);
+    const head = clean.split(/\s+/)[0];
+    if (NATURE_ADJECTIVES[head]) NATURE_ADJECTIVES[head].forEach(adj => candidates.add(adj));
+    const commonPrefix = (a, b) => {
+      let i = 0;
+      while (i < a.length && i < b.length && a[i] === b[i]) i++;
+      return i;
+    };
+    return [...candidates].some(word =>
+      tokens.some(token => token === word || token.startsWith(word)
+        || (token.length >= 3 && word.startsWith(token))
+        // צורת סמיכות מול צורה נפרדת: מנורת/מנורה, מצלמת/מצלמה, תעודת/תעודה
+        || commonPrefix(token, word) >= 4));
+  });
 }
+
+// תאימות לאחור: פעם נדרש סדר תחנות, היום נדרשת נוכחות מזוהה בסצנה.
+export const validateStoryOrder = validateStoryAnchors;
 
 export function isDegenerateStory(story = '') {
   const text = String(story || '');
   if (!text.trim()) return true;
   if (hasForbiddenStoryString(text)) return true;
-  // משפט אחד ארוך מהתקרה = מגילה, גם אם אין בו מחרוזת אסורה.
+  // סצנה ארוכה מהתקרה = מגילה, גם אם אין בה מחרוזת אסורה.
   return splitStorySentences(text).some(s => countStoryWords(s) > STORY_BUDGET.SENTENCE_CEILING);
 }
 
@@ -413,9 +668,9 @@ export function getLastStoryReasoning() {
 }
 
 /**
- * הסופר ההיברידי: Gemini כותב באותו כלל בדיוק — משפט אחד מתומצת
- * בתקציב המילים, בלי הסברים. חריגה מהתקציב/מהסדר/ממספר המשפטים
- * נדחית והסיפור נופל למנוע המקומי.
+ * הסופר ההיברידי: Gemini כותב באותו תקן בדיוק — סצנה אחת מהודקת
+ * בתקציב של כ-1.5 מילים לעוגן, בלי הסברים. חריגה מהתקציב,
+ * חסרון עוגן או מספר סצנות שגוי נדחים ונופלים למנוע המקומי.
  */
 export async function authorWeaveStoryWithGemini(items = []) {
   lastStoryReasoning = '';
@@ -437,26 +692,26 @@ export async function authorWeaveStoryWithGemini(items = []) {
   }
   const totalBudget = budgets.reduce((a, b) => a + b, 0);
   const sentenceRule = sizes.length === 1
-    ? `משפט אחד בלבד, עד ${budgets[0]} מילים בסך הכול.`
-    : `${sizes.length} משפטים בלבד: ${sizes.map((size, i) => `משפט ${i + 1} ל-${size} העוגנים הבאים, עד ${budgets[i]} מילים`).join('; ')}.`;
+    ? `סצנה אחת בלבד, משפט אחד, עד ${budgets[0]} מילים בסך הכול.`
+    : `${sizes.length} סצנות בלבד: ${sizes.map((size, i) => `סצנה ${i + 1} ל-${size} העוגנים הבאים, עד ${budgets[i]} מילים`).join('; ')}.`;
 
-  const prompt = `אתה "הסופר" — כותב סיפור זיכרון קצר בעברית לפי קודקס הסיפורים.
-קיבלת עוגנים חזותיים בסדר התחנות:
+  const prompt = `אתה "הסופר" — כותב סיפור דרך מהודק בעברית לפי תקן לירי.
+קיבלת עוגנים חזותיים:
 ${labels.map((label, i) => `${i + 1}. ${label}`).join('\n')}
 
 חוקי ברזל:
-1. **${sentenceRule}** הסיפור לא צריך להיות מגילה — משפט מתומצת ביותר, פשוט, קולח ומהודק. סה"כ עד ${totalBudget} מילים.
-2. סיטואציה אחת הגיונית ויומיומית. כל העוגנים מופיעים בשמם המדויק, פעם אחת כל אחד, בדיוק בסדר שניתן.
-3. לכל עוגן תפקיד תחבירי שונה ככל האפשר: דמות שפוגשים, כלי שנוסעים בו, לבוש שלובשים, מאכל שאוכלים, מקום שנכנסים אליו. אסור לחזור על אותו פועל.
-4. **בלי הסברים**: אסור להסביר למה עוגן קשור לפריט, אסור "ומיד נזכרת", אסור פעולה מוזרה לכל תחנה, אסור רשימת מכולת של שמות עצם בלי פעלים.
+1. **${sentenceRule}** כ-1.5 מילים לעוגן. סה"כ עד ${totalBudget} מילים. קצר בהרבה ממניית פריט-פריט.
+2. **סצנה אחת, לא מנייה**: אחד את העוגנים לתפקידים בסצנה אחת וסדר אותם מחדש לטובתה — אנשים יחד כנושא, רכב ככלי, מקום כרקע, טבע כתואר (ים+שמש -> "בים השמשי"), חפץ כמושא או אביזר. פועל אחד עיקרי, בלי פועל לכל תחנה.
+3. כל עוגן מופיע פעם אחת בצורה מזוהה: שם מלא, או המילה המובהקת של שם ארוך ("קופסת שימורים" -> "שימורים").
+4. **בלי הסברים**: אסור להסביר למה עוגן קשור לפריט, אסור "ומיד נזכרת", אסור רשימת מכולת.
 5. אסור להמציא דמות או חפץ שלא ברשימה. עברית תקינה, אותיות עבריות בלבד, בלי אימוג'ים.
 
-דוגמת מופת ל-5 עוגנים (רונאלדו, סטיב ג'ובס, פרארי, משקפי שמש, בקבוק מים):
-"רונאלדו וסטיב ג'ובס נסעו בפרארי, לבשו משקפי שמש ושתו בקבוק מים."
+תקן הזהב — עוגנים: פרארי, שמש, רונאלדו, ים, סטיב גובס.
+סיפור: "רונאלדו וסטיב גובס נהגו בפרארי בים השמשי" (7 מילים, כל חמשת העוגנים, סצנה אחת).
 
 החזר אך ורק JSON תקין:
 {
-  "reasoning": "משפט קצר על הסיטואציה שבחרת",
+  "reasoning": "משפט קצר על הסצנה שבחרת",
   "story": "הסיפור המלא בעברית."
 }`;
 
@@ -485,10 +740,10 @@ ${labels.map((label, i) => `${i + 1}. ${label}`).join('\n')}
             const parsed = JSON.parse(raw.replace(/```json/g, '').replace(/```/g, '').trim());
             const story = String(parsed.story || '').replace(/\s+/g, ' ').trim();
             const hasForeignScript = /[\u0400-\u04FF\u0600-\u06FF\u4E00-\u9FFF]/.test(story);
-            // ולידציה קשיחה: תקציב מילים, מספר משפטים, סדר עוגנים, בלי מחרוזות אסורות.
+            // ולידציה קשיחה: תקציב מילים, מספר סצנות, כל עוגן מזוהה, בלי מחרוזות אסורות.
             // חריגה בכל אחד מהם דוחה את סיפור Gemini ונופלת למקומי.
             if (!hasForeignScript && story.length >= 8 && /[\u0590-\u05FF]/.test(story)
-              && validateStoryOrder(story, labels)
+              && validateStoryAnchors(story, labels)
               && validateStoryBudget(story, labels)
               && !hasForbiddenStoryString(story)
               && !isDegenerateStory(story)) {

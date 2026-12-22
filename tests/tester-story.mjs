@@ -1,15 +1,17 @@
 // Story tester: live-chosen anchors (same assignment as tester-livepath)
-// -> authorWeaveStory, measured against the story codex
-// (.agents/rules/story-construction-rules.md):
-// one concise sentence per list (<=10 items; longer lists chunked 5-7),
-// hard word budget, anchors in station order, no woven explanation,
-// no "ומיד נזכרת" / tautological fallback strings.
+// -> authorWeaveStory, measured against לירי's story standard
+// (.agents/rules/story-construction-rules.md, 2026-12-22):
+// ONE tight scene, ~1.5 words/anchor (<=~9 words for 5 anchors),
+// anchors fused into scene roles and reordered for tightness,
+// every anchor identifiable, no woven explanation, no "ומיד נזכרת".
+// Golden: פרארי/שמש/רונאלדו/ים/סטיב גובס ->
+// "רונאלדו וסטיב גובס נהגו בפרארי בים השמשי" (7 words).
 // Usage: node tests/tester-story.mjs [--samples N]
 import { readFileSync } from 'node:fs';
 import { initUserImageRepository, findBestUserImagesForTask, toCanonicalKey } from '../src/utils/userImageRepository.js';
 import { assignAnchorsToList } from '../src/utils/candidateDiversity.js';
 import {
-  authorWeaveStory, isDegenerateStory, validateStoryOrder, validateStoryBudget,
+  authorWeaveStory, isDegenerateStory, validateStoryAnchors, validateStoryBudget,
   countStoryWords, splitStorySentences, storyChunkSizes, hasForbiddenStoryString,
   STORY_BUDGET,
 } from '../src/utils/theAuthorStoryEngine.js';
@@ -24,19 +26,30 @@ const extractTaskBranchKeyword = eval('(' + orch.slice(fnStart, fnEnd).replace('
 // An over-budget or multi-sentence story is rejected and falls back to local.
 let selfCheckFailures = 0;
 const selfCheck = (name, ok) => { if (!ok) { selfCheckFailures++; console.log(`SELF-CHECK FAIL: ${name}`); } };
-selfCheck('chunk sizes 5/10/11/14/20',
-  JSON.stringify([5, 10, 11, 14, 20].map(storyChunkSizes)) === JSON.stringify([[5], [10], [6, 5], [7, 7], [7, 7, 6]]));
+selfCheck('chunk sizes 5/7/10/14/20',
+  JSON.stringify([5, 7, 10, 14, 20].map(storyChunkSizes)) === JSON.stringify([[5], [7], [5, 5], [5, 5, 4], [5, 5, 5, 5]]));
+const goldenAnchors = ['פרארי', 'שמש', 'רונאלדו', 'ים', 'סטיב גובס'];
+const goldenStory = authorWeaveStory(goldenAnchors);
+console.log(`golden (${countStoryWords(goldenStory)} words): ${goldenStory}`);
+selfCheck('golden example <=9 words, all anchors identifiable',
+  countStoryWords(goldenStory) <= 9 && validateStoryAnchors(goldenStory, goldenAnchors)
+  && splitStorySentences(goldenStory).length === 1);
+selfCheck('reordered scene accepted, missing anchor rejected',
+  validateStoryAnchors('רונאלדו וסטיב גובס נהגו בפרארי בים השמשי.', goldenAnchors)
+  && !validateStoryAnchors('רונאלדו נהג בפרארי בים.', goldenAnchors));
 selfCheck('over-budget story rejected',
   !validateStoryBudget(`${'מילה '.repeat(50)}.`, ['קולב', 'מספריים', 'מפתח', 'בלון', 'ספר']));
 selfCheck('two sentences for 5 items rejected',
   !validateStoryBudget('לקחתי קולב. הנחתי מספריים.', ['קולב', 'מספריים', 'מפתח', 'בלון', 'ספר']));
-selfCheck('one concise sentence accepted',
-  validateStoryBudget('פתחתי קופסת שימורים, נכנסתי לישיבה, נשאתי תיק מנהלים, שמעתי שירה ונשענתי על עץ דקל.',
-    ['קופסת שימורים', 'ישיבה', 'תיק מנהלים', 'שירה', 'עץ דקל']));
+selfCheck('tight scene accepted, enumeration rejected',
+  validateStoryBudget('הנחתי שימורים והמקרן בתיק ליד הפסנתר ליד הדקל.',
+    ['קופסת שימורים', 'מקרן עם גרף עולה', 'תיק מנהלים', 'פסנתר כנף', 'עץ דקל'])
+  && !validateStoryBudget('פתחתי קופסת שימורים, לקחתי מקרן עם גרף עולה, נשאתי תיק מנהלים, ניגנתי בפסנתר כנף ונשענתי על עץ דקל.',
+    ['קופסת שימורים', 'מקרן עם גרף עולה', 'תיק מנהלים', 'פסנתר כנף', 'עץ דקל']));
 selfCheck('forbidden strings detected',
   hasForbiddenStoryString('קולב קפץ — ומיד נזכרת: משימה.') && hasForbiddenStoryString('הסימן החזותי: רואים אותו.'));
 selfCheck('long list chunks into short sentences',
-  splitStorySentences(authorWeaveStory(Array.from({ length: 14 }, (_, i) => `חפץ${i}`))).length === 2);
+  splitStorySentences(authorWeaveStory(Array.from({ length: 14 }, (_, i) => `חפץ${i}`))).length === 3);
 
 await initUserImageRepository();
 const files = ['./tester-lists-2026-12-21.json', './tester-heldout-2026-12-22.json',
@@ -55,7 +68,7 @@ const isStrongRootMatch = (target, item) => {
   return tNorm.length >= 4 && rNorm.length >= 4 && rNorm.includes(tNorm) && Math.abs(rNorm.length - tNorm.length) <= 4;
 };
 
-let lists = 0, stations = 0, anchorInOrder = 0, withinBudget = 0, sentenceCountOk = 0;
+let lists = 0, stations = 0, anchorsPresent = 0, withinBudget = 0, sentenceCountOk = 0;
 let forbiddenLists = 0, degenerate = 0, words = 0, maxWordsPerItem = 0, maxSentenceWords = 0;
 let truncatedLists = 0, detWithinBudget = 0;
 const failures = [];
@@ -88,8 +101,8 @@ for (const file of files) {
     maxWordsPerItem = Math.max(maxWordsPerItem, storyWords / storyStations.length);
     maxSentenceWords = Math.max(maxSentenceWords, ...splitStorySentences(story).map(countStoryWords));
 
-    const ordered = validateStoryOrder(story, labels);
-    if (ordered) anchorInOrder++;
+    const ordered = validateStoryAnchors(story, labels);
+    if (ordered) anchorsPresent++;
     const budgetOk = validateStoryBudget(story, labels);
     if (budgetOk) withinBudget++;
     const sentencesOk = splitStorySentences(story).length === storyChunkSizes(labels.length).length;
@@ -99,7 +112,7 @@ for (const file of files) {
     const degen = isDegenerateStory(story);
     if (degen) degenerate++;
     if (!ordered || !budgetOk || !sentencesOk || forbidden || degen) {
-      failures.push(`${list.id}: ordered=${ordered} budget=${budgetOk} sentences=${sentencesOk} forbidden=${forbidden} degenerate=${degen}\n  ${story}`);
+      failures.push(`${list.id}: anchors=${ordered} budget=${budgetOk} sentences=${sentencesOk} forbidden=${forbidden} degenerate=${degen}\n  ${story}`);
     }
 
     const det = weaveDeterministicStory(storyStations);
@@ -113,9 +126,9 @@ for (const file of files) {
 }
 
 console.log(`=== STORY TESTER: ${lists} lists, ${stations} stations ===`);
-console.log(`budget: <=${STORY_BUDGET.WORDS_PER_ITEM} words/item, <=${STORY_BUDGET.SENTENCE_CEILING} words/sentence, 1 sentence per <=${STORY_BUDGET.MAX_ITEMS_PER_SENTENCE} items`);
-console.log(`anchors all in order: ${anchorInOrder}/${lists} lists`);
-console.log(`within word budget: ${withinBudget}/${lists} lists`);
+console.log(`budget: ~${STORY_BUDGET.WORDS_PER_ITEM} words/anchor, <=${STORY_BUDGET.SENTENCE_CEILING} words/scene, 1 scene per <=${STORY_BUDGET.MAX_ITEMS_PER_SENTENCE} anchors`);
+console.log(`all anchors identifiable: ${anchorsPresent}/${lists} lists (${(anchorsPresent / lists * 100).toFixed(1)}%)`);
+console.log(`within word budget: ${withinBudget}/${lists} lists (${(withinBudget / lists * 100).toFixed(1)}%)`);
 console.log(`sentence count as required: ${sentenceCountOk}/${lists} lists`);
 console.log(`forbidden strings: ${forbiddenLists} lists  degenerate: ${degenerate}`);
 console.log(`avg words/story: ${(words / lists).toFixed(1)}  avg words/item: ${(words / stations).toFixed(2)}  max words/item: ${maxWordsPerItem.toFixed(2)}  max sentence words: ${maxSentenceWords}`);

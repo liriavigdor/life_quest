@@ -1,7 +1,7 @@
 // Acceptance test: לירי's exact 5 tasks from his 2026-12-22 live screenshots.
 // Every task must get an anchor, a relative image URL that resolves under
 // the GitHub Pages base /life_quest/ (root-absolute = live 404), and the
-// story must be ONE concise sentence within budget.
+// story must be ONE tight scene within budget (~1.5 words/anchor).
 // Usage: node tests/tester-liri-acceptance.mjs [--live]  (--live: HEAD each
 // image URL on the deployed site; run after publish)
 import { readFileSync, existsSync } from 'node:fs';
@@ -9,7 +9,7 @@ import { initUserImageRepository, findBestUserImagesForTask, toCanonicalKey } fr
 import { assignAnchorsToList } from '../src/utils/candidateDiversity.js';
 import { resolveImageUrl } from '../src/utils/imageUrl.js';
 import {
-  authorWeaveStory, validateStoryBudget, validateStoryOrder,
+  authorWeaveStory, validateStoryBudget, validateStoryAnchors,
   splitStorySentences, hasForbiddenStoryString, countStoryWords,
 } from '../src/utils/theAuthorStoryEngine.js';
 
@@ -83,7 +83,14 @@ const story = authorWeaveStory(labels);
 console.log(`\nסיפור (${countStoryWords(story)} מילים, ${splitStorySentences(story).length} משפט): ${story}`);
 if (splitStorySentences(story).length !== 1) fail('story is not exactly one sentence');
 if (!validateStoryBudget(story, labels)) fail('story over word budget');
-if (!validateStoryOrder(story, labels)) fail('anchors not in station order in story');
+if (!validateStoryAnchors(story, labels)) fail('not every anchor identifiable in story');
+if (countStoryWords(story) > 10) fail(`story too long for 5 anchors: ${countStoryWords(story)} words (max ~10)`);
+// לירי's golden example (2026-12-22): one tight scene, <=9 words.
+const goldenAnchors = ['פרארי', 'שמש', 'רונאלדו', 'ים', 'סטיב גובס'];
+const goldenStory = authorWeaveStory(goldenAnchors);
+console.log(`golden (${countStoryWords(goldenStory)} מילים): ${goldenStory}`);
+if (countStoryWords(goldenStory) > 9) fail(`golden story over 9 words: ${countStoryWords(goldenStory)}`);
+if (!validateStoryAnchors(goldenStory, goldenAnchors)) fail('golden story missing an anchor');
 if (hasForbiddenStoryString(story)) fail('story contains forbidden string');
 
 console.log(failures ? `\nLIRI ACCEPTANCE: ${failures} FAILURES` : '\nLIRI ACCEPTANCE: ALL PASS (5/5 anchors, relative image URLs, one-sentence story)');

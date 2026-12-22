@@ -88,11 +88,11 @@ for (const [listName, items] of Object.entries(lists)) {
 console.log(`\nTOTAL ${total}: clean ${clean} (${Math.round(clean/total*100)}%), weak ${weak}, misleading ${misleading}, miss ${miss}`);
 console.log(`P0 extraction: ${p0pass}/${p0.length}`);
 
-// P3 story order: 8 stations
+// P3 story scene: 8 stations
 const stations = ['דרקולה','פרה הולנדית','פיקאצ\'ו','סקובי דו','קולב','מספריים','מפתח שוודי','בלון הליום'];
 const s8 = story.authorWeaveStory(stations);
 console.log(`\nStory 8 stations: ${s8}`);
-console.log(`Story order valid: ${story.validateStoryOrder(s8, stations.map(x => story.simplifyMnemonicTerm(x)))}`);
+console.log(`Story anchors identifiable: ${story.validateStoryAnchors(s8, stations.map(x => story.simplifyMnemonicTerm(x)))}`);
 const s3 = story.authorWeaveStory(stations.slice(0, 3));
-console.log(`Story 3 stations: ${s3} | order valid: ${story.validateStoryOrder(s3, stations.slice(0,3).map(x => story.simplifyMnemonicTerm(x)))}`);
+console.log(`Story 3 stations: ${s3} | anchors identifiable: ${story.validateStoryAnchors(s3, stations.slice(0,3).map(x => story.simplifyMnemonicTerm(x)))}`);
 if (misleading > 0 || p0pass < p0.length) process.exitCode = 1;
