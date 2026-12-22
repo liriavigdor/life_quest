@@ -139,6 +139,7 @@ selfCheck('definite object without את rejected, with את / indefinite accepte
 selfCheck('distinctive compounds never shortened to generic head',
   shortAnchorForm('טלפון חוגה', 'object') === 'טלפון חוגה'
   && shortAnchorForm('שעון חול', 'object') === 'שעון חול'
+  && shortAnchorForm('ביג בן', 'object') === 'ביג בן'
   && simplifyMnemonicTerm('טלפון חוגה') === 'טלפון חוגה'
   && simplifyMnemonicTerm('שעון חול על דף מבחן') === 'שעון חול');
 selfCheck('enumeration-only rejected, integrated situation accepted',
