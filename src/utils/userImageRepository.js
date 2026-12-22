@@ -1437,6 +1437,26 @@ const CATEGORY_FALLBACK = (() => {
     [['מלט','לבנים','חצץ','אריחים','ברז','צינור','אסלה','כיור'], ['תיקון','בית']],
     [['פלסטרים','תחבושת','אקמול','ויטמינים','תרופות'], ['תרופות','בריאות']],
     [['שרשרת','צמיד','טבעת','עגילים','תכשיטים'], ['קניות','אהבה']],
+    // מחלקות־תחום (לופ 23.12 00:46): תחומים שלמים חסרו במפה
+    // (משרד/אלקטרוניקה/כלי־עבודה/רכב/תינוק/מסמכים) ושם חדש בהם
+    // נפל ליתד שרירותי. אוצר המילים כאן כללי־תחומי ואינו נגזר
+    // מסטי המגה — הם מודדים הכללה, לא כיסוי מכוונן.
+    [['עיפרון','ארכיון','תיקייה','כרטיסייה','מחברת','יומן'], ['משרד','לימודים']],
+    [['טלוויזיה','מקרן','קונסולה','רחפן','רובוט','מחשב','טלפון'], ['מחשב','חשמל']],
+    [['כיריים','קולט','תנור','מקרר'], ['מטבח','בית']],
+    [['צבת','מברגה','פטישון','מלחם','משחזת','מפסלת','מקבת','מברג','פטיש'], ['תיקון','כלים']],
+    [['פח','מטהר','סבון'], ['ניקיון','בית']],
+    [['עריסה','לול','נדנדה','שמיכי','טיטול','מובייל','רעשן','נשכן'], ['תינוק','ילדים']],
+    [['בלמים','מצת','אלטרנטור','הגה','קלאץ','בולם','צמיג','דלק'], ['רכב','נסיעה']],
+    [['מחבט','מגרש','אצטדיון','משקולת','גלשן','סקי','סנובורד','מחליקיים','טבעות','מתח'], ['משחק','בריאות']],
+    [['משחה','מזרק','מדחום','סירופ','אנטיביוטיקה','ויטמין'], ['תרופות','בריאות']],
+    [['מרציפן','נוגט','טופי','ליקריץ','וופל','עוגייה','מאפה','בורקס','פיצה','המבורגר','שווארמה','פלאפל','סושי','ראמן','נודלס'], ['אוכל','סופרמרקט']],
+    [['תעודה','טופס','מכתב','חבילה','משלוח','דואר','חוזה'], ['מסמכים','דואר']],
+    [['ספה','ארון','מיטה','כורסה','שידה','מזנון','פרגוד'], ['בית','שינה']],
+    [['גריל','מנגל','פחמים','גזיבו','טרמפולינה','גקוזי','סאונה'], ['גינה','חגיגה']],
+    [['סוודר','קפוצון','גינס','שורט','בלייזר','ווסט','גרביון','סניקרס','מגף','סנדל'], ['בגדים','קניות']],
+    [['תפוח','בננה','מלון','דובדבן','פיסטוק','קשיו','פקאן','ערמון','חמוציות','אסנה','תאנה','חרוב','פפאיה','גויאבה'], ['פירות','אוכל']],
+    [['מלפפון','עגבנייה','ארטישוק','אספרגוס','במיה','דלעת','דלורית','צילי','גינגר','כורכום','קינמון'], ['ירקות','אוכל']],
   ];
   const map = {};
   for (const [words, branches] of classes) {
@@ -1470,6 +1490,12 @@ const CATEGORY_SCENES = {
   'אהבה': 'באוויר מלא אהבה', 'זמן': 'מול השעון המתקתק',
   'שיחה': 'באמצע שיחה ארוכה', 'ספורט': 'במגרש הספורט',
   'עבודה': 'במשרד העמוס', 'חברים': 'במפגש החברים',
+  'משרד': 'במשרד העמוס', 'מחשב': 'מול המסך המהבהב',
+  'חשמל': 'ליד השקע החשמלי', 'כלים': 'בארגז הכלים הכבד',
+  'רכב': 'במושב הנהג', 'תינוק': 'ליד העריסה הרכה',
+  'ילדים': 'במגרש המשחקים', 'משחק': 'באמצע המשחק',
+  'דואר': 'ליד תיבת הדואר האדומה', 'מסמכים': 'בקלסר המסמכים העבה',
+  'חוף': 'על חוף הים', 'קמפינג': 'ליד המדורה',
 };
 const EXPL_STOP = new Set(['של','את','על','עם','אל','הוא','היא','זה','זו']);
 function explTokenForms(tok) {
@@ -1531,19 +1557,27 @@ export function universalFallbackAnchors(branch = '', limit = 3, excludeUrls = n
       .filter(it => it?.imageUrl && !it.imageUrl.startsWith('data:') &&
         !isRejectedImageUrl(it.imageUrl) &&
         Object.keys(it.contextExplanations || {}).length >= 3 &&
-        (it.keywords || []).length >= 5)
+        (it.keywords || []).length >= 5 &&
+        // כותרת קצרה: יתד עם כותרת ארוכה שובר את תקציב הסיפור
+        String(it.title || it.name || '').trim().split(/\s+/).length <= 3)
       .sort((a, b) =>
         Object.keys(b.contextExplanations).length - Object.keys(a.contextExplanations).length ||
-        String(a.title).localeCompare(String(b.title), 'he'))
-      .slice(0, 60);
+        String(a.title).localeCompare(String(b.title), 'he'));
+    // בלי חיתוך ל־60 (לופ 23.12): אותם 60 יתדים חזרו בכל רשימה
+    // (500 בדיקות -> 60 כותרות), והסיפור/הזיכרון נשחקו על אותם
+    // עוגנים. כל עוגן מאושר עם סצנת־תכונה שמורה כשיר ליתד; הבחירה
+    // הדטרמיניסטית לפי ענף מפזרת על פני כל המאגר הכשיר.
   }
   if (!universalPegPool.length) return [];
   let hash = 0;
   for (const ch of cleanBranch) hash = (hash * 31 + ch.codePointAt(0)) >>> 0;
   const out = [];
   const seen = new Set(excludeUrls);
+  let stride = 17;
+  const gcd = (a, b) => (b ? gcd(b, a % b) : a);
+  while (gcd(stride, universalPegPool.length) > 1) stride += 2;
   for (let step = 0; step < universalPegPool.length && out.length < limit; step++) {
-    const item = universalPegPool[(hash + step * 17) % universalPegPool.length];
+    const item = universalPegPool[(hash + step * stride) % universalPegPool.length];
     if (!item || seen.has(item.imageUrl)) continue;
     const title = String(item.title || item.name || '');
     if (!title || explanationMentionsTerm(title, cleanBranch)) continue;
@@ -1718,11 +1752,24 @@ export function findBestUserImagesForTask(taskText = '', limit = 5, options = {}
     if (MODAL_AUXILIARY_WORDS.has(normStripped) && rawTokens.length > 1) continue;
 
     const variants = new Set([tok]);
-    if (SEMANTIC_CONCEPT_EXPANSIONS[normTok]) {
-      for (const v of SEMANTIC_CONCEPT_EXPANSIONS[normTok]) variants.add(v);
+    // יחידוּת (לופ 23.12): רבים (סיכות/טושים/מעטפות/מגנטים) לא
+    // פגשו את מפת הקטגוריות/הענפים שכתובים ביחיד, ונפלו ליתד.
+    // צורות יחיד מועמדות הן וריאנטים משניים בלבד; מים/חיים/פנים
+    // אינם רבים של שם־עצם ואינם נגזרים.
+    const singularForms = [];
+    if (tok.length >= 4 && !['מים','חיים','פנים','שמיים','אופניים','משקפיים','מכנסיים','נעליים','גרביים','כפפות'].includes(tok)) {
+      if (/יות$/.test(tok)) singularForms.push(tok.slice(0, -3) + 'ית', tok.slice(0, -3) + 'יה');
+      else if (/ות$/.test(tok)) singularForms.push(tok.slice(0, -2) + 'ה', tok.slice(0, -2) + 'ת', tok.slice(0, -2));
+      else if (/ים$/.test(tok)) singularForms.push(tok.slice(0, -2), tok.slice(0, -2) + 'ה');
     }
-    if (CATEGORY_FALLBACK[normTok]) {
-      for (const v of CATEGORY_FALLBACK[normTok]) variants.add(v);
+    for (const form of singularForms) if (form.length >= 2) variants.add(form);
+    for (const form of [normTok, ...singularForms.map(f => normalizeHebrewLetters(f))]) {
+      if (SEMANTIC_CONCEPT_EXPANSIONS[form]) {
+        for (const v of SEMANTIC_CONCEPT_EXPANSIONS[form]) variants.add(v);
+      }
+      if (CATEGORY_FALLBACK[form]) {
+        for (const v of CATEGORY_FALLBACK[form]) variants.add(v);
+      }
     }
     // הרחבה סמנטית עשירה ממילון המילים הנרדפות (Thesaurus)
     const syns = getHebrewSynonyms(tok);

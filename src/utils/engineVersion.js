@@ -53,13 +53,16 @@
 // 2026-12-23.18: תבנית "שיחקתי" נסגרה מהשורש — פועל סמנטי לפי
 // מחלקת עוגן (אוכל/מכשיר/נייר/רהיט/ציון־דרך/טבע), שיחקתי רק
 // למשחק אמיתי, קנס חזרת פועל בין מסגרות במלחין הסצנות.
-export const ENGINE_VERSION = '2026-12-23.18';
+// 2026-12-23.19: חילוץ צירוף כללי לפי מבנה (לא רשימת ראשים מכווננת),
+// חיתוך פריט שני מחובר ב־ו, נמען־אדם בלבד נאכל, יחידוּת לרבים
+// במפת קטגוריות/ענפים, מחלקות־תחום חדשות, מאגר־יתד מלא במקום 60.
+export const ENGINE_VERSION = '2026-12-23.19';
 
 // חתימת מקורות המנוע (orchestrator/theAuthor/candidateDiversity/
 // userImageRepository/seed/rejectedImages). שער מבני
 // (tests/tester-structural.mjs, רץ ב-prebuild) מחשב hash מהקבצים
 // ונכשל אם השתנו בלי bump של ENGINE_VERSION + עדכון החתימה כאן.
-export const ENGINE_SOURCE_HASH = '7007bd9cba0da914da36826791698210e694dc8dffc1f2c1fb6eb647a7878f02';
+export const ENGINE_SOURCE_HASH = 'ed99967806ac1d402469c89590dca2ad95b23ce73e7c921c6fdf618b54d28240';
 
 // גרסת מוצר אחת לכל התצוגות (כותרת, תחתית, מסכים) — לא מספרים קשיחים מפוזרים.
 export const APP_VERSION = '7.0';
