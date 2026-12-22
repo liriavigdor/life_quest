@@ -1190,6 +1190,16 @@ const SPECIAL_PLURAL_STEM_MAP = {
   'בונות': ['בונה']
 };
 
+const SPECIAL_PLURAL_STEM_MAP_NORM = Object.fromEntries(
+  Object.entries(SPECIAL_PLURAL_STEM_MAP).map(([k, v]) => [k, v.map(normalizeHebrewLetters)])
+);
+const ROOT_EQUIVALENTS_NORM = [
+  ['מספרה', 'תספורת'], ['מספרה', 'ספר'], ['תספורת', 'ספר'],
+  ['לתקן', 'תיקון'], ['לתקן', 'תיקונים'], ['שיננית', 'שיניים'],
+  ['רופא', 'מרפאה'], ['רופא', 'רפואה'], ['מכונית', 'רכב'],
+  ['אוטו', 'רכב'], ['לצלוע', 'מרפאה'], ['צליעה', 'מרפאה']
+].map(([a, b]) => [normalizeHebrewLetters(a), normalizeHebrewLetters(b)]);
+
 /**
  * Check if a text phrase contains a Hebrew compound phrase, accounting for prefixes and definite articles
  * (e.g. "לבית החולים" matches "בית חולים", "ברופא השיניים" matches "רופא שיניים")
@@ -1275,7 +1285,20 @@ export function extractSignificantTokens(phrase = '') {
  * plurals (דמעות <-> דמעה, מרקים <-> מרק, טלפונים <-> טלפון), with full protection
  * against false collisions (e.g. חולים vs חול, or לבית החולים vs בית האופרה).
  */
+const hebrewWordMatchCache = new Map();
 export function hebrewWordMatches(searchWord = '', targetText = '') {
+  if (!searchWord || !targetText) return false;
+  const key = searchWord + '\u0000' + targetText;
+  let cached = hebrewWordMatchCache.get(key);
+  if (cached === undefined) {
+    cached = hebrewWordMatchesUncached(searchWord, targetText);
+    if (hebrewWordMatchCache.size > 200000) hebrewWordMatchCache.clear();
+    hebrewWordMatchCache.set(key, cached);
+  }
+  return cached;
+}
+
+function hebrewWordMatchesUncached(searchWord = '', targetText = '') {
   if (!searchWord || !targetText) return false;
   
   const rawSearch = String(searchWord).trim().toLowerCase();
@@ -1325,35 +1348,20 @@ export function hebrewWordMatches(searchWord = '', targetText = '') {
   }
 
   const targetTokens = rawTarget.split(/[,\s+./]+/).filter(Boolean);
+  const targetNormSet = new Set(targetTokens.map(normalizeHebrewLetters));
 
   // Common practical everyday root pairings (e.g. מספרה <-> תספורת, לתקן <-> תיקון, שיננית <-> שיניים)
-  const rootEquivalents = [
-    ['מספרה', 'תספורת'],
-    ['מספרה', 'ספר'],
-    ['תספורת', 'ספר'],
-    ['לתקן', 'תיקון'],
-    ['לתקן', 'תיקונים'],
-    ['שיננית', 'שיניים'],
-    ['רופא', 'מרפאה'],
-    ['רופא', 'רפואה'],
-    ['מכונית', 'רכב'],
-    ['אוטו', 'רכב'],
-    ['לצלוע', 'מרפאה'],
-    ['צליעה', 'מרפאה']
-  ];
-  for (const [w1, w2] of rootEquivalents) {
-    const n1 = normalizeHebrewLetters(w1);
-    const n2 = normalizeHebrewLetters(w2);
-    if (normSearch === n1 && targetTokens.some(t => normalizeHebrewLetters(t) === n2)) return true;
-    if (normSearch === n2 && targetTokens.some(t => normalizeHebrewLetters(t) === n1)) return true;
+  for (const [n1, n2] of ROOT_EQUIVALENTS_NORM) {
+    if (normSearch === n1 && targetNormSet.has(n2)) return true;
+    if (normSearch === n2 && targetNormSet.has(n1)) return true;
   }
 
   // מנוע לשוני בטוח — איסור מוחלט על "קילוף" אותיות/סיומות/תחיליות או התאמת תת-מחרוזת עיוורת!
   // התאמה מותרת אך ורק על בסיס: מילה זהה, מיפוי מפורש (SPECIAL_PLURAL_STEM_MAP), או משפחה מורפולוגית מאומתת (hebrewLinguisticsEngine).
   const explicitVariants = new Set([normSearch]);
-  if (SPECIAL_PLURAL_STEM_MAP[normSearch]) {
-    for (const s of SPECIAL_PLURAL_STEM_MAP[normSearch]) {
-      explicitVariants.add(normalizeHebrewLetters(s));
+  if (SPECIAL_PLURAL_STEM_MAP_NORM[normSearch]) {
+    for (const s of SPECIAL_PLURAL_STEM_MAP_NORM[normSearch]) {
+      explicitVariants.add(s);
     }
   }
 
@@ -1364,8 +1372,8 @@ export function hebrewWordMatches(searchWord = '', targetText = '') {
     // 1. התאמה מלאה או מיפוי רבים/יחיד מפורש מהמילון
     if (explicitVariants.has(normToken)) return true;
 
-    if (SPECIAL_PLURAL_STEM_MAP[normToken]) {
-      if (SPECIAL_PLURAL_STEM_MAP[normToken].some(s => explicitVariants.has(normalizeHebrewLetters(s)))) {
+    if (SPECIAL_PLURAL_STEM_MAP_NORM[normToken]) {
+      if (SPECIAL_PLURAL_STEM_MAP_NORM[normToken].some(s => explicitVariants.has(s))) {
         return true;
       }
     }
@@ -1473,6 +1481,24 @@ export function applyStagedLocalEditsToCache() {
   } catch (_) {}
 }
 
+const preparedItemCache = new WeakMap();
+function preparedItemFields(item) {
+  const srcTitle = item.title || item.name || '';
+  const cached = preparedItemCache.get(item);
+  if (cached && cached.srcTitle === srcTitle && cached.srcKeywords === item.keywords && cached.srcTasks === item.associatedTasks) {
+    return cached;
+  }
+  const keywords = Array.isArray(item.keywords) ? item.keywords.map(k => String(k).trim().toLowerCase()) : [];
+  const tasks = Array.isArray(item.associatedTasks) ? item.associatedTasks.map(t => String(t).trim().toLowerCase()) : [];
+  const prepared = {
+    srcTitle, srcKeywords: item.keywords, srcTasks: item.associatedTasks,
+    title: srcTitle.trim().toLowerCase(),
+    keywords, keywordSet: new Set(keywords), taskSet: new Set(tasks)
+  };
+  preparedItemCache.set(item, prepared);
+  return prepared;
+}
+
 /**
  * מחפש ומדרג את 5 התמונות המתאימות ביותר מתוך "המאגר שלי" (433 תמונות מאומתות) עבור משימה נתונה.
  * מתחשב בכל המילים במשפט (למשל "הילד צריך לאכול" יעדיף כרטיס שיש בו גם "ילד/ילדים" וגם "אוכל/ארוחה").
@@ -1538,13 +1564,33 @@ export function findBestUserImagesForTask(taskText = '', limit = 5, options = {}
     });
   }
 
+  for (const group of conceptGroups) {
+    group.origLow = group.original.toLowerCase();
+    group.demote = DEMOTED_BRANCH_WEIGHTS[group.origLow];
+    const seenVariants = new Set();
+    group.preparedVariants = [];
+    for (const variant of group.variants) {
+      const vLow = variant.toLowerCase();
+      if (PASSIVE_BRANCHES.has(vLow) || seenVariants.has(vLow)) continue;
+      seenVariants.add(vLow);
+      group.preparedVariants.push({ vLow, isPrimaryTerm: vLow === group.origLow || vLow === rawClean });
+    }
+    const hasPrimary = group.preparedVariants.some(v => v.isPrimaryTerm);
+    group.maxBest = mode === 'roots' ? (hasPrimary ? 400 : 200)
+      : mode === 'branches' ? (hasPrimary ? 520 : 260)
+      : (hasPrimary ? 500 : 260);
+  }
+  const rawHasMisdar = rawClean.includes('מסדר') && !rawClean.includes('לסדר');
+  const rawEggGuard = rawClean.includes('ביצים') || rawClean.includes('חביתה') || rawClean.includes('לאכול') || rawClean.includes('ארוחה');
+
   const scored = [];
 
   for (const item of cachedUserImages) {
     if (!item || !item.imageUrl || item.imageUrl.startsWith('data:image/svg')) continue;
-    const itemTitle = (item.title || item.name || '').trim().toLowerCase();
-    const itemKeywords = Array.isArray(item.keywords) ? item.keywords.map(k => String(k).trim().toLowerCase()) : [];
-    const itemTasks = Array.isArray(item.associatedTasks) ? item.associatedTasks.map(t => String(t).trim().toLowerCase()) : [];
+    const prepared = preparedItemFields(item);
+    const itemTitle = prepared.title;
+    const itemKeywords = prepared.keywords;
+    const itemKeywordSet = prepared.keywordSet;
 
     let score = 0;
     let matchedGroupsCount = 0;
@@ -1556,14 +1602,14 @@ export function findBestUserImagesForTask(taskText = '', limit = 5, options = {}
 
     // 1. התאמה מלאה למשימה משויכת במאגר
     if (mode !== 'branches') {
-      if (itemTasks.includes(rawClean)) {
+      if (prepared.taskSet.has(rawClean)) {
         score += 650;
       }
     } else {
       // ענף דו־מילתי (מזג אוויר, תיק עבודות, משלוח מנות) מפורק לטוקנים
       // ולעולם לא מתאים בדיוק לענף השמור — חיבור ענף מפורש בביטוי המלא
       // הוא ההתאמה החזקה ביותר (אחרת מזגן חוטף את מזג אוויר).
-      if (rawClean.includes(' ') && itemKeywords.includes(rawClean)) {
+      if (rawClean.includes(' ') && itemKeywordSet.has(rawClean)) {
         score += 900;
       }
       // חוק הברזל של סוכן 1: במצב ענפים פוסלים כרטיס שנושאו (השורש) הוא החפץ עצמו!
@@ -1575,25 +1621,22 @@ export function findBestUserImagesForTask(taskText = '', limit = 5, options = {}
     // 2. בדיקת התאמה מול כל קבוצת מושגים במשפט לפי 3 חוקי הברזל
     for (const group of conceptGroups) {
       let groupBest = 0;
-      const origLow = group.original.toLowerCase();
+      const origLow = group.origLow;
 
       // חוק ענפים של סוכן 1: פסילת הצגת החפץ עצמו
       // חיבור ענף מפורש במאגר גובר על פסילת החפץ עצמו (למשל בקבוק שמפו לענף שמפו, באצ' 1 P1)
-      if (mode === 'branches' && !itemKeywords.includes(origLow) && (itemTitle === origLow || (origLow.length >= 3 && hebrewWordMatches(origLow, itemTitle)))) {
+      if (mode === 'branches' && !itemKeywordSet.has(origLow) && (itemTitle === origLow || (origLow.length >= 3 && hebrewWordMatches(origLow, itemTitle)))) {
         continue;
       }
 
-      for (const variant of group.variants) {
-        const vLow = variant.toLowerCase();
-        if (PASSIVE_BRANCHES.has(vLow)) continue;
-        const isPrimaryTerm = (vLow === origLow || vLow === rawClean);
+      for (const { vLow, isPrimaryTerm } of group.preparedVariants) {
 
         // איסור התאמה שגויה בין "מסדר" לבין "סדר" של כביסה/ניקיון
-        if (rawClean.includes('מסדר') && !rawClean.includes('לסדר') && vLow !== 'מסדר' && itemKeywords.includes('סדר') && !itemKeywords.includes('מסדר')) {
+        if (rawHasMisdar && vLow !== 'מסדר' && itemKeywordSet.has('סדר') && !itemKeywordSet.has('מסדר')) {
           continue;
         }
         // איסור התאמה של "ביצה" (Swamp - בִּצָּה) למשימות אוכל/חביתה
-        if ((rawClean.includes('ביצים') || rawClean.includes('חביתה') || rawClean.includes('לאכול') || rawClean.includes('ארוחה')) && (item.id === 'item_290_ביצה' || item.id === 'shrek' || item.id === 'item_405_שרק' || item.id === 'item_298_צפרדע_ירוקה')) {
+        if (rawEggGuard && (item.id === 'item_290_ביצה' || item.id === 'shrek' || item.id === 'item_405_שרק' || item.id === 'item_298_צפרדע_ירוקה')) {
           continue;
         }
 
@@ -1606,7 +1649,7 @@ export function findBestUserImagesForTask(taskText = '', limit = 5, options = {}
           }
         } else if (mode === 'branches') {
           // סוכן 1: ענפים ומהות משותפת בלבד
-          if (itemKeywords.includes(vLow)) {
+          if (itemKeywordSet.has(vLow)) {
             // חוק 1: ענף מובהק ישיר במאגר — עדיפות עליונה!
             groupBest = Math.max(groupBest, isPrimaryTerm ? 520 : 260);
           } else {
@@ -1620,7 +1663,7 @@ export function findBestUserImagesForTask(taskText = '', limit = 5, options = {}
           }
         } else {
           // מצב משולב רגיל (Default / All):
-          if (itemKeywords.includes(vLow)) {
+          if (itemKeywordSet.has(vLow)) {
             // חוק 1: ענף ישיר במאגר — עדיפות עליונה מעל הכל!
             groupBest = Math.max(groupBest, isPrimaryTerm ? 500 : 260);
           } else if (itemKeywords.some(kw => kw === vLow || (vLow.length >= 3 && kw.length >= 3 && hebrewWordMatches(vLow, kw)))) {
@@ -1633,10 +1676,11 @@ export function findBestUserImagesForTask(taskText = '', limit = 5, options = {}
             groupBest = Math.max(groupBest, isPrimaryTerm ? 180 : 90);
           }
         }
+        if (groupBest >= group.maxBest) break;
       }
 
       if (groupBest > 0) {
-        const demote = DEMOTED_BRANCH_WEIGHTS[group.original.toLowerCase()];
+        const demote = group.demote;
         if (demote) groupBest *= demote;
         matchedGroupsCount++;
         score += groupBest * group.weight;

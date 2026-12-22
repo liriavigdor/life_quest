@@ -75,6 +75,14 @@ export const SAFE_HEBREW_MORPHOLOGICAL_FAMILIES = {
 /**
  * חילוץ המשפחה המורפולוגית הבטוחה של מילה
  */
+// אינדקס חברות במשפחה, נבנה פעם אחת; שומר על סדר ההתאמה הראשונה של הסריקה המקורית
+const FAMILY_BY_MEMBER = new Map();
+Object.values(SAFE_HEBREW_MORPHOLOGICAL_FAMILIES).forEach((family, idx) => {
+  for (const member of family) {
+    if (!FAMILY_BY_MEMBER.has(member)) FAMILY_BY_MEMBER.set(member, { family, idx });
+  }
+});
+
 export function getSafeMorphologicalFamily(word = '') {
   const clean = stripHebrewPrefixes(word);
   if (!clean) return [];
@@ -85,11 +93,10 @@ export function getSafeMorphologicalFamily(word = '') {
   }
 
   // 2. בדיקה אם המילה כלולה באחת המשפחות
-  for (const [rootKey, family] of Object.entries(SAFE_HEBREW_MORPHOLOGICAL_FAMILIES)) {
-    if (family.includes(clean) || family.some(f => f === word.trim())) {
-      return family;
-    }
-  }
+  const byClean = FAMILY_BY_MEMBER.get(clean);
+  const byRaw = FAMILY_BY_MEMBER.get(String(word).trim());
+  const hit = byClean && byRaw ? (byClean.idx <= byRaw.idx ? byClean : byRaw) : (byClean || byRaw);
+  if (hit) return hit.family;
 
   return [clean];
 }
