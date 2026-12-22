@@ -78,7 +78,8 @@ export const CURATED_USER_REPOSITORY_SEED = [
       "הדפסה": "מכונת צילום מדפיסה דף אחרי דף",
       "סמינריון": "סמינריון מודפס ומוגש מהמכונה",
       "מצלמה": "מכונת צילום היא מצלמה של מסמכים",
-      "צילום": "מכונת צילום משכפלת דפים"
+      "צילום": "מכונת צילום משכפלת דפים",
+      "תיקיות": "מכונת צילום מדפיסה דפים לתיקיות מסודרות"
     }
   },
   {
@@ -153,7 +154,8 @@ export const CURATED_USER_REPOSITORY_SEED = [
     "isCuratedSeed": true,
     "createdAt": 1795116581804,
     "contextExplanations": {
-      "מבחן": "דמבלדור בוחן את תלמידי הוגוורטס במבחן הגדול"
+      "מבחן": "דמבלדור בוחן את תלמידי הוגוורטס במבחן הגדול",
+      "היסטוריה": "זקנו הארוך מספר היסטוריה של קסמים"
     }
   },
   {
@@ -360,7 +362,8 @@ export const CURATED_USER_REPOSITORY_SEED = [
       "ילדים": "ילד אוחז בחוט הבלון ולא עוזב",
       "מסיבה": "בלון מרחף מעל המסיבה ומסמן חגיגה",
       "גן": "בלון צבעוני מעל שער הגן",
-      "גננת": "הגננת מחלקת בלונים בסוף היום"
+      "גננת": "הגננת מחלקת בלונים בסוף היום",
+      "מתנה": "הבלון מרחף כמו מתנה למסיבה"
     }
   },
   {
@@ -1546,7 +1549,9 @@ export const CURATED_USER_REPOSITORY_SEED = [
     "isCuratedSeed": true,
     "createdAt": 1794400000054,
     "contextExplanations": {
-      "זמן": "מחוגי ביג בן מראים את הזמן לכל לונדון"
+      "זמן": "מחוגי ביג בן מראים את הזמן לכל לונדון",
+      "אנגלית": "ביג בן בלונדון — שם מדברים אנגלית",
+      "שפה": "ביג בן מצלצל בלונדון — שפה חדשה"
     }
   },
   {
@@ -1919,7 +1924,10 @@ export const CURATED_USER_REPOSITORY_SEED = [
     "uploaderName": "חן (ידני)",
     "isUserApproved": true,
     "isCuratedSeed": true,
-    "createdAt": 1794400000070
+    "createdAt": 1794400000070,
+    "contextExplanations": {
+      "חומה": "קירות הבונקר העבים הם חומה מבוצרת"
+    }
   },
   {
     "id": "neon_motel_sign",
@@ -2983,7 +2991,8 @@ export const CURATED_USER_REPOSITORY_SEED = [
     "isCuratedSeed": true,
     "createdAt": 1794400000114,
     "contextExplanations": {
-      "תודה": "קופידון שולח חץ תודה מהלב"
+      "תודה": "קופידון שולח חץ תודה מהלב",
+      "אהבה": "חצי קופידון פוגעים בלב ומציתים אהבה"
     }
   },
   {
@@ -3108,7 +3117,11 @@ export const CURATED_USER_REPOSITORY_SEED = [
     "uploaderName": "חן (ידני)",
     "isUserApproved": true,
     "isCuratedSeed": true,
-    "createdAt": 1794400000119
+    "createdAt": 1794400000119,
+    "contextExplanations": {
+      "בעיה": "החתיכה החסרה היא הבעיה בפאזל",
+      "טעות": "החתיכה החסרה בפאזל חושפת טעות"
+    }
   },
   {
     "id": "item_190_סיכת_נעץ_משרדית__אדומה___מסמלת",
@@ -3339,7 +3352,8 @@ export const CURATED_USER_REPOSITORY_SEED = [
       "התחלה": "דף ראשון של ספר פתוח",
       "תיאוריה": "ספר תיאוריה פתוח ללמידה",
       "מגילה": "מגילה נגללת כמו ספר עתיק",
-      "אלבום": "אלבום תמונות פתוח על השולחן"
+      "אלבום": "אלבום תמונות פתוח על השולחן",
+      "בר מצווה": "מהספר הפתוח קורא חתן בר המצווה"
     }
   },
   {
@@ -4010,7 +4024,10 @@ export const CURATED_USER_REPOSITORY_SEED = [
     "uploaderName": "חן + AI",
     "isUserApproved": true,
     "isCuratedSeed": true,
-    "createdAt": 1794400000160
+    "createdAt": 1794400000160,
+    "contextExplanations": {
+      "עוגן": "משחררים עוגן והיאכטה מפליגה לדרכה"
+    }
   },
   {
     "id": "item_232_רכב_גולף_קטן",
@@ -4825,7 +4842,8 @@ export const CURATED_USER_REPOSITORY_SEED = [
     "createdAt": 1794400000197,
     "contextExplanations": {
       "הקשבה": "ינשוף שומע כל רחש בלילה — הקשבה מושלמת",
-      "שיעור": "ינשוף חכם מלמד את השיעור בלילה"
+      "שיעור": "ינשוף חכם מלמד את השיעור בלילה",
+      "לקח": "הינשוף החכם מלמד לקח בשקט"
     }
   },
   {
@@ -5076,7 +5094,8 @@ export const CURATED_USER_REPOSITORY_SEED = [
     "createdAt": 1794400000208,
     "contextExplanations": {
       "מתנה": "ורד אדום אחד הוא המתנה הכי פשוטה ויפה",
-      "סליחה": "ורד אחד אומר סליחה בלי מילים"
+      "סליחה": "ורד אחד אומר סליחה בלי מילים",
+      "רגשות": "ורד אדום אחד חושף רגשות עמוקים"
     }
   },
   {
@@ -6246,7 +6265,10 @@ export const CURATED_USER_REPOSITORY_SEED = [
     "uploaderName": "חן + AI",
     "isUserApproved": true,
     "isCuratedSeed": true,
-    "createdAt": 1794400000264
+    "createdAt": 1794400000264,
+    "contextExplanations": {
+      "דגים": "החכה תופסת דגים מהמים העמוקים"
+    }
   },
   {
     "id": "item_336_משקפת_שדה",
@@ -6978,7 +7000,9 @@ export const CURATED_USER_REPOSITORY_SEED = [
     "isCuratedSeed": true,
     "createdAt": 1794400000296,
     "contextExplanations": {
-      "מדורה": "מצית קטן, להבה גדולה למדורה"
+      "מדורה": "מצית קטן, להבה גדולה למדורה",
+      "ניצוץ": "המצית מקפיץ ניצוץ ראשון להדלקה",
+      "עישון": "המצית מדליק סיגריה — להפסיק עישון"
     }
   },
   {
@@ -7342,7 +7366,8 @@ export const CURATED_USER_REPOSITORY_SEED = [
       "קורות חיים": "קורות חיים נכתבים שורה שורה במחברת",
       "יומן": "יומן אישי נכתב במחברת כל ערב",
       "עפרונות": "עפרונות כותבים במחברת",
-      "מחברת": "מחברת פתוחה על השולחן"
+      "מחברת": "מחברת פתוחה על השולחן",
+      "הרגל": "דף אחר דף במחברת הופך להרגל"
     }
   },
   {
@@ -7370,7 +7395,8 @@ export const CURATED_USER_REPOSITORY_SEED = [
     "createdAt": 1794400000312,
     "contextExplanations": {
       "סיכום": "עט כדורי מסכם את השיעור בשורות",
-      "מחברת": "עט כותב במחברת"
+      "מחברת": "עט כותב במחברת",
+      "דף חדש": "העט מוכן לכתוב דף חדש"
     }
   },
   {
@@ -7534,7 +7560,8 @@ export const CURATED_USER_REPOSITORY_SEED = [
     "createdAt": 1794400000319,
     "contextExplanations": {
       "גדר": "צינור השקיה מונח לאורך הגדר",
-      "ירקות": "צינור משקה את ערוגת הירקות"
+      "ירקות": "צינור משקה את ערוגת הירקות",
+      "גינה": "הצינור משקה כל פינה בגינה"
     }
   },
   {
@@ -7577,7 +7604,8 @@ export const CURATED_USER_REPOSITORY_SEED = [
     "isCuratedSeed": true,
     "createdAt": 1794400000321,
     "contextExplanations": {
-      "גינה": "מגרפה מיישרת את אדמת הגינה"
+      "גינה": "מגרפה מיישרת את אדמת הגינה",
+      "גדר": "המגרפה מיישרת אדמה לאורך הגדר"
     }
   },
   {
@@ -7600,7 +7628,8 @@ export const CURATED_USER_REPOSITORY_SEED = [
     "isCuratedSeed": true,
     "createdAt": 1794400000322,
     "contextExplanations": {
-      "מחסן": "מריצה מובילה ארגזים במחסן"
+      "מחסן": "מריצה מובילה ארגזים במחסן",
+      "גינה": "במריצה מעבירים אדמה ברחבי הגינה"
     }
   },
   {
@@ -7624,7 +7653,8 @@ export const CURATED_USER_REPOSITORY_SEED = [
     "isCuratedSeed": true,
     "createdAt": 1794400000323,
     "contextExplanations": {
-      "צמחים": "צמחים ירוקים גדלים בעציץ על החלון"
+      "צמחים": "צמחים ירוקים גדלים בעציץ על החלון",
+      "גינה": "העציץ מביא פינת גינה הביתה"
     }
   },
   {
@@ -7645,7 +7675,10 @@ export const CURATED_USER_REPOSITORY_SEED = [
     "uploaderName": "חן + AI",
     "isUserApproved": true,
     "isCuratedSeed": true,
-    "createdAt": 1794400000324
+    "createdAt": 1794400000324,
+    "contextExplanations": {
+      "זרעים": "מי ההשקיה מעירים זרעים באדמה"
+    }
   },
   {
     "id": "item_396_ארגז_כלים_אדום",
@@ -7952,7 +7985,10 @@ export const CURATED_USER_REPOSITORY_SEED = [
     "uploaderName": "חן + AI",
     "isUserApproved": true,
     "isCuratedSeed": true,
-    "createdAt": 1794400000339
+    "createdAt": 1794400000339,
+    "contextExplanations": {
+      "שמלה": "מרילין בשמלה לבנה מתנופפת מעל פתח אוורור"
+    }
   },
   {
     "id": "item_411_הארי_פוטר",
@@ -8221,7 +8257,8 @@ export const CURATED_USER_REPOSITORY_SEED = [
     "isCuratedSeed": true,
     "createdAt": 1794400000352,
     "contextExplanations": {
-      "פיזיותרפיה": "משקולת יד מחזקת את השריר בפיזיותרפיה"
+      "פיזיותרפיה": "משקולת יד מחזקת את השריר בפיזיותרפיה",
+      "משקולות": "המשקולת מחכה שירימו אותה ביד"
     }
   },
   {
@@ -8311,7 +8348,9 @@ export const CURATED_USER_REPOSITORY_SEED = [
       "הבטחה": "הבטחה קשורה בקשר חבל שלא ייפרם",
       "קשר": "קשר בחבל קושר שני קצוות — כך קושרים קשר מחדש",
       "מיתרים": "מיתר מתוח כמו חבל בלולאה",
-      "שליטה": "מושכות חבל שולטות בסוס"
+      "שליטה": "מושכות חבל שולטות בסוס",
+      "גבול": "לולאת החבל מסמנת גבול שאין לחצות",
+      "סיכון": "לולאת החבל מתהדקת — זה הסיכון"
     }
   },
   {
@@ -8618,7 +8657,9 @@ export const CURATED_USER_REPOSITORY_SEED = [
       "אנגליה"
     ],
     "contextExplanations": {
-      "זמן": "מחוגי ביג בן מראים את הזמן לכל לונדון"
+      "זמן": "מחוגי ביג בן מראים את הזמן לכל לונדון",
+      "אנגלית": "ביג בן בלונדון — שם מדברים אנגלית",
+      "שפה": "ביג בן מצלצל בלונדון — שפה חדשה"
     }
   },
   {
@@ -8815,7 +8856,8 @@ export const CURATED_USER_REPOSITORY_SEED = [
     "createdAt": 1794400000377,
     "contextExplanations": {
       "לחדש קשר עם חברים": "גשר מחבר שתי נקודות — כך גם חידוש קשר",
-      "קשר": "גשר מחבר שתי נקודות — כך גם חידוש קשר"
+      "קשר": "גשר מחבר שתי נקודות — כך גם חידוש קשר",
+      "גשר": "הגשר האדום מחבר שתי גדות מפרץ"
     }
   },
   {
@@ -8860,7 +8902,8 @@ export const CURATED_USER_REPOSITORY_SEED = [
     "isCuratedSeed": true,
     "createdAt": 1794400000379,
     "contextExplanations": {
-      "יוגה": "שחור ולבן משתלבים — איזון היוגה"
+      "יוגה": "שחור ולבן משתלבים — איזון היוגה",
+      "מעגל": "שני החצאים משלימים מעגל אחד סגור"
     }
   },
   {
@@ -9306,7 +9349,10 @@ export const CURATED_USER_REPOSITORY_SEED = [
     "uploaderName": "חן + AI",
     "isUserApproved": true,
     "isCuratedSeed": true,
-    "createdAt": 1794400000400
+    "createdAt": 1794400000400,
+    "contextExplanations": {
+      "מטרה": "החצים פוגעים במרכז — זו המטרה"
+    }
   },
   {
     "id": "item_472_מכונית_פורמולה_1",
@@ -9436,7 +9482,10 @@ export const CURATED_USER_REPOSITORY_SEED = [
     "uploaderName": "חן + AI",
     "isUserApproved": true,
     "isCuratedSeed": true,
-    "createdAt": 1794400000407
+    "createdAt": 1794400000407,
+    "contextExplanations": {
+      "כנפיים": "הדרקון האדום פורש כנפיים ענקיות"
+    }
   },
   {
     "id": "item_479_מטה_הרפואה__נחש_כרוך_סביב_מוט_",
@@ -9560,7 +9609,12 @@ export const CURATED_USER_REPOSITORY_SEED = [
     "uploaderName": "חן + AI",
     "isUserApproved": true,
     "isCuratedSeed": true,
-    "createdAt": 1794400000413
+    "createdAt": 1794400000413,
+    "contextExplanations": {
+      "איזון": "בודהה יושב בשלווה — איזון פנימי מושלם",
+      "מדיטציה": "פסל הבודהה שוקע במדיטציה שקטה",
+      "ריכוז": "בודהה יושב דומם, כולו ריכוז שקט"
+    }
   },
   {
     "id": "item_485_מלאך_המוות__grim_reaper_",
@@ -9579,7 +9633,10 @@ export const CURATED_USER_REPOSITORY_SEED = [
     "uploaderName": "חן + AI",
     "isUserApproved": true,
     "isCuratedSeed": true,
-    "createdAt": 1794400000414
+    "createdAt": 1794400000414,
+    "contextExplanations": {
+      "פחד": "מלאך המוות מעורר פחד להתגבר עליו"
+    }
   },
   {
     "id": "item_486_מודל_האטום__גרעין_ומסלולי_אלקטרונים_אליפטיים_",
@@ -9913,7 +9970,8 @@ export const CURATED_USER_REPOSITORY_SEED = [
     "isCuratedSeed": true,
     "createdAt": 1794400000429,
     "contextExplanations": {
-      "מצוקה": "שלט יציאת חירום לרגע מצוקה"
+      "מצוקה": "שלט יציאת חירום לרגע מצוקה",
+      "דלת": "שלט היציאה מעל דלת החירום"
     }
   },
   {
@@ -9948,7 +10006,10 @@ export const CURATED_USER_REPOSITORY_SEED = [
       "ראיון": "ראיון נפתח בלחיצת יד בטוחה",
       "פגישה": "פגישה נחתמת בלחיצת ידיים",
       "גיוס": "לחיצת ידיים סוגרת גיוס",
-      "לקוח": "לחיצת יד עם לקוח חדש"
+      "לקוח": "לחיצת יד עם לקוח חדש",
+      "חברים": "לחיצת הידיים קושרת בין חברים",
+      "סליחה": "לחיצת הידיים חותמת את הסליחה",
+      "קשר": "לחיצת ידיים חמה מחדשת קשר ישן"
     }
   },
   {
@@ -10156,7 +10217,8 @@ export const CURATED_USER_REPOSITORY_SEED = [
     "createdAt": 1794400000439,
     "contextExplanations": {
       "אורז": "קערת אורז חם עם אדים",
-      "מרק": "קערת מרק איטריות מהבילה"
+      "מרק": "קערת מרק איטריות מהבילה",
+      "פסטה": "האיטריות המתפתלות בקערה הן הפסטה"
     }
   },
   {
@@ -10265,7 +10327,8 @@ export const CURATED_USER_REPOSITORY_SEED = [
     "createdAt": 1794400001003,
     "contextExplanations": {
       "תשלום": "תשלום בצ׳ק מפנקס ההמחאות",
-      "מסים": "צ'ק לפקודת רשות המסים"
+      "מסים": "צ'ק לפקודת רשות המסים",
+      "הלוואה": "המחאות בפנקס מחכות לפירעון ההלוואה"
     }
   },
   {
@@ -10297,7 +10360,8 @@ export const CURATED_USER_REPOSITORY_SEED = [
       "מסים": "מחשבון מחשב את המסים",
       "חשבונית": "מחשבון סוכם את החשבונית",
       "הצעת מחיר": "מחשבון מתמחר את ההצעה",
-      "הוצאות": "מחשבון מסכם הוצאות חודש"
+      "הוצאות": "מחשבון מסכם הוצאות חודש",
+      "תקציב": "מחשבון כיס סוכם תקציב בדיוק מרבי"
     }
   },
   {
@@ -10354,7 +10418,8 @@ export const CURATED_USER_REPOSITORY_SEED = [
     "isCuratedSeed": true,
     "createdAt": 1794400001006,
     "contextExplanations": {
-      "חוזה": "חותמת דיו מאשרת את החוזה"
+      "חוזה": "חותמת דיו מאשרת את החוזה",
+      "הבטחה": "החותמת חותמת הבטחה שאין להפר"
     }
   },
   {
@@ -10396,7 +10461,10 @@ export const CURATED_USER_REPOSITORY_SEED = [
     "uploaderName": "חן + AI",
     "isUserApproved": true,
     "isCuratedSeed": true,
-    "createdAt": 1794400001008
+    "createdAt": 1794400001008,
+    "contextExplanations": {
+      "בנק": "התעודה מזהה אותך מול הבנק"
+    }
   },
   {
     "id": "new_009_fountain_pen",
@@ -10497,7 +10565,8 @@ export const CURATED_USER_REPOSITORY_SEED = [
     "createdAt": 1794400001012,
     "contextExplanations": {
       "דואר": "תיבת דואר אדומה בולעת מכתבים",
-      "מייל": "תיבת דואר אדומה היא המייל של פעם"
+      "מייל": "תיבת דואר אדומה היא המייל של פעם",
+      "מכתב": "המכתב לאיתי נכנס לתיבה האדומה"
     }
   },
   {
@@ -10566,7 +10635,10 @@ export const CURATED_USER_REPOSITORY_SEED = [
       "כונן": "כונן מסתתר בתוך המחשב הנייד",
       "מערכת הפעלה": "מערכת הפעלה מדליקה את המחשב",
       "עריכה": "עורכים תמונות על המחשב הנייד",
-      "תיק עבודות": "תיק עבודות באתר על המחשב"
+      "תיק עבודות": "תיק עבודות באתר על המחשב",
+      "אינטרנט": "המסך פתוח והאינטרנט מחבר לעולם כולו",
+      "אקסל": "על המסך טבלת אקסל מלאה מספרים",
+      "כתיבה": "המקלדת בנייד הופכת מחשבות לכתיבה"
     }
   },
   {
@@ -10595,7 +10667,9 @@ export const CURATED_USER_REPOSITORY_SEED = [
     "contextExplanations": {
       "שמיעה": "אוזניות על האוזניים — שמיעה מרוכזת",
       "הקלטה": "אוזניות באולפן בזמן הקלטה",
-      "שיר": "שיר אחד באוזניות, כל העולם בחוץ"
+      "שיר": "שיר אחד באוזניות, כל העולם בחוץ",
+      "הקשבה": "האוזניות סוגרות רעש ופותחות הקשבה",
+      "שיחה": "אוזניות קשת על הראש, שיחה מתחילה"
     }
   },
   {
@@ -10647,7 +10721,8 @@ export const CURATED_USER_REPOSITORY_SEED = [
     "isCuratedSeed": true,
     "createdAt": 1794400001017,
     "contextExplanations": {
-      "שקע": "שקע חשמל בקיר מחכה לתקע"
+      "שקע": "שקע חשמל בקיר מחכה לתקע",
+      "מטען": "השקע מחכה לתקע של המטען"
     }
   },
   {
@@ -10674,7 +10749,8 @@ export const CURATED_USER_REPOSITORY_SEED = [
     "isCuratedSeed": true,
     "createdAt": 1794400001018,
     "contextExplanations": {
-      "שקע": "מתג ושקע — שכנים בקיר"
+      "שקע": "מתג ושקע — שכנים בקיר",
+      "חלון": "המתג מדליק אור כמו חלון פתוח"
     }
   },
   {
@@ -10697,7 +10773,11 @@ export const CURATED_USER_REPOSITORY_SEED = [
     "uploaderName": "חן + AI",
     "isUserApproved": true,
     "isCuratedSeed": true,
-    "createdAt": 1794400001019
+    "createdAt": 1794400001019,
+    "contextExplanations": {
+      "דלת": "המפתחות פותחים כל דלת נעולה",
+      "מפתחות": "הצרור כולו מפתחות — לא לשכוח לקחת"
+    }
   },
   {
     "id": "new_020_plumber_pipe_wrench",
@@ -10760,7 +10840,10 @@ export const CURATED_USER_REPOSITORY_SEED = [
     "uploaderName": "חן + AI",
     "isUserApproved": true,
     "isCuratedSeed": true,
-    "createdAt": 1794400001022
+    "createdAt": 1794400001022,
+    "contextExplanations": {
+      "אינסטלטור": "הפומפה של האינסטלטור משחררת סתימה בצנרת"
+    }
   },
   {
     "id": "new_023_electric_drill",
@@ -10781,7 +10864,10 @@ export const CURATED_USER_REPOSITORY_SEED = [
     "uploaderName": "חן + AI",
     "isUserApproved": true,
     "isCuratedSeed": true,
-    "createdAt": 1794400001023
+    "createdAt": 1794400001023,
+    "contextExplanations": {
+      "קדיחה": "מקדחה מסתובבת וחודרת — קדיחה בקיר"
+    }
   },
   {
     "id": "new_024_paint_roller",
@@ -10881,7 +10967,10 @@ export const CURATED_USER_REPOSITORY_SEED = [
     "uploaderName": "חן + AI",
     "isUserApproved": true,
     "isCuratedSeed": true,
-    "createdAt": 1794400001027
+    "createdAt": 1794400001027,
+    "contextExplanations": {
+      "אבק": "שואב האבק בולע את האבק מהשטיח"
+    }
   },
   {
     "id": "new_028_mop_and_bucket",
@@ -11093,7 +11182,10 @@ export const CURATED_USER_REPOSITORY_SEED = [
     "uploaderName": "חן + AI",
     "isUserApproved": true,
     "isCuratedSeed": true,
-    "createdAt": 1794400001036
+    "createdAt": 1794400001036,
+    "contextExplanations": {
+      "גבינה": "החורים בחריץ מסגירים גבינה צהובה"
+    }
   },
   {
     "id": "new_037_vegetable_basket",
@@ -11215,7 +11307,11 @@ export const CURATED_USER_REPOSITORY_SEED = [
     "uploaderName": "חן + AI",
     "isUserApproved": true,
     "isCuratedSeed": true,
-    "createdAt": 1794400001040
+    "createdAt": 1794400001040,
+    "contextExplanations": {
+      "חברים": "ספל קפה הפוך מחכה לחברים סביב השולחן",
+      "תה": "ספל הפוך חם, התה עוד יימזג"
+    }
   },
   {
     "id": "new_041_mineral_water",
@@ -11357,7 +11453,8 @@ export const CURATED_USER_REPOSITORY_SEED = [
     "createdAt": 1794400001046,
     "contextExplanations": {
       "תחבושת": "פלסטר הוא תחבושת קטנה",
-      "פצע": "פלסטר מכסה את הפצע"
+      "פצע": "פלסטר מכסה את הפצע",
+      "תרופה": "פלסטר על פצע הוא תרופה ראשונה"
     }
   },
   {
@@ -11384,7 +11481,8 @@ export const CURATED_USER_REPOSITORY_SEED = [
     "createdAt": 1794400001047,
     "contextExplanations": {
       "כפפות": "יד מגובסת — כפפה של גבס",
-      "פצע": "יד מגובסת אחרי פצע רציני"
+      "פצע": "יד מגובסת אחרי פצע רציני",
+      "פיזיותרפיה": "היד המגובסת צריכה פיזיותרפיה אחרי הגבס"
     }
   },
   {
@@ -11410,7 +11508,8 @@ export const CURATED_USER_REPOSITORY_SEED = [
     "isCuratedSeed": true,
     "createdAt": 1794400001048,
     "contextExplanations": {
-      "כולסטרול": "מד לחץ דם בודק את חברו של הכולסטרול"
+      "כולסטרול": "מד לחץ דם בודק את חברו של הכולסטרול",
+      "לחץ": "מד לחץ הדם חושף לחץ נסתר"
     }
   },
   {
@@ -11451,7 +11550,10 @@ export const CURATED_USER_REPOSITORY_SEED = [
     "uploaderName": "חן + AI",
     "isUserApproved": true,
     "isCuratedSeed": true,
-    "createdAt": 1794400001050
+    "createdAt": 1794400001050,
+    "contextExplanations": {
+      "שיניים": "חוט דנטלי עובר בין השיניים הצפופות"
+    }
   },
   {
     "id": "new_051_bathroom_scale",
@@ -11540,7 +11642,8 @@ export const CURATED_USER_REPOSITORY_SEED = [
     "isCuratedSeed": true,
     "createdAt": 1794400001054,
     "contextExplanations": {
-      "בלמים": "הבלם אוחז את הצמיג ועוצר אותו"
+      "בלמים": "הבלם אוחז את הצמיג ועוצר אותו",
+      "צמיג": "צמיג שחור ועגול מחכה להחלפה מהירה"
     }
   },
   {
@@ -11573,7 +11676,8 @@ export const CURATED_USER_REPOSITORY_SEED = [
       "טסט": "חניה מושלמת ליד המדחן עוברת טסט",
       "נהיגה": "חניה ליד מדחן — מבחן הנהיגה האמיתי",
       "תמרורים": "מדחן חניה ותמרור לצידו",
-      "חניה": "מדחן חניה סופר את הדקות"
+      "חניה": "מדחן חניה סופר את הדקות",
+      "דוח": "המדחן פג — דוח החניה בדרך"
     }
   },
   {
@@ -11643,7 +11747,8 @@ export const CURATED_USER_REPOSITORY_SEED = [
       "רישיון": "רישיון נהיגה עם תמונה בארנק",
       "טסט": "אחרי הטסט — רישיון ביד",
       "נהיגה": "רישיון נהיגה חדש בארנק",
-      "תיאוריה": "תיאוריה קודם, רישיון אחר כך"
+      "תיאוריה": "תיאוריה קודם, רישיון אחר כך",
+      "תעודת זהות": "רישיון נהיגה מזכיר להוציא תעודת זהות"
     }
   },
   {
@@ -11669,7 +11774,8 @@ export const CURATED_USER_REPOSITORY_SEED = [
     "createdAt": 1794400001059,
     "contextExplanations": {
       "מוסך": "מצבר מת החליפו במוסך",
-      "מצבר": "מצבר רכב עם כבלים אדום ושחור"
+      "מצבר": "מצבר רכב עם כבלים אדום ושחור",
+      "סוללות": "המצבר הוא סוללת הרכב הגדולה"
     }
   },
   {
@@ -11720,7 +11826,10 @@ export const CURATED_USER_REPOSITORY_SEED = [
     "contextExplanations": {
       "אמא": "אמא מאכילה את התינוק בבקבוק",
       "מוצץ": "בקבוק ומוצץ — צמד התינוק",
-      "לידה": "בקבוק ראשון אחרי לידה"
+      "לידה": "בקבוק ראשון אחרי לידה",
+      "בקבוק": "פטמת הבקבוק מוכנה להאכלת התינוק",
+      "חלב": "בקבוק התינוק מלא חלב חם",
+      "ילדים": "בקבוק התינוק מסמן ילדים קטנים בבית"
     }
   },
   {
@@ -11769,7 +11878,8 @@ export const CURATED_USER_REPOSITORY_SEED = [
     "isCuratedSeed": true,
     "createdAt": 1794400001063,
     "contextExplanations": {
-      "מוצץ": "מוצץ מרגיע תינוק בוכה"
+      "מוצץ": "מוצץ מרגיע תינוק בוכה",
+      "חיתולים": "ליד המוצץ תמיד מחכים חיתולים נקיים"
     }
   },
   {
@@ -11838,7 +11948,8 @@ export const CURATED_USER_REPOSITORY_SEED = [
       "עריסה": "דובי פרווה שומר בעריסה",
       "גן": "דובי פרווה מחכה בגן",
       "גננת": "הגננת מרגיעה עם דובי פרווה",
-      "פרווה": "דובי פרווה רך לליטוף"
+      "פרווה": "דובי פרווה רך לליטוף",
+      "צעצוע": "דובי פרווה מחובק הוא צעצוע אהוב"
     }
   },
   {
@@ -11891,7 +12002,11 @@ export const CURATED_USER_REPOSITORY_SEED = [
     "uploaderName": "חן + AI",
     "isUserApproved": true,
     "isCuratedSeed": true,
-    "createdAt": 1794400001067
+    "createdAt": 1794400001067,
+    "contextExplanations": {
+      "בוקר": "הרצועה ביד — טיול הבוקר עם הכלב",
+      "רצועה": "רצועת הכלב מוכנה, יוצאים לטיול"
+    }
   },
   {
     "id": "new_068_yarn_ball",
@@ -11914,7 +12029,8 @@ export const CURATED_USER_REPOSITORY_SEED = [
     "isCuratedSeed": true,
     "createdAt": 1794400001068,
     "contextExplanations": {
-      "חתול": "כדור צמר מתגלגל וחתול רודף"
+      "חתול": "כדור צמר מתגלגל וחתול רודף",
+      "סבתא": "כדור הצמר של סבתא הסורגת"
     }
   },
   {
@@ -11980,7 +12096,10 @@ export const CURATED_USER_REPOSITORY_SEED = [
     "uploaderName": "חן + AI",
     "isUserApproved": true,
     "isCuratedSeed": true,
-    "createdAt": 1794400001071
+    "createdAt": 1794400001071,
+    "contextExplanations": {
+      "תספורת": "מייבש שיער מעצב תספורת אחרי חפיפה"
+    }
   },
   {
     "id": "new_072_hair_clippers",
@@ -12082,7 +12201,10 @@ export const CURATED_USER_REPOSITORY_SEED = [
     "uploaderName": "חן + AI",
     "isUserApproved": true,
     "isCuratedSeed": true,
-    "createdAt": 1794400001076
+    "createdAt": 1794400001076,
+    "contextExplanations": {
+      "היגיינה": "השמפו שומר על היגיינת השיער"
+    }
   },
   {
     "id": "new_077_gift_box",
@@ -12137,7 +12259,8 @@ export const CURATED_USER_REPOSITORY_SEED = [
     "isCuratedSeed": true,
     "createdAt": 1794400001078,
     "contextExplanations": {
-      "אהבה": "שתי טבעות זהב שלובות — אהבה שנחתמה"
+      "אהבה": "שתי טבעות זהב שלובות — אהבה שנחתמה",
+      "טבעת": "שתי טבעות הנישואין עונדות זו את זו"
     }
   },
   {
@@ -12172,7 +12295,8 @@ export const CURATED_USER_REPOSITORY_SEED = [
       "אלרגיה": "אבקת פרחים מעוררת אלרגיה",
       "צבעים": "זר פרחים בכל הצבעים",
       "לולב": "ארבעת המינים כמו זר חגיגי",
-      "נטיעה": "פרחים ראשונים אחרי הנטיעה"
+      "נטיעה": "פרחים ראשונים אחרי הנטיעה",
+      "תודה": "זר פרחים צבעוני אומר תודה בלי מילים"
     }
   },
   {
@@ -12292,7 +12416,8 @@ export const CURATED_USER_REPOSITORY_SEED = [
     "isCuratedSeed": true,
     "createdAt": 1794400001083,
     "contextExplanations": {
-      "מתיחה": "מזרן יוגה נפרש למתיחה"
+      "מתיחה": "מזרן יוגה נפרש למתיחה",
+      "יוגה": "מזרן היוגה המגולגל מחכה לתרגול"
     }
   },
   {
@@ -12341,7 +12466,11 @@ export const CURATED_USER_REPOSITORY_SEED = [
     "uploaderName": "חן + AI",
     "isUserApproved": true,
     "isCuratedSeed": true,
-    "createdAt": 1794400001085
+    "createdAt": 1794400001085,
+    "contextExplanations": {
+      "אחריות": "הקבלה חתומה — האחריות רשומה שחור על לבן",
+      "תשלום": "קבלה מודפסת מאשרת תשלום שכר הדירה"
+    }
   },
   {
     "id": "new_086_safe_box",
@@ -12368,7 +12497,9 @@ export const CURATED_USER_REPOSITORY_SEED = [
     "isCuratedSeed": true,
     "createdAt": 1794400001086,
     "contextExplanations": {
-      "מסים": "כספת שומרת כסף מהמסים"
+      "מסים": "כספת שומרת כסף מהמסים",
+      "גיבוי": "הכספת שומרת גיבוי בטוח מכל פגיעה",
+      "מנעול": "דלת הפלדה נועלת כמו מנעול כבד"
     }
   },
   {
@@ -12390,7 +12521,10 @@ export const CURATED_USER_REPOSITORY_SEED = [
     "uploaderName": "חן + AI",
     "isUserApproved": true,
     "isCuratedSeed": true,
-    "createdAt": 1794400001087
+    "createdAt": 1794400001087,
+    "contextExplanations": {
+      "סיסמה": "המצלמה צופה — הסיסמה שומרת בכניסה"
+    }
   },
   {
     "id": "new_088_fire_extinguisher",
@@ -12410,7 +12544,10 @@ export const CURATED_USER_REPOSITORY_SEED = [
     "uploaderName": "חן + AI",
     "isUserApproved": true,
     "isCuratedSeed": true,
-    "createdAt": 1794400001088
+    "createdAt": 1794400001088,
+    "contextExplanations": {
+      "טסט": "מטף תקין עובר טסט לרכב"
+    }
   },
   {
     "id": "new_089_ironing_board",
@@ -12433,7 +12570,8 @@ export const CURATED_USER_REPOSITORY_SEED = [
     "isCuratedSeed": true,
     "createdAt": 1794400001089,
     "contextExplanations": {
-      "גיהוץ": "קרש גיהוץ מוכן לחולצות"
+      "גיהוץ": "קרש גיהוץ מוכן לחולצות",
+      "כביסה": "קרש הגיהוץ מחכה לכביסה נקייה"
     }
   },
   {
@@ -12462,7 +12600,8 @@ export const CURATED_USER_REPOSITORY_SEED = [
     "contextExplanations": {
       "צביעה": "כל הצבעים בסליל אחד",
       "צבעים": "חוטים בכל צבעי הקשת",
-      "כתם": "כתם צבע על החולצה"
+      "כתם": "כתם צבע על החולצה",
+      "בגדים": "מהחוטים הצבעוניים נתפרים הבגדים לגוף"
     }
   },
   {
@@ -12494,7 +12633,9 @@ export const CURATED_USER_REPOSITORY_SEED = [
       "חשבונית": "קופה רושמת מדפיסה חשבונית",
       "הצעת מחיר": "המחיר הסופי בקופה הרושמת",
       "הוצאות": "כל הוצאה נרשמת בקופה",
-      "לקוח": "לקוח מרוצה משלם בקופה"
+      "לקוח": "לקוח מרוצה משלם בקופה",
+      "מחירים": "הקופה מציגה סכום — שם משווים מחירים",
+      "משכורת": "הקופה סופרת כסף — לבקש העלאת משכורת"
     }
   },
   {
@@ -12515,7 +12656,10 @@ export const CURATED_USER_REPOSITORY_SEED = [
     "uploaderName": "חן + AI",
     "isUserApproved": true,
     "isCuratedSeed": true,
-    "createdAt": 1794400001092
+    "createdAt": 1794400001092,
+    "contextExplanations": {
+      "חבילה": "השליח על הקטנוע מוביל חבילה ליעדה"
+    }
   },
   {
     "id": "new_093_desk_lamp",
@@ -12539,7 +12683,9 @@ export const CURATED_USER_REPOSITORY_SEED = [
     "isCuratedSeed": true,
     "createdAt": 1794400001093,
     "contextExplanations": {
-      "פנס": "מנורה שמאירה פינה אחת בדיוק"
+      "פנס": "מנורה שמאירה פינה אחת בדיוק",
+      "אור": "המנורה מפיצה אור חם על השולחן",
+      "נורות": "המנורה דולקת בזכות הנורה שבתוכה"
     }
   },
   {
@@ -12574,7 +12720,11 @@ export const CURATED_USER_REPOSITORY_SEED = [
       "שיעור": "המורה כותב את השיעור על הלוח המחיק",
       "מצגת": "מצגת נשרטטת על הלוח המחיק מול כולם",
       "ישיבה": "לוח מחיק מלא תרשימי ישיבה",
-      "גיוס": "לוח עם שמות מועמדים לגיוס"
+      "גיוס": "לוח עם שמות מועמדים לגיוס",
+      "משימות": "על הלוח רשימת המשימות למחיקה",
+      "סיכום": "על הלוח נשאר רק הסיכום",
+      "צוות": "לוח מלא חצים ממפה את הצוות",
+      "רעיון": "לוח מחיק ריק מחכה לרעיון ראשון"
     }
   },
   {
@@ -12609,7 +12759,10 @@ export const CURATED_USER_REPOSITORY_SEED = [
       "הקלטה": "מיקרופון קולט כל צליל להקלטה",
       "שיר": "מיקרופון מחכה לשיר הבא",
       "מקהלה": "מיקרופון אחד לכל המקהלה",
-      "תווים": "שרים לפי התווים למיקרופון"
+      "תווים": "שרים לפי התווים למיקרופון",
+      "פרוטוקול": "מיקרופון לוכד כל מילה לפרוטוקול הרשמי",
+      "שאלה": "מיקרופון פתוח מזמין לשאול שאלה חדה",
+      "שיעור": "מיקרופון המרצה מעביר שיעור לקהל גדול"
     }
   },
   {
@@ -12633,7 +12786,10 @@ export const CURATED_USER_REPOSITORY_SEED = [
     "uploaderName": "חן + AI",
     "isUserApproved": true,
     "isCuratedSeed": true,
-    "createdAt": 1794400001096
+    "createdAt": 1794400001096,
+    "contextExplanations": {
+      "תשלום": "כרטיס רכבת ביד מוכיח תשלום שבוצע"
+    }
   },
   {
     "id": "new_097_hotel_bell",
@@ -12654,7 +12810,10 @@ export const CURATED_USER_REPOSITORY_SEED = [
     "uploaderName": "חן + AI",
     "isUserApproved": true,
     "isCuratedSeed": true,
-    "createdAt": 1794400001097
+    "createdAt": 1794400001097,
+    "contextExplanations": {
+      "הזמנה": "הפעמון מצלצל — הזמנה חדשה בקבלה"
+    }
   },
   {
     "id": "new_098_towel_stack",
@@ -12769,7 +12928,10 @@ export const CURATED_USER_REPOSITORY_SEED = [
     "uploaderName": "חן + AI",
     "isUserApproved": true,
     "isCuratedSeed": true,
-    "createdAt": 1794400001102
+    "createdAt": 1794400001102,
+    "contextExplanations": {
+      "פיזיקה": "שערו הפרוע של איינשטיין מסמן פיזיקה"
+    }
   },
   {
     "id": "new_103_mona_lisa",
@@ -12846,7 +13008,10 @@ export const CURATED_USER_REPOSITORY_SEED = [
     "uploaderName": "חן + AI",
     "isUserApproved": true,
     "isCuratedSeed": true,
-    "createdAt": 1794400001105
+    "createdAt": 1794400001105,
+    "contextExplanations": {
+      "קרח": "אלזה מניפה יד ויוצרת קרח נוצץ"
+    }
   },
   {
     "id": "new_106_aladdin_lamp",
@@ -12892,7 +13057,8 @@ export const CURATED_USER_REPOSITORY_SEED = [
     ],
     "contextExplanations": {
       "מטפלת": "מרי פופינס המטפלת מגיעה עם מטרייה",
-      "גננת": "מרי פופינס — הגננת שמגיעה עם מטרייה"
+      "גננת": "מרי פופינס — הגננת שמגיעה עם מטרייה",
+      "אמא": "מרי פופינס מטפלת בילדים כאמא שנייה"
     }
   },
   {
@@ -12913,7 +13079,11 @@ export const CURATED_USER_REPOSITORY_SEED = [
     "uploaderName": "חן + AI",
     "isUserApproved": true,
     "isCuratedSeed": true,
-    "createdAt": 1794400001108
+    "createdAt": 1794400001108,
+    "contextExplanations": {
+      "אשפה": "וולי דוחס אשפה לקוביות מסודרות",
+      "עתיד": "וולי הרובוט חי בעתיד הרחוק"
+    }
   },
   {
     "id": "new_109_cooking_pot",
@@ -12948,7 +13118,9 @@ export const CURATED_USER_REPOSITORY_SEED = [
       "שעועית": "שעועית מתבשלת לאט בסיר",
       "תיבול": "טועמים ומתבלים מעל הסיר",
       "מרק": "מרק מבעבע בסיר",
-      "מסעדה": "סיר מבעבע במטבח המסעדה"
+      "מסעדה": "סיר מבעבע במטבח המסעדה",
+      "אורז": "בסיר מתבשל האורז עד שמתרכך",
+      "כלים": "הסיר המלוכלך מחכה בין כלים לשטיפה"
     }
   },
   {
@@ -13011,7 +13183,9 @@ export const CURATED_USER_REPOSITORY_SEED = [
     "contextExplanations": {
       "תיבול": "שף מתבל בלי למדוד",
       "מרק": "שף טועם את המרק",
-      "מסעדה": "שף עם כובע לבן במסעדה"
+      "מסעדה": "שף עם כובע לבן במסעדה",
+      "עוף": "השף מבשל את העוף במטבח",
+      "תבלינים": "כובע שף לבן, ידו מפזרת תבלינים"
     }
   },
   {
@@ -13032,7 +13206,10 @@ export const CURATED_USER_REPOSITORY_SEED = [
     "uploaderName": "חן + AI",
     "isUserApproved": true,
     "isCuratedSeed": true,
-    "createdAt": 1794400001112
+    "createdAt": 1794400001112,
+    "contextExplanations": {
+      "עוגה": "המערוך מרדד בצק לעוגה"
+    }
   },
   {
     "id": "new_113_blender",
@@ -13057,7 +13234,10 @@ export const CURATED_USER_REPOSITORY_SEED = [
     "uploaderName": "חן + AI",
     "isUserApproved": true,
     "isCuratedSeed": true,
-    "createdAt": 1794400001113
+    "createdAt": 1794400001113,
+    "contextExplanations": {
+      "מיץ": "הבלנדר סוחט פירות למיץ טרי"
+    }
   },
   {
     "id": "new_114_toaster",
@@ -13080,7 +13260,10 @@ export const CURATED_USER_REPOSITORY_SEED = [
     "createdAt": 1794400001114,
     "metadataKeywords": [
       "בוקר"
-    ]
+    ],
+    "contextExplanations": {
+      "לחם": "פרוסות הלחם קופצות מהמצנם חמות"
+    }
   },
   {
     "id": "new_115_microwave",
@@ -13148,7 +13331,10 @@ export const CURATED_USER_REPOSITORY_SEED = [
     "uploaderName": "חן + AI",
     "isUserApproved": true,
     "isCuratedSeed": true,
-    "createdAt": 1794400001117
+    "createdAt": 1794400001117,
+    "contextExplanations": {
+      "משלוח": "מגש הסושי הגיע — לאסוף את המשלוח"
+    }
   },
   {
     "id": "new_118_wine_glasses",
@@ -13169,7 +13355,10 @@ export const CURATED_USER_REPOSITORY_SEED = [
     "uploaderName": "חן + AI",
     "isUserApproved": true,
     "isCuratedSeed": true,
-    "createdAt": 1794400001118
+    "createdAt": 1794400001118,
+    "contextExplanations": {
+      "חברים": "שתי כוסות היין נמזגו לחברים"
+    }
   },
   {
     "id": "new_119_champagne_bottle",
@@ -13191,7 +13380,12 @@ export const CURATED_USER_REPOSITORY_SEED = [
     "uploaderName": "חן + AI",
     "isUserApproved": true,
     "isCuratedSeed": true,
-    "createdAt": 1794400001119
+    "createdAt": 1794400001119,
+    "contextExplanations": {
+      "חג": "פקק השמפניה קופץ ופותח חג",
+      "חתונה": "השמפניה נפתחת לחיי החתונה",
+      "מסיבה": "הפקק קופץ — המסיבה מתחילה"
+    }
   },
   {
     "id": "new_120_mountain_bike",
@@ -13239,7 +13433,10 @@ export const CURATED_USER_REPOSITORY_SEED = [
     "uploaderName": "חן + AI",
     "isUserApproved": true,
     "isCuratedSeed": true,
-    "createdAt": 1794400001121
+    "createdAt": 1794400001121,
+    "contextExplanations": {
+      "רכבת": "רכבת נוסעים ארוכה עוצרת ברציף"
+    }
   },
   {
     "id": "new_122_tow_truck",
@@ -13259,7 +13456,11 @@ export const CURATED_USER_REPOSITORY_SEED = [
     "uploaderName": "חן + AI",
     "isUserApproved": true,
     "isCuratedSeed": true,
-    "createdAt": 1794400001122
+    "createdAt": 1794400001122,
+    "contextExplanations": {
+      "רכב": "משאית גרר גוררת רכב תקוע הביתה",
+      "תקלה": "משאית גרר מגיעה כשיש תקלה בדרך"
+    }
   },
   {
     "id": "new_123_camping_tent",
@@ -13286,7 +13487,8 @@ export const CURATED_USER_REPOSITORY_SEED = [
     ],
     "contextExplanations": {
       "אוהל": "אוהל קמפינג פתוח באמצע הטבע",
-      "סוכה": "אוהל הוא סוכה בלי סכך"
+      "סוכה": "אוהל הוא סוכה בלי סכך",
+      "שינה": "אוהל משפחתי בלילה מזמין שינה בחוץ"
     }
   },
   {
@@ -13318,7 +13520,9 @@ export const CURATED_USER_REPOSITORY_SEED = [
     "contextExplanations": {
       "מצפן": "מחט המצפן מצביעה תמיד צפונה",
       "סיור": "מצפן מוביל את הסיור",
-      "מפה": "מצפן ומפה — לא הולכים לאיבוד"
+      "מפה": "מצפן ומפה — לא הולכים לאיבוד",
+      "דרך": "המצפן מראה את הדרך הנכונה",
+      "הליכה": "המצפן מכוון כל צעד בהליכה"
     }
   },
   {
@@ -13372,7 +13576,8 @@ export const CURATED_USER_REPOSITORY_SEED = [
     "isCuratedSeed": true,
     "createdAt": 1794400001126,
     "contextExplanations": {
-      "קרם הגנה": "בקבוק קרם הגנה ליד המגבת"
+      "קרם הגנה": "בקבוק קרם הגנה ליד המגבת",
+      "בריכה": "הקרם מגן מהשמש ליד הבריכה"
     }
   },
   {
@@ -13397,7 +13602,8 @@ export const CURATED_USER_REPOSITORY_SEED = [
     "isCuratedSeed": true,
     "createdAt": 1794400001127,
     "contextExplanations": {
-      "קרם הגנה": "משקפי שמש וקרם הגנה — צמד החוף"
+      "קרם הגנה": "משקפי שמש וקרם הגנה — צמד החוף",
+      "משקפיים": "משקפי השמש על העיניים — לקבוע תור"
     }
   },
   {
@@ -13419,7 +13625,11 @@ export const CURATED_USER_REPOSITORY_SEED = [
     "uploaderName": "חן + AI",
     "isUserApproved": true,
     "isCuratedSeed": true,
-    "createdAt": 1794400001128
+    "createdAt": 1794400001128,
+    "contextExplanations": {
+      "חופשה": "המזוודה על גלגלים יוצאת לחופשה",
+      "טיסה": "המזוודה המתגלגלת ממהרת לטיסה"
+    }
   },
   {
     "id": "new_129_wall_clock",
@@ -13446,7 +13656,10 @@ export const CURATED_USER_REPOSITORY_SEED = [
     "createdAt": 1794400001129,
     "contextExplanations": {
       "מערכת שעות": "מחוגי השעון קובעים כל שעה במערכת",
-      "שעות": "מחוגי השעון סופרים שעות עבודה"
+      "שעות": "מחוגי השעון סופרים שעות עבודה",
+      "יומן": "שעון הקיר מסדר את שעות היומן",
+      "פגישה": "השעון קובע מתי הפגישה עם נועה",
+      "תכנון": "שעון קיר עגול מחלק זמן לתכנון"
     }
   },
   {
@@ -13522,7 +13735,12 @@ export const CURATED_USER_REPOSITORY_SEED = [
     "createdAt": 1794400001132,
     "metadataKeywords": [
       "בוקר"
-    ]
+    ],
+    "contextExplanations": {
+      "הדפסה": "העיתון המקופל יצא זה עתה מהדפסה",
+      "מנוי": "העיתון מגיע כל יום למנוי",
+      "קפה": "עיתון בוקר מקופל מחכה ליד הקפה"
+    }
   },
   {
     "id": "new_133_sealed_envelope",
@@ -13553,7 +13771,10 @@ export const CURATED_USER_REPOSITORY_SEED = [
       "פרידה": "מכתב פרידה במעטפה חתומה",
       "משלוח מנות": "ברכה חתומה בתוך משלוח המנות",
       "חשבונית": "חשבונית במעטפה ללקוח",
-      "הצעת מחיר": "הצעת מחיר במעטפה חתומה"
+      "הצעת מחיר": "הצעת מחיר במעטפה חתומה",
+      "דואר": "המעטפה החתומה מוכנה למשלוח בדואר",
+      "הזמנה": "בתוך המעטפה החתומה מסתתרת הזמנה",
+      "מכתב": "החותם סוגר את מכתב התודה בפנים"
     }
   },
   {
@@ -13610,7 +13831,10 @@ export const CURATED_USER_REPOSITORY_SEED = [
       "ישיבה": "תיק מנהלים נכנס לישיבה",
       "תיק עבודות": "תיק עבודות מסודר כמו תיק מנהלים",
       "לקוח": "תיק מנהלים לפגישת לקוח",
-      "חליפה": "חליפה ותיק מנהלים לעבודה"
+      "חליפה": "חליפה ותיק מנהלים לעבודה",
+      "משרד": "התיק הולך למשרד עם הציוד",
+      "פגישה": "התיק מוכן לפגישה בשעה שלוש",
+      "ראיון": "תיק מנהלים ביד, נכנסים לראיון עבודה"
     }
   },
   {
@@ -13648,7 +13872,8 @@ export const CURATED_USER_REPOSITORY_SEED = [
       "דחיינות": "שקוע בספה במקום לעשות",
       "ארון": "ארון גדול ליד הספה",
       "פרקט": "ספה עומדת על פרקט חדש",
-      "פנסיה": "ספה נוחה לימי הפנסיה"
+      "פנסיה": "ספה נוחה לימי הפנסיה",
+      "טלוויזיה": "הספה פונה אל הטלוויזיה בסלון"
     }
   },
   {
@@ -13675,7 +13900,10 @@ export const CURATED_USER_REPOSITORY_SEED = [
     "createdAt": 1794400001137,
     "contextExplanations": {
       "מיטה": "מיטה מוצעת ומזמינה",
-      "שמיכה": "שמיכה מקופלת על מיטה מוצעת"
+      "שמיכה": "שמיכה מקופלת על מיטה מוצעת",
+      "מלון": "המיטה המוצעת מחכה בחדר המלון",
+      "פיגמה": "המיטה מחכה — ללבוש פיגמה ולישון",
+      "שינה": "מיטה זוגית מוצעת מחכה לשינה מוקדמת"
     }
   },
   {
@@ -13703,7 +13931,8 @@ export const CURATED_USER_REPOSITORY_SEED = [
       "בוקר"
     ],
     "contextExplanations": {
-      "כיסא": "כיסא מקלחת מתחת לזרם המים"
+      "כיסא": "כיסא מקלחת מתחת לזרם המים",
+      "סבון": "המים שוטפים את הסבון במקלחת"
     }
   },
   {
@@ -13728,7 +13957,12 @@ export const CURATED_USER_REPOSITORY_SEED = [
     "createdAt": 1794400001139,
     "metadataKeywords": [
       "ילדים"
-    ]
+    ],
+    "contextExplanations": {
+      "מגבת": "אחרי אמבטיית קצף מחפשים מגבת",
+      "מים": "הקצף צף על המים באמבטיה",
+      "שמפו": "קצף באמבטיה נולד משמפו ריחני"
+    }
   },
   {
     "id": "new_140_standing_fan",
@@ -13753,7 +13987,8 @@ export const CURATED_USER_REPOSITORY_SEED = [
     "createdAt": 1794400001140,
     "contextExplanations": {
       "קירור": "מאוורר מסחרר אוויר לקירור",
-      "מזגן": "מאוורר הוא המזגן של פעם"
+      "מזגן": "מאוורר הוא המזגן של פעם",
+      "חשמל": "המאוורר מסתובב רק מכוח החשמל"
     }
   },
   {
@@ -13781,7 +14016,8 @@ export const CURATED_USER_REPOSITORY_SEED = [
     "contextExplanations": {
       "תנור": "רדיאטור מחמם את החדר כמו תנור",
       "קירור": "רדיאטור מקרר את המנוע כמו שמחמם חדר",
-      "מזגן": "רדיאטור מחמם, מזגן מקרר — אחים הפוכים"
+      "מזגן": "רדיאטור מחמם, מזגן מקרר — אחים הפוכים",
+      "חום": "הרדיאטור מפיץ חום בכל החדר"
     }
   },
   {
@@ -13802,7 +14038,11 @@ export const CURATED_USER_REPOSITORY_SEED = [
     "uploaderName": "חן + AI",
     "isUserApproved": true,
     "isCuratedSeed": true,
-    "createdAt": 1794400001142
+    "createdAt": 1794400001142,
+    "contextExplanations": {
+      "גינה": "המכסחת מקצרת את דשא הגינה",
+      "ניקיון": "המכסחת גוזמת ומנקה את החצר"
+    }
   },
   {
     "id": "new_143_pruning_shears",
@@ -13822,7 +14062,12 @@ export const CURATED_USER_REPOSITORY_SEED = [
     "uploaderName": "חן + AI",
     "isUserApproved": true,
     "isCuratedSeed": true,
-    "createdAt": 1794400001143
+    "createdAt": 1794400001143,
+    "contextExplanations": {
+      "גינה": "המזמרה גוזמת ענפים בגינה הירוקה",
+      "פרחים": "מזמרה גוזמת גבעולים ומסדרת פרחים טריים",
+      "צמחים": "צמחים ירוקים נגזמים במזמרה חדה"
+    }
   },
   {
     "id": "new_144_paint_palette",
@@ -13855,7 +14100,8 @@ export const CURATED_USER_REPOSITORY_SEED = [
       "ציור": "פלטה ומכחול — ציור מתחיל",
       "צבעים": "כל הצבעים על פלטה אחת",
       "מכחול": "מכחול טבול בצבע על הפלטה",
-      "תיק עבודות": "עבודות צבעוניות בתיק העבודות"
+      "תיק עבודות": "עבודות צבעוניות בתיק העבודות",
+      "תמונה": "פלטת צבעים ומכחול יוצרים תמונה חיה"
     }
   },
   {
@@ -13905,7 +14151,9 @@ export const CURATED_USER_REPOSITORY_SEED = [
     "isCuratedSeed": true,
     "createdAt": 1794400001146,
     "contextExplanations": {
-      "שליטה": "שלט ביד — שליטה מלאה"
+      "שליטה": "שלט ביד — שליטה מלאה",
+      "אפליקציה": "בלחיצת כפתור האפליקציה קמה לחיים",
+      "תוכנה": "שלט משחקים מפעיל תוכנה שמגיבה מיד"
     }
   },
   {
@@ -13934,7 +14182,8 @@ export const CURATED_USER_REPOSITORY_SEED = [
     ],
     "contextExplanations": {
       "גלריה": "עמודי הגלריה מזמינים פנימה",
-      "מוזיאון": "עמודי המוזיאון מרשימים"
+      "מוזיאון": "עמודי המוזיאון מרשימים",
+      "עירייה": "העמודים הרשמיים כמו בניין העירייה"
     }
   },
   {
@@ -13960,7 +14209,8 @@ export const CURATED_USER_REPOSITORY_SEED = [
     "isCuratedSeed": true,
     "createdAt": 1794400001148,
     "contextExplanations": {
-      "ארון": "כוננית היא ארון של ספרים"
+      "ארון": "כוננית היא ארון של ספרים",
+      "סדר": "הספרים דחוסים — צריך לעשות סדר"
     }
   },
   {
@@ -13986,7 +14236,9 @@ export const CURATED_USER_REPOSITORY_SEED = [
     "isCuratedSeed": true,
     "createdAt": 1794400001149,
     "contextExplanations": {
-      "גיוס": "תעודה ביד — מוכן לגיוס"
+      "גיוס": "תעודה ביד — מוכן לגיוס",
+      "הצלחה": "התעודה המגולגלת חותמת הצלחה מוכחת",
+      "קורות חיים": "תעודה מגולגלת בסרט מסכמת קורות חיים"
     }
   },
   {
@@ -14061,7 +14313,9 @@ export const CURATED_USER_REPOSITORY_SEED = [
     "isCuratedSeed": true,
     "createdAt": 1794400001153,
     "contextExplanations": {
-      "רופא": "סטטוסקופ על צוואר הרופא"
+      "רופא": "סטטוסקופ על צוואר הרופא",
+      "ווטרינר": "הסטטוסקופ בודק לב של חיה אצל ווטרינר",
+      "חיסון": "הבדיקה שלפני החיסון נעשית בסטטוסקופ"
     }
   },
   {
@@ -14084,7 +14338,12 @@ export const CURATED_USER_REPOSITORY_SEED = [
     "uploaderName": "חן + AI",
     "isUserApproved": true,
     "isCuratedSeed": true,
-    "createdAt": 1794400001156
+    "createdAt": 1794400001156,
+    "contextExplanations": {
+      "טיסה": "הדרכון הביומטרי פותח את הטיסה",
+      "מזוודה": "הדרכון מונח ליד מזוודה ארוזה לנסיעה",
+      "רישיון": "דרכון ביומטרי מזכיר לחדש גם רישיון"
+    }
   },
   {
     "id": "feather_quill_inkwell_curated",
@@ -14110,7 +14369,9 @@ export const CURATED_USER_REPOSITORY_SEED = [
     "isCuratedSeed": true,
     "createdAt": 1794400001157,
     "contextExplanations": {
-      "מגילה": "מגילה נכתבת בנוצה ודיו"
+      "מגילה": "מגילה נכתבת בנוצה ודיו",
+      "חוזה": "עט הנוצה חותם חוזה בדיו",
+      "מאמר": "עט הנוצה כתב מאמר בדיו"
     }
   },
   {
@@ -14138,7 +14399,8 @@ export const CURATED_USER_REPOSITORY_SEED = [
     "contextExplanations": {
       "מטרייה": "מטרייה שגם עפה",
       "שמשייה": "שמשייה שגם עפה",
-      "תחפושת": "תחפושת מרי פופינס עם מטרייה"
+      "תחפושת": "תחפושת מרי פופינס עם מטרייה",
+      "ביטוח": "המטרייה מגינה מגשם — כך ביטוח מגן"
     }
   },
   {
@@ -14162,7 +14424,8 @@ export const CURATED_USER_REPOSITORY_SEED = [
     "isCuratedSeed": true,
     "createdAt": 1794400001160,
     "contextExplanations": {
-      "מחסן": "קרטון אריזה מחכה במחסן"
+      "מחסן": "קרטון אריזה מחכה במחסן",
+      "קופסה": "קרטון אריזה סגור הוא הקופסה לפריצה"
     }
   },
   {
@@ -14187,7 +14450,8 @@ export const CURATED_USER_REPOSITORY_SEED = [
     "createdAt": 1794400001161,
     "contextExplanations": {
       "פרעושים": "סנופי מתגרד — פרעושים?",
-      "ציפורניים": "סנופי מושיט כפה לקיצוץ"
+      "ציפורניים": "סנופי מושיט כפה לקיצוץ",
+      "כלב": "סנופי הוא כלב שאי אפשר לפספס"
     }
   },
   {
@@ -14208,7 +14472,10 @@ export const CURATED_USER_REPOSITORY_SEED = [
     "uploaderName": "חן + AI",
     "isUserApproved": true,
     "isCuratedSeed": true,
-    "createdAt": 1794400001162
+    "createdAt": 1794400001162,
+    "contextExplanations": {
+      "ספרים": "המדף מלא ספרים להחזיר לספרייה"
+    }
   },
   {
     "id": "new_086_safe_box_curated",
@@ -14229,7 +14496,10 @@ export const CURATED_USER_REPOSITORY_SEED = [
     "uploaderName": "חן + AI",
     "isUserApproved": true,
     "isCuratedSeed": true,
-    "createdAt": 1794400001163
+    "createdAt": 1794400001163,
+    "contextExplanations": {
+      "בנק": "הכספת שומרת על כספי הבנק נעולים"
+    }
   },
   {
     "id": "ingested_white_rabbit_curated",
@@ -14251,7 +14521,10 @@ export const CURATED_USER_REPOSITORY_SEED = [
     "uploaderName": "חן + AI",
     "isUserApproved": true,
     "isCuratedSeed": true,
-    "createdAt": 1794400001165
+    "createdAt": 1794400001165,
+    "contextExplanations": {
+      "זמן": "הארנב הממהר רודף אחרי זמן בורח"
+    }
   },
   {
     "id": "batch1_exam_hourglass",
@@ -14275,7 +14548,13 @@ export const CURATED_USER_REPOSITORY_SEED = [
     "isDraftAnchor": false,
     "imageStatus": "ready",
     "imageSpec": "דף לבן גדול, שאלון מטושטש, סימן ? אדום ענק מעליו, שעון חול קטן בצד",
-    "createdAt": 1795200000000
+    "createdAt": 1795200000000,
+    "contextExplanations": {
+      "זמן": "החול האוזל מודד זמן שלא חוזר",
+      "לימודים": "החול אוזל על הדף בזמן לימודים",
+      "מבחן": "שעון החול לוחץ על דף המבחן",
+      "סבלנות": "החול נופל לאט — סבלנות במבחן"
+    }
   },
   {
     "id": "batch1_presentation_projector",
@@ -14297,7 +14576,10 @@ export const CURATED_USER_REPOSITORY_SEED = [
     "isDraftAnchor": false,
     "imageStatus": "ready",
     "imageSpec": "מקרן מקרין על מסך לבן גרף עמודות צבעוני גדול, בלי מקלדת ובלי שולחן",
-    "createdAt": 1795200000000
+    "createdAt": 1795200000000,
+    "contextExplanations": {
+      "מצגת": "המקרן מציג את גרף המצגת עולה"
+    }
   },
   {
     "id": "batch1_email_envelope",
@@ -14319,7 +14601,11 @@ export const CURATED_USER_REPOSITORY_SEED = [
     "isDraftAnchor": false,
     "imageStatus": "ready",
     "imageSpec": "מעטפה לבנה גדולה עם @ כחול ענק וכנפיים קטנות, רקע נקי",
-    "createdAt": 1795200000000
+    "createdAt": 1795200000000,
+    "contextExplanations": {
+      "הודעה": "המעטפה עפה — ההודעה כבר בדרך",
+      "מייל": "המעטפה עפה — מייל בדרך ללקוח"
+    }
   },
   {
     "id": "batch1_backup_cloud",
@@ -14345,7 +14631,10 @@ export const CURATED_USER_REPOSITORY_SEED = [
     "imageSpec": "ענן לבן־כחול גדול, חץ ירוק עולה לתוכו, כונן חיצוני קטן מתחת",
     "createdAt": 1795200000000,
     "contextExplanations": {
-      "כונן": "כונן בענן במקום על השולחן"
+      "כונן": "כונן בענן במקום על השולחן",
+      "גיבוי": "החץ מעלה קבצים לגיבוי בענן",
+      "מחשב": "החץ מעלה את המחשב לענן לגיבוי",
+      "קובץ": "חץ עולה מעלה קובץ לענן"
     }
   },
   {
@@ -14368,7 +14657,11 @@ export const CURATED_USER_REPOSITORY_SEED = [
     "isDraftAnchor": false,
     "imageStatus": "ready",
     "imageSpec": "אשכול עגבניות אדומות על גבעול ירוק, טיפת מים, רקע לבן; לא לצלם כמו תפוח",
-    "createdAt": 1795200000000
+    "createdAt": 1795200000000,
+    "contextExplanations": {
+      "ירקות": "אשכול העגבניות הוא ירקות טריים על הגבעול",
+      "עגבניות": "העגבניות האדומות תלויות על הגבעול"
+    }
   },
   {
     "id": "batch1_steak_board",
@@ -14395,7 +14688,8 @@ export const CURATED_USER_REPOSITORY_SEED = [
     "createdAt": 1795200000000,
     "contextExplanations": {
       "חלבון": "סטייק עשיר בחלבון על קרש העץ",
-      "כולסטרול": "סטייק שמן מעלה כולסטרול"
+      "כולסטרול": "סטייק שמן מעלה כולסטרול",
+      "בשר": "הסטייק על הקרש הוא הבשר עצמו"
     }
   },
   {
@@ -14421,7 +14715,9 @@ export const CURATED_USER_REPOSITORY_SEED = [
     "imageSpec": "דמות עם קסדת בטיחות צהובה וכפפות, אוחזת צבת וחוטים אדום/כחול/צהוב; מובחן מאינסטלטור",
     "createdAt": 1795200000000,
     "contextExplanations": {
-      "קבלן": "קסדה צהובה של קבלן באתר"
+      "קבלן": "קסדה צהובה של קבלן באתר",
+      "חשמל": "החשמלאי בקסדה הצהובה מטפל בחשמל",
+      "חשמלאי": "הקסדה הצהובה מסמנת חשמלאי בעבודה"
     }
   },
   {
@@ -14447,7 +14743,8 @@ export const CURATED_USER_REPOSITORY_SEED = [
     "imageSpec": "תבנית ביצים פתוחה, ביצה אחת סדוקה עם אפרוח מציץ",
     "createdAt": 1795200000000,
     "contextExplanations": {
-      "התחלה": "אפרוח בוקע — התחלה חדשה"
+      "התחלה": "אפרוח בוקע — התחלה חדשה",
+      "ביצים": "האפרוח בקע מאחת הביצים בתבנית"
     }
   },
   {
@@ -14467,7 +14764,8 @@ export const CURATED_USER_REPOSITORY_SEED = [
     "isUserApproved": true,
     "isCuratedSeed": true,
     "contextExplanations": {
-      "שוקולד": "קוביות שבורות — מתוק שנשבר לחתיכות"
+      "שוקולד": "קוביות שבורות — מתוק שנשבר לחתיכות",
+      "סוכר": "השוקולד מתוק מהסוכר שבתוכו"
     },
     "createdAt": 1797889351922
   },
@@ -14515,7 +14813,9 @@ export const CURATED_USER_REPOSITORY_SEED = [
     "isCuratedSeed": true,
     "contextExplanations": {
       "לימון": "חצי לימון חשוף — החמיצות קופצת לעין",
-      "אבטיח": "פרי חצוי ורענן כמו אבטיח קר"
+      "אבטיח": "פרי חצוי ורענן כמו אבטיח קר",
+      "סלט": "הלימון החצוי נסחט מעל הסלט",
+      "פירות": "לימון חצוי ורענן — אחד מהפירות לקנייה"
     },
     "createdAt": 1797889351923
   },
@@ -14566,7 +14866,8 @@ export const CURATED_USER_REPOSITORY_SEED = [
     "isUserApproved": true,
     "isCuratedSeed": true,
     "contextExplanations": {
-      "פיצה": "עיגול שלם שמחכה לחיתוך למשולשים"
+      "פיצה": "עיגול שלם שמחכה לחיתוך למשולשים",
+      "ארוחה": "הפיצה השלמה היא הארוחה כולה על מגש"
     },
     "createdAt": 1797889351925
   },

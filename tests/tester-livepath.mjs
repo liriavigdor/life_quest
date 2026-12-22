@@ -73,6 +73,9 @@ for (const list of data.lists) {
     } else clean++;
     if (a.chosen && !imageExists(a.chosen)) { brokenImg++; failures.push(`${list.id} BROKEN-IMG "${stations[i].task}" -> ${a.chosen.title}`); }
     if (a.chosen?.explanation || a.chosen?.contextExplanations?.[stations[i].branch]) withExpl++;
+    if (process.argv.includes('--dump-chosen')) {
+      console.log(JSON.stringify({ task: stations[i].task, branch: stations[i].branch, title: a.chosen?.title || null, hasExpl: Boolean(a.chosen?.explanation || a.chosen?.contextExplanations?.[stations[i].branch]) }));
+    }
   });
   if (verbose) console.log(list.id, assigned.map((a, i) => `${stations[i].task}→${a.chosen?.title || '∅'}`).join(' | '));
 }

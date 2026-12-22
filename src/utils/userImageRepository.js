@@ -1690,6 +1690,22 @@ export function findBestUserImagesForTask(taskText = '', limit = 5, options = {}
           }
         }
       }
+      if (!itemCopy.explanation) {
+        // מפתח שמור שהוא ביטוי בתוך המשימה (שמן זית בתוך "לקנות שמן זית")
+        // או להפך — הענף המחולץ לא תמיד שווה למפתח שכתב ההסבר.
+        // רק התאמת הכלה קנונית באורך משמעותי, כדי לא לגרור הסבר מהקשר אחר.
+        const canonTask2 = toCanonicalKey(rawClean);
+        const canonKeys = explanationKeys.map(k => toCanonicalKey(k)).filter(k => k.length >= 3);
+        for (const [storedKey, sentence] of Object.entries(s.item.contextExplanations)) {
+          const ck = toCanonicalKey(storedKey);
+          if (ck.length < 3 || !sentence) continue;
+          if (canonTask2.includes(ck) || ck.includes(canonTask2) ||
+              canonKeys.some(k => ck.includes(k) || k.includes(ck))) {
+            itemCopy.explanation = sentence;
+            break;
+          }
+        }
+      }
     } else {
       itemCopy.explanation = '';
     }
