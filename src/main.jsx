@@ -2,6 +2,7 @@ import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import './index.css'
 import App from './App.jsx'
+import './utilities.css' // utility layer last: wins over App.css like Tailwind utilities would
 
 // הבטחת חיבור קבוע של מפתח Gemini AI בכל הפעלת דפדפן
 try {
