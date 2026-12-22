@@ -731,6 +731,16 @@ export function hasEnumerationOnlyStory(story = '') {
       || /^\S+\s+ו\S+/.test(tail);
   });
   if (placementEnumeration) return true;
+  // מניית־ליווי: פועל אחד ואחריו רשימת "עם X, Y, Z ו-W" — העוגנים
+  // מלווים ברשימה, לא פועלים זה על זה ("צלצלתי בשפופרת טלפון, עם
+  // הצרור, הכפתור, הרחפת והחמנייה"). זה הסיפור הישן שחזר מהנתיב החי.
+  const accompanimentList = splitStorySentences(story).some(sentence => {
+    const m = sentence.match(/(?:^|,\s*)עם\s+(.+)/);
+    if (!m) return false;
+    const tail = m[1];
+    return (tail.match(/,/g) || []).length >= 2 && /\sו\S+/.test(tail);
+  });
+  if (accompanimentList) return true;
   const placedList = splitStorySentences(story).some(sentence => {
     const commaAt = sentence.indexOf(',');
     if (commaAt === -1 || !/\sליד\s/.test(sentence)) return false;
@@ -1098,6 +1108,12 @@ function buildScene(nodes, objectForm = 'definite') {
           tailPhrases.push(`${placedList} ${relation}`);
         } else if (placementVerb) {
           tailPhrases.push(renderObjectList(placed.map(n => n.min), objectForm));
+        } else if (placed.length >= 2) {
+          // בלי במה: העוגן האחרון הופך לבמה והשאר נערמים עליו —
+          // סיטואציה אבסורדית, לא מניית־ליווי "עם X, Y, Z ו-W".
+          const stageNode = placed[placed.length - 1];
+          const onStage = placed.slice(0, -1);
+          tailPhrases.push(`${joinCoordinated(onStage.map(n => definite(n.min)))} על ${definite(stageNode.min)}`);
         } else {
           tailPhrases.push(`עם ${joinCoordinated(placed.map(n => definite(n.min)))}`);
         }
@@ -1476,7 +1492,13 @@ ${labels.map((label, i) => `${i + 1}. ${label}`).join('\n')}
             const hasForeignScript = /[\u0400-\u04FF\u0600-\u06FF\u4E00-\u9FFF]/.test(story);
             // ולידציה קשיחה: תקציב מילים, מספר סצנות, כל עוגן מזוהה, בלי מחרוזות אסורות.
             // חריגה בכל אחד מהם דוחה את סיפור Gemini ונופלת למקומי.
+            // הסיפור המקומי סמכותי כשהוא כבר בטרנספורמציה: Gemini לא
+            // דורס אותו בסיפור עם פחות טרנספורמציות/רמיזות. זה היה
+            // השורש בנתיב החי — המקומי ייצר את סיפורי לירי בדיוק,
+            // ו-Gemini החזיר מנייה ישנה שעברה ולידציה ודרסה אותו.
+            const localTransformations = countStoryTransformations(fallback, labels);
             if (!hasForeignScript && story.length >= 8 && /[\u0590-\u05FF]/.test(story)
+              && countStoryTransformations(story, labels) >= localTransformations
               && validateStoryAnchors(story, labels)
               && validateStoryBudget(story, labels)
               && !hasForbiddenStoryString(story)

@@ -217,6 +217,7 @@ function buildCustomPracticeStations(input = DEFAULT_STATION_ANCHORS, forcedStor
       imageUrl: finalImageUrl,
       isLoading: Boolean(st.isLoading),
       grandFinaleStory: finalGrand || '',
+      _engineVersion: srcObj?._engineVersion || (Array.isArray(input) ? undefined : input?._engineVersion),
       _storySignature: customGrandStory ? initialStorySig : '',
       celebrationTitle: isLastIndex ? (storyResult.headline || 'סיום המסלול 📜✨') : `תחנה ${idx + 1}: ${st.itemTitle}`,
       celebrationSubtitle: isLastIndex ? 'משפט הזיכרון המזוקק שנחרט לנצח:' : finalStory,
@@ -472,7 +473,11 @@ export function StardewInstitutionComplex({
       .join(' | ');
   }, [activePracticeStations]);
 
-  const [aiPalaceStory, setAiPalaceStory] = useState('');
+  // סיפור AI נשמר עם חתימת העוגנים שיצרה אותו ומוצג רק כשהיא תואמת
+  // לעוגנים הנוכחיים — סיפור מרשימה קודמת לא דורס את המקומי החדש.
+  const [aiPalaceStory, setAiPalaceStoryState] = useState({ story: '', signature: '' });
+  const setAiPalaceStory = (story, signature = anchorSignature) =>
+    setAiPalaceStoryState({ story: story || '', signature: story ? signature : '' });
 
   useEffect(() => {
     if (!activePracticeStations || activePracticeStations.length < 2) {
@@ -511,7 +516,7 @@ export function StardewInstitutionComplex({
     };
   }, [anchorSignature]);
 
-  const grandPalaceStory = aiPalaceStory || fallbackPalaceStory;
+  const grandPalaceStory = (aiPalaceStory.signature === anchorSignature && aiPalaceStory.story) || fallbackPalaceStory;
 
   // Stardew Valley Proximity Discovery State:
   // Contents of lockers and wall frames remain concealed until the player approaches!
@@ -716,7 +721,9 @@ export function StardewInstitutionComplex({
   // עדכון סופי של הסיפור המלא לאחר שכל התחנות הסתיימו ברקע
   const handleAllStationsReady = (finalPayload) => {
     if (finalPayload?.grandFinaleStory) {
-      setAiPalaceStory(finalPayload.grandFinaleStory);
+      const sig = (finalPayload.stations || [])
+        .map(st => st?.associationWord || st?.title || '').filter(Boolean).join(' | ');
+      setAiPalaceStory(finalPayload.grandFinaleStory, sig);
     }
   };
 
