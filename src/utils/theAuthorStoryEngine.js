@@ -230,13 +230,24 @@ const CONSTRUCT_ABSOLUTE = {
   'חיי': 'חיים', 'שערי': 'שערים', 'בגדי': 'בגדים', 'כלי': 'כלים',
   'דברי': 'דברים', 'גלגלי': 'גלגלים', 'עניבת': 'עניבה', 'משפחת': 'משפחה',
   'אופני': 'אופניים', 'לחיצת': 'לחיצה', 'קלאפר': 'קלאפר',
+  'פסלי': 'פסלים', 'סיכת': 'סיכה', 'סופת': 'סופה', 'טירת': 'טירה',
+  'קפסולת': 'קפסולה', 'גזירת': 'גזירה', 'מזמרת': 'מזמרה', 'מיטת': 'מיטה',
+  'נוצת': 'נוצה', 'פירמידת': 'פירמידה', 'כנסיית': 'כנסייה',
 };
 // צורת נסמך בתחילת שם עוגן ("מצלמת אבטחה", "מזוודת טרולי") שוברת
 // התאמת פועל/תפקיד אם לא מנרמלים: מצלמת לא מכילה "מצלמה".
+const CONSTRUCT_KEEP = new Set(['בית','שירות','אמת','דלת','עת','מות','אחות','בת','שבת','רשת','קשת','עצמות','גולגולת']);
 export function normalizeConstructLabel(label = '') {
   const words = String(label || '').trim().split(/\s+/).filter(Boolean);
   if (!words.length) return '';
   if (CONSTRUCT_ABSOLUTE[words[0]]) words[0] = CONSTRUCT_ABSOLUTE[words[0]];
+  // כלל מורפולוגי כללי (ביקורת סיפור 22.12: סיכת/סופת/טירת/קפסולת
+  // עמדו לבדן ב-13.6% מהסיפורים): ראש נסמך רב־מילתי המסתיים ב־ת
+  // הוא צורת הנסמך של שם המסתיים ב־ה; יית -> ייה.
+  else if (words.length > 1 && !CONSTRUCT_KEEP.has(words[0])) {
+    if (/יית$/.test(words[0])) words[0] = words[0].replace(/יית$/, 'ייה');
+    else if (/ת$/.test(words[0]) && words[0].length >= 4) words[0] = words[0].slice(0, -1) + 'ה';
+  }
   return words.join(' ');
 }
 
@@ -246,8 +257,8 @@ function classifyLabel(label = '', category = '') {
   const words = String(label || '').trim().split(/\s+/).filter(Boolean);
   const head = GENERIC_HEADS.has(words[0]) && words[1] ? words[1] : (words[0] || '');
   if (/^(כובע|חולצה|מעיל|שמלה|משקפי|משקפיים)/.test(label)) return 'wearable';
-  if (ACTOR_REGEX.test(label) || /דמויות|אישים|סלבס|אינטראקציות/.test(cat)) return 'actor';
-  if (VEHICLE_AIR_REGEX.test(head) || VEHICLE_SEA_REGEX.test(head) || VEHICLE_LAND_REGEX.test(head) || /^כדור פורח/.test(label) || /כלי\s*תחבורה/.test(cat)) return 'vehicle';
+  if (ACTOR_REGEX.test(label)) return 'actor';
+  if (VEHICLE_AIR_REGEX.test(head) || VEHICLE_SEA_REGEX.test(head) || VEHICLE_LAND_REGEX.test(head) || /^כדור פורח/.test(label) ) return 'vehicle';
   if (ANIMAL_REGEX.test(label)) return 'animal';
   if (words.length === 1 && (NATURE_ADJECTIVES[head] || NATURE_NOUN_REGEX.test(head))) return 'nature';
   if (TREE_REGEX.test(label)) return 'place';
@@ -2187,8 +2198,10 @@ export function authorWeaveStory(items = []) {
     () => journeyStationStory([...items].reverse(), { forceObjectForm: 'indefinite' }),
     () => journeyStationStory([...items.slice(1), items[0]]),
   ];
-  const stories = attempts.map(attempt => attempt());
-  for (const story of stories) {
+  const stories = [];
+  for (const attempt of attempts) {
+    const story = attempt();
+    stories.push(story);
     if (isValidLocalStory(story, labels)) return story;
   }
   const deduped = dedupeAnchorLabels(labels);

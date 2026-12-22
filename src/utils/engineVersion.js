@@ -54,7 +54,7 @@ export const ENGINE_VERSION = '2026-12-22.15';
 // userImageRepository/seed/rejectedImages). שער מבני
 // (tests/tester-structural.mjs, רץ ב-prebuild) מחשב hash מהקבצים
 // ונכשל אם השתנו בלי bump של ENGINE_VERSION + עדכון החתימה כאן.
-export const ENGINE_SOURCE_HASH = 'eba32a17fc4d4c3fd7c053dd6d58976e6d3c3c3d7c54797d0cceaf0a4b194044';
+export const ENGINE_SOURCE_HASH = 'c5654a1c8e07f04c1551eb8b094205796058ea6ef92e0e4d4634f62245703b8d';
 
 // גרסת מוצר אחת לכל התצוגות (כותרת, תחתית, מסכים) — לא מספרים קשיחים מפוזרים.
 export const APP_VERSION = '7.0';
