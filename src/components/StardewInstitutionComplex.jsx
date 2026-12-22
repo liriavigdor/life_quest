@@ -1485,6 +1485,33 @@ export function StardewInstitutionComplex({
             <span>נעל חדרים לתרגול חוזר 🔒</span>
           </button>
 
+          {grandPalaceStory && activePracticeStations.length > 0 && discoveredPhotoRooms.length >= activePracticeStations.length && (
+            <button
+              onClick={() => {
+                const last = activePracticeStations[activePracticeStations.length - 1];
+                if (last) setCelebrationData({ ...last, isLastStation: true });
+              }}
+              title="פתח שוב את סיפור הדרך של הרשימה"
+              style={{
+                background: 'linear-gradient(135deg, #7c3aed 0%, #5b21b6 100%)',
+                border: '1.5px solid #a78bfa',
+                color: '#ffffff',
+                borderRadius: '10px',
+                padding: '4px 14px',
+                fontSize: '0.84rem',
+                cursor: 'pointer',
+                display: 'flex',
+                alignItems: 'center',
+                gap: '6px',
+                fontWeight: 800,
+                boxShadow: '0 2px 10px rgba(124, 58, 237, 0.4)',
+                transition: 'all 0.15s ease'
+              }}
+            >
+              <span>📜 סיפור הדרך</span>
+            </button>
+          )}
+
           <button
             onClick={() => {
               setActiveQuizDoor({
@@ -1494,7 +1521,7 @@ export function StardewInstitutionComplex({
                 toRoomName: 'הסיפור המושלם'
               });
             }}
-            title="בחינה מסכמת על כל 5 התמונות בסדר מבולבל — רק מעבר יחשוף את סיפור הדרך!"
+            title="בחינה מסכמת על כל התמונות בסדר מבולבל — בדוק שסיפור הדרך נחרט בזיכרון"
             style={{
               background: 'linear-gradient(135deg, #10b981 0%, #059669 100%)',
               border: '1.5px solid #34d399',
@@ -1754,7 +1781,7 @@ export function StardewInstitutionComplex({
                   <div style={{ fontSize: '0.62rem', fontWeight: 900, lineHeight: 1.2, overflowWrap: 'break-word' }}>
                     {activeItem.order ? `${activeItem.order}. ` : ''}{activeItem.title}
                   </div>
-                  {activeItem.associationWord && activeItem.associationWord !== activeItem.title && (
+                  {activeItem.associationWord && (
                     <div style={{ fontSize: '0.58rem', fontWeight: 700, color: '#fde047', lineHeight: 1.2, overflowWrap: 'break-word' }}>
                       עוגן: {activeItem.associationWord}
                     </div>
