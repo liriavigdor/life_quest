@@ -1050,21 +1050,93 @@ const REVEALING_PAIRS = [
   [/בקבוק קרם/, /קרם/, 'בקבוק הקרם מוכן למריחה לפני השמש.'],
   [/צרור מפתחות|מנעול ומפתח/, /מפתח/, 'צרור המפתחות מצלצל — הדלת תיפתח.'],
 ];
+// הסבר שמור דליל/טאוטולוגי נדחה: משפט שרק חוזר על כותרת העוגן
+// ו/או המשימה (0-1 מילות תוכן חדשות, כמו "ספל קפה על השולחן" לקפה)
+// לא חושף שום קשר, וגם לא הטאוטולוגיה הישנה "X מופיע בגדול".
+const EXPLANATION_STOP = new Set(('את על של עם אל מן מה זה זו הוא היא הם הן לא גם כמו אצל בין עד אחרי לפני בתוך מעל מתחת ליד אחד אחת כל יש אין כדי אז עוד כבר רק אם כי או אבל לפי עבור מול נגד דרך סביב הכי מאוד כאן שם היום').split(' '));
+const explanationTokens = (s) => String(s || '')
+  .replace(/[״׳"'`.,:;!?()[\]{}<>|/\\=+*_#@~^—–-]/g, ' ')
+  .split(/\s+/).map(t => t.trim()).filter(Boolean);
+const tokenVariants = (w) => {
+  const out = new Set([w]);
+  const min = w.length <= 3 ? 2 : 3;
+  let frontier = [w];
+  for (let round = 0; round < 2; round++) {
+    const next = [];
+    for (const f of frontier) {
+      for (const p of ['וה', 'ו', 'ה', 'ב', 'ל', 'מ', 'ש', 'כ']) {
+        if (f.startsWith(p) && f.length - p.length >= min) next.push(f.slice(p.length));
+      }
+      for (const s of ['ים', 'ות', 'ה', 'י', 'ת', 'ם', 'ן', 'ך']) {
+        if (f.endsWith(s) && f.length - s.length >= min) next.push(f.slice(0, -s.length));
+      }
+    }
+    for (const v of next) if (!out.has(v)) { out.add(v); frontier.push(v); }
+    frontier = next;
+  }
+  return out;
+};
+const explanationTokenMatches = (a, b) => {
+  const va = tokenVariants(a);
+  const vb = tokenVariants(b);
+  for (const x of va) if (vb.has(x)) return true;
+  for (const x of va) for (const y of vb) {
+    if (Math.min(x.length, y.length) >= 4 && (x.includes(y) || y.includes(x))) return true;
+  }
+  return false;
+};
+export function isThinOrTautologicalExplanation(anchorName = '', itemTitle = '', stored = '') {
+  const text = String(stored || '').trim();
+  if (!text) return true;
+  if (/מופיע(?:ה)?\s+בגדול/.test(text)) return true;
+  const known = [...explanationTokens(anchorName), ...explanationTokens(itemTitle)]
+    .filter(t => !EXPLANATION_STOP.has(t));
+  const novel = explanationTokens(text)
+    .filter(t => !EXPLANATION_STOP.has(t))
+    .filter(t => !known.some(k => explanationTokenMatches(t, k)));
+  return novel.length <= 1;
+}
+
 export function revealingExplanation(anchorName = '', itemTitle = '', stored = '') {
-  const cleanStored = String(stored || '').trim();
-  if (cleanStored) return cleanStored;
   const anchor = String(anchorName || '').trim();
   const item = String(itemTitle || '').trim();
+  const cleanStored = String(stored || '').trim();
+  if (cleanStored && !isThinOrTautologicalExplanation(anchor, item, cleanStored)) {
+    return cleanStored;
+  }
   if (!anchor) return '';
   for (const [aRx, iRx, text] of REVEALING_PAIRS) {
     if (aRx.test(anchor) && iRx.test(item)) return text;
   }
-  if (anchor === item || item.includes(anchor) || anchor.includes(item)) {
-    const fem = /(ה|ת|ות)$/.test(anchor.split(/\s+/)[0] || '');
-    return `${anchor} ${fem ? 'מופיעה' : 'מופיע'} בגדול בתחנה — אי אפשר לפספס ${fem ? 'אותה' : 'אותו'}.`;
-  }
-  // No stored revealing sentence: show nothing rather than a tautology.
+  // אין הסבר חושף תקין: לא מציגים כלום במקום טאוטולוגיה.
   return '';
+}
+
+// Pass1 broad-fallback אחד לשני הנתיבים (agent2 skipWeb + Pass1
+// כרונולוגי): מועמדים רבים מהמאגר, diversifyCandidates עם קנס
+// עוגן מילולי, והסבר מהקשר הנכון בלבד (מפתח משימה/ענף, לא הסבר
+// ששמור להקשר אחר).
+export function broadFallbackCandidates(taskText = '', branchKeyword = '', limit = MAX_CANDIDATES_PER_STATION, excludeUrls = new Set()) {
+  const cleanTask = String(taskText || '').trim();
+  if (!cleanTask) return [];
+  const branch = String(branchKeyword || '').trim();
+  const hits = findBestUserImagesForTask(cleanTask, Math.max(limit * 3, 8), {
+    minScore: 50,
+    explanationKeys: branch && branch !== cleanTask ? [branch] : []
+  });
+  const mapped = hits
+    .filter(h => h?.imageUrl && !h.imageUrl.startsWith('data:image/svg')
+      && !isRejectedImageUrl(h.imageUrl) && !excludeUrls.has(h.imageUrl)
+      && !isAssociationDisliked(cleanTask, h.imageUrl))
+    .map(h => ({
+      anchorName: h.title || cleanTask,
+      imageUrl: h.imageUrl,
+      emoji: h.emoji || '⭐',
+      explanation: revealingExplanation(h.title || cleanTask, cleanTask, h.explanation),
+      fromPool: true,
+      source: 'thematic_pool_fallback'
+    }));
+  return diversifyCandidates(mapped, limit, `${cleanTask} ${branch}`.trim());
 }
 
 export function isPlaceholderImage(imageUrl = '') {
@@ -1346,18 +1418,8 @@ export async function agent2SearchRootAndCompleteFromWeb(agent1Result, rawTaskTe
   // אם הוגדר skipWeb (למשל ב-Pass 1 המהיר): לא פונים לרשת לעולם ולא מחכים!
   if (options.skipWeb) {
     if (candidates.length === 0) {
-      const broadMatches = findBestUserImagesForTask(cleanTask, 1, { minScore: 50 });
-      const best = broadMatches[0];
-      if (best && best.imageUrl && !best.imageUrl.startsWith('data:image/svg')) {
-        candidates.push({
-          anchorName: best.title || cleanTask,
-          imageUrl: best.imageUrl,
-          emoji: best.emoji || '⭐',
-          explanation: revealingExplanation(best.title || taskText, taskText, best.explanation),
-          fromPool: true,
-          source: 'thematic_pool_fallback'
-        });
-      }
+      candidates.push(...broadFallbackCandidates(
+        cleanTask, agent1Result.branchKeyword || '', maxCandidates, seenUrls));
     }
     return filterGateClean(candidates).slice(0, maxCandidates);
   }
@@ -1535,30 +1597,13 @@ export async function generateFreshSwapCandidates(taskText = '', existingAnchors
 // עובד 4: הסופר הראשי (The Author - Palace Narrative Weaving)
 // ============================================================================
 export function weavePalaceStory(curatedStations = []) {
-  if (!Array.isArray(curatedStations) || curatedStations.length === 0) {
-    return 'מסע הזיכרון בארמון מוכן לשינון!';
-  }
-
-  const woven = authorWeaveStory(curatedStations);
-  if (woven) return woven;
-
-  const anchorList = curatedStations.map((st, i) => {
-    const name = st.associationWord || st.title || `תחנה ${i + 1}`;
-    return name.replace(/[^\u0590-\u05FFa-zA-Z0-9\s]/g, '').trim();
-  }).filter(Boolean);
-
-  if (anchorList.length === 1) return `נכנסת לארמון ופגשת את ${anchorList[0]}.`;
-  if (anchorList.length === 2) return `צעדת מהכניסה ופגשת את ${anchorList[0]}, ומשם המשכת אל ${anchorList[1]}.`;
-
-  const lead = anchorList.slice(0, -1).join(', ');
-  const last = anchorList[anchorList.length - 1];
-  return `במסעך בארמון עברת דרך ${lead} והגעת לשיא אצל ${last} — כל תחנה נחרטה לעד!`;
+  if (!Array.isArray(curatedStations) || curatedStations.length === 0) return '';
+  // סיפור מנוע תקין בלבד — אין fallback מנייה של שמות התחנות.
+  return authorWeaveStory(curatedStations) || '';
 }
 
 export async function weavePalaceStoryAsync(curatedStations = []) {
-  if (!Array.isArray(curatedStations) || curatedStations.length === 0) {
-    return 'מסע הזיכרון בארמון מוכן לשינון!';
-  }
+  if (!Array.isArray(curatedStations) || curatedStations.length === 0) return '';
   try {
     const aiStory = await authorWeaveStoryWithGemini(curatedStations);
     if (aiStory) return aiStory;
@@ -1692,7 +1737,10 @@ export async function processTaskListWithSynergy(rawItems = []) {
 export async function processTaskListChronologically(rawItems = [], {
   onFirstReady = null,
   onStationReady = null,
-  onAllDone = null
+  onAllDone = null,
+  // טוקן־דור של הרשימה: נחתם על כל תחנה ועל כל payload, כדי שעדכוני
+  // Pass1/Pass2 של רשימה ישנה לא ידרסו רשימה חדשה שהחליפה אותה.
+  generationId = null
 } = {}) {
   const cleanList = rawItems.map(item => {
     return typeof item === 'string' ? item.trim() : (item.title || item.name || '').trim();
@@ -1720,7 +1768,10 @@ export async function processTaskListChronologically(rawItems = [], {
     aiReasoning: '',
     visionAuditLog: [],
     isLoading: true,
-    isAiCurated: true
+    isAiCurated: true,
+    _generation: generationId,
+    totalStations: cleanList.length,
+    isLastStation: idx === cleanList.length - 1
   }));
 
   // שלב 0: פירוק לשוני חכם ומדויק של כל המשימות יחד בקריאת Batch קלה אחת ויחידה (400ms לכל הרשימה כולה)
@@ -1744,20 +1795,11 @@ export async function processTaskListChronologically(rawItems = [], {
     let candidates = await agent2SearchRootAndCompleteFromWeb(agent1Result, taskText, MAX_CANDIDATES_PER_STATION, { skipWeb: true });
     candidates = diversifyCandidates(candidates, MAX_CANDIDATES_PER_STATION, `${taskText} ${agent1Result.branchKeyword || ''}`);
 
-    // אם עדיין אין מועמד, שליפת עוגן צילום מאומת קיים מתוך 433 התמונות המקומיות - אפס SVG וללא כפילויות!
+    // אם עדיין אין מועמד: broad-fallback מהמאגר עם קנס מילולי והסבר
+    // מהקשר הנכון — לא מועמד יחיד בלי דירוג.
     if (candidates.length === 0) {
-      const broadHits = findBestUserImagesForTask(taskText, 5, { minScore: 50 });
-      const best = broadHits.find(h => h.imageUrl && !usedPrimaryUrls.has(h.imageUrl) && !h.imageUrl.startsWith('data:image/svg')) || broadHits[0];
-      if (best && best.imageUrl && !best.imageUrl.startsWith('data:image/svg')) {
-        candidates = [{
-          anchorName: best.title || taskText,
-          imageUrl: best.imageUrl,
-          emoji: best.emoji || '⭐',
-          explanation: revealingExplanation(best.title || taskText, taskText, best.explanation),
-          fromPool: true,
-          source: 'thematic_pool_fallback'
-        }];
-      }
+      candidates = broadFallbackCandidates(
+        taskText, agent1Result.branchKeyword || '', MAX_CANDIDATES_PER_STATION, usedPrimaryUrls);
     }
 
     let chosenIdx = 0;
@@ -1789,19 +1831,25 @@ export async function processTaskListChronologically(rawItems = [], {
       hasRepositoryImage: Boolean(primary.imageUrl && !isPlaceholderImage(primary.imageUrl)),
       isDraftAnchor: isPlaceholderImage(primary.imageUrl),
       imageStatus: isPlaceholderImage(primary.imageUrl) ? 'placeholder_spec_only' : 'ready',
-      candidates: [primary],
+      // כל מועמדי Pass1 נשמרים (ראשי ראשון), לא רק הראשי — חלופות
+      // מקומיות תקפות לא נזרקות כדי להישלף שוב ב-Pass2.
+      candidates: [primary, ...candidates.filter(c => c !== primary)],
       currentCandidateIndex: 0,
       aiReasoning: agent1Result.aiReasoning || '',
       visionAuditLog: Array.isArray(agent1Result.visionAuditLog) ? agent1Result.visionAuditLog : [],
       isLoading: false,
-      isAiCurated: true
+      isAiCurated: true,
+      _generation: generationId,
+      totalStations: cleanList.length,
+      isLastStation: idx === cleanList.length - 1
     };
 
     // תחנה #1 מוכנה – שחרור מיידי של המשתמש לשוטט בכפר
     if (idx === 0 && typeof onFirstReady === 'function') {
       onFirstReady({
         stations: [...stations],
-        grandFinaleStory: ''
+        grandFinaleStory: '',
+        generationId
       });
     }
 
@@ -1875,13 +1923,15 @@ export async function processTaskListChronologically(rawItems = [], {
   if (typeof onAllDone === 'function') {
     onAllDone({
       stations: [...stations],
-      grandFinaleStory
+      grandFinaleStory,
+      generationId
     });
   }
 
   return {
     stations,
-    grandFinaleStory
+    grandFinaleStory,
+    generationId
   };
 }
 

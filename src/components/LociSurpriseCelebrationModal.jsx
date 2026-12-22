@@ -14,7 +14,8 @@ export function LociSurpriseCelebrationModal({
   data,
   onClose,
   onUpdateImage,
-  grandFinaleStory = ''
+  grandFinaleStory = '',
+  totalStations = 0
 }) {
   const [currentImg, setCurrentImg] = useState(() => data?.celebrationImage || data?.imageUrl || '');
   const [currentAnchor, setCurrentAnchor] = useState(() => data?.associationWord || data?.title || '');
@@ -111,10 +112,17 @@ export function LociSurpriseCelebrationModal({
     }
   };
 
-  const isLastStation = data ? (data.isLastStation || (data.order >= 5) || data.celebrationTitle?.includes('שרשרת הזיכרון')) : false;
+  // תחנה אחרונה לפי אורך הרשימה בפועל — לא מספר קשיח.
+  const stationCount = totalStations || data?.totalStations || 0;
+  const isLastStation = Boolean(data && (
+    data.isLastStation
+    || (stationCount > 0 && data.order === stationCount)
+  ));
   const rawStory = grandFinaleStory || (data?.quote && !data.quote.includes('עוגן מנצח') ? data.quote : '');
-  const celebrationStoryText = isLastStation 
-    ? (rawStory || 'המתאמן שתה קדם אימון מהבקבוק, עשה חימום יסודי, ניגב את הזיעה במגבת והעביר את הצ\'יפ בכניסה.')
+  // אין סיפור־סיום קשיח: בלי סיפור מנוע תקין מוצג ריק, לא סצנת
+  // חדר־כושר מוכנה מראש שלא קשורה לרשימה.
+  const celebrationStoryText = isLastStation
+    ? rawStory
     : (data?.quote || data?.story);
 
   const handleRepoImageSelect = (newImgUrl) => {
@@ -251,7 +259,7 @@ export function LociSurpriseCelebrationModal({
                 </span>
               </div>
               <span style={{ fontSize: '0.98rem', color: '#fde047', fontWeight: 600 }}>
-                {isLastStation ? 'חיבור כל 5 העוגנים לסרט זיכרון אחד רציף:' : data.celebrationSubtitle}
+                {isLastStation ? `חיבור כל ${stationCount || ''} העוגנים לסרט זיכרון אחד רציף:` : data.celebrationSubtitle}
               </span>
             </div>
           </div>

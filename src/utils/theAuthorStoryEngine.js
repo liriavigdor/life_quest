@@ -1114,13 +1114,16 @@ function buildScene(nodes, objectForm = 'definite') {
         n !== action && n !== stage && n.role !== 'wearable' && n.role !== 'event');
       let verbPhrase;
       let placementVerb = false;
-      // מושא ישיר חשוף אחרי פועל פעולה: רשימה מיודעת של 3+ אחרי
-      // הפסיק נקראת כמושאים נוספים של הפועל (מניית־מושאים), ולכן
-      // עוגן אחד עובר למשלים־יחס בפסוקית הראשית והרשימה מתקצרת ל־2.
-      let mainDirectObject = false;
+      // מושא ישיר חשוף או משלים־כלי ב־ אחרי פועל פעולה: רשימה
+      // מיודעת של 3+ אחרי הפסיק נקראת כמושאים נוספים של הפועל
+      // (מניית־מושאים), ולכן עוגן אחד עובר למשלים־יחס בפסוקית
+      // הראשית והרשימה מתקצרת ל־2. אחרי עם/על ("התקלחתי עם
+      // השמפו, הגבינה, הקפה והשוקולד באמבטיה") הרשימה היא פסוקית
+      // שמנית על הבמה — משיכה שם יוצרת "בשוקולד" חסר פשר.
+      let pullPlacedIntoMain = false;
       if (hintFor(action.label) || ['food', 'drink', 'object'].includes(action.role)) {
         const spec = primaryVerb(action, mode);
-        mainDirectObject = !spec.prep
+        pullPlacedIntoMain = (!spec.prep || spec.prep === 'ב')
           && !/^(החזקתי|החזיק|לקחתי|לקח|נשאתי|נשא)/.test(spec.verb);
         // פועל החזקה/לקיחה גנרי אינו אינטראקציה — מניחים על הבמה.
         if (/^(החזקתי|החזיק|לקחתי|לקח|נשאתי|נשא)/.test(spec.verb) && stage) {
@@ -1131,7 +1134,11 @@ function buildScene(nodes, objectForm = 'definite') {
         } else {
           verbPhrase = `${spec.verb} ${renderPrep(spec.prep, action.display)}`;
         }
+        if (/^(החזקתי|החזיק|לקחתי|לקח|נשאתי|נשא)/.test(spec.verb)) {
+          pullPlacedIntoMain = true; // שיחקתי ב־X: משלים־כלי
+        }
       } else {
+        pullPlacedIntoMain = true; // שיחקתי ב־X: משלים־כלי
         verbPhrase = `${pickVerb({ first: 'שיחקתי', sing: 'שיחק', plural: 'שיחקו' }, mode)} ${renderPrep('ב', action.display)}`;
       }
       const mainParts = [];
@@ -1161,7 +1168,7 @@ function buildScene(nodes, objectForm = 'definite') {
           placed = placed.slice(0, -1);
           relation = `על ${definite(placementStage.min)}`;
         }
-        if (!placementVerb && !wornPhrases.length) {
+        if (pullPlacedIntoMain && !placementVerb && !wornPhrases.length) {
           // גודל הרשימה המיודעת אחרי הפסיק: עם יחס־במה כל placed
           // ברשימה; בלי יחס האחרון הוא הבמה והשאר עליו.
           const MATERIAL_REGEX = /חוט|רצועה|שרשרת|חבל|סרט|דבק|מברג|פטיש|מספריים|מפתח|כפית|מזלג/;
@@ -1293,7 +1300,7 @@ function buildScene(nodes, objectForm = 'definite') {
   return `${parts.join(' ')}.`;
 }
 
-function buildChunkSentence(rawNodes) {
+function buildChunkSentence(rawNodes, options = {}) {
   const nodes = rawNodes.map(enrichNode);
   if (nodes.length === 1) {
     const node = nodes[0];
@@ -1301,7 +1308,7 @@ function buildChunkSentence(rawNodes) {
     const spec = primaryVerb(node, 'first');
     return `${spec.verb} ${renderPrep(spec.prep, node.display)}.`;
   }
-  const transformed = buildTransformedScene(nodes);
+  const transformed = options.skipTransformed ? null : buildTransformedScene(nodes);
   if (transformed) return transformed;
   const ceiling = storyWordBudget(nodes.map(n => n.label));
   const budget = Math.max(4, ceiling - 1); // שואפים מתחת לתקרה
@@ -1338,12 +1345,46 @@ function buildChunkSentence(rawNodes) {
     }
     return out;
   };
+  if (options.forceObjectForm) {
+    const forced = mergePrepChains(compress(options.forceObjectForm));
+    if (countStoryWords(forced) <= ceiling) return forced;
+  }
   const definiteStory = mergePrepChains(compress('definite'));
   if (countStoryWords(definiteStory) <= budget) return definiteStory;
   const indefiniteStory = mergePrepChains(compress('indefinite'));
   if (countStoryWords(indefiniteStory) <= ceiling) return indefiniteStory;
-  return countStoryWords(indefiniteStory) < countStoryWords(definiteStory)
-    ? indefiniteStory : definiteStory;
+
+  // חריגת תקציב אחרי כל הדחיסה: לא מחזירים סצנה חורגת. מקצרים כל
+  // עוגן למילתו המובהקת האחרונה (שעון חול -> חול, משקפי שמש -> שמש;
+  // עדיין מזוהה ב-validateStoryAnchors) ובונים מחדש; אם גם זה חורג,
+  // תבנית מהודקת אחת: נושאים משחקים עם שותפים, והשאר על במה.
+  const tinyOf = (n) => {
+    const words = n.min.split(/\s+/).filter(Boolean);
+    const last = words[words.length - 1] || n.min;
+    return words.length > 1 && last.length >= 3 ? last : n.min;
+  };
+  const tinyForms = nodes.map(tinyOf);
+  const tinySeen = new Set();
+  nodes.forEach((n, i) => {
+    if (tinySeen.has(tinyForms[i])) tinyForms[i] = n.min;
+    tinySeen.add(tinyForms[i]);
+    n.display = tinyForms[i];
+  });
+  const tinyScene = mergePrepChains(buildScene(nodes, 'indefinite'));
+  if (countStoryWords(tinyScene) <= ceiling && !isDegenerateStory(tinyScene)) return tinyScene;
+
+  const forms = tinyForms.map(definite);
+  const subjects = forms.slice(0, Math.min(2, forms.length - 1));
+  const rest = forms.slice(subjects.length);
+  const companions = rest.slice(0, Math.min(2, Math.max(1, rest.length - 1)));
+  const tail = rest.slice(companions.length);
+  const verb = subjects.length > 1 ? 'שיחקו' : 'שיחק';
+  let compact = `${joinCoordinated(subjects)} ${verb} עם ${joinCoordinated(companions)}`;
+  if (tail.length === 1) compact += ` ליד ${tail[0]}`;
+  else if (tail.length > 1) {
+    compact += `, ${joinCoordinated(tail.slice(0, -1))} על ${tail[tail.length - 1]}`;
+  }
+  return `${compact}.`;
 }
 
 /**
@@ -1365,7 +1406,7 @@ function dedupeAnchorLabels(labels = []) {
   });
 }
 
-export function journeyStationStory(items = []) {
+export function journeyStationStory(items = [], options = {}) {
   const allNodes = (Array.isArray(items) ? items : []).map(journeyNode).filter(Boolean);
   const keptLabels = dedupeAnchorLabels(allNodes.map(n => n.label));
   const keptCount = new Map();
@@ -1380,7 +1421,7 @@ export function journeyStationStory(items = []) {
   const sentences = [];
   let offset = 0;
   for (const size of storyChunkSizes(nodes.length)) {
-    sentences.push(buildChunkSentence(nodes.slice(offset, offset + size)));
+    sentences.push(buildChunkSentence(nodes.slice(offset, offset + size), options));
     offset += size;
   }
   return sentences.join(' ');
@@ -1479,9 +1520,37 @@ export function isDegenerateStory(story = '') {
   return splitStorySentences(text).some(s => countStoryWords(s) > STORY_BUDGET.SENTENCE_CEILING);
 }
 
+// שער הסיפור המקומי: אותה ולידציה שסיפור Gemini עובר — מנייה,
+// דגנרציה, תקציב ונוכחות עוגנים. סיפור מקומי לא עוקף את השער רק
+// כי הוא מקומי.
+export function isValidLocalStory(story = '', labels = []) {
+  if (!story || !labels.length) return false;
+  return !isDegenerateStory(story)
+    && !hasEnumerationOnlyStory(story)
+    && validateStoryBudget(story, labels)
+    && validateStoryAnchors(story, labels);
+}
+
 export function authorWeaveStory(items = []) {
   if (!Array.isArray(items) || items.length === 0) return '';
-  return journeyStationStory(items);
+  const labels = items.map(journeyNode).filter(Boolean).map(n => n.label);
+  if (!labels.length) return '';
+  // ניסיון ראשי, ואם נכשל ולידציה — תבניות חלופיות תקינות (צורת
+  // מושא אחרת, בלי טרנספורמציה, סדר סצנה אחר). מנייה לא מוצגת:
+  // אם אף תבנית לא עוברת, מחזירים ריק ולא סיפור־רשימה.
+  const attempts = [
+    () => journeyStationStory(items),
+    () => journeyStationStory(items, { forceObjectForm: 'indefinite' }),
+    () => journeyStationStory(items, { skipTransformed: true }),
+    () => journeyStationStory([...items].reverse()),
+    () => journeyStationStory([...items].reverse(), { forceObjectForm: 'indefinite' }),
+    () => journeyStationStory([...items.slice(1), items[0]]),
+  ];
+  for (const attempt of attempts) {
+    const story = attempt();
+    if (isValidLocalStory(story, labels)) return story;
+  }
+  return '';
 }
 
 let lastStoryReasoning = '';

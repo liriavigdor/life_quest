@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { Sparkles, X, ListPlus, Loader2, Key, Check, ExternalLink, ShieldCheck, RefreshCw } from 'lucide-react';
 import confetti from 'canvas-confetti';
 import { sounds } from '../utils/sound';
@@ -22,6 +22,9 @@ export function QuickListInputModal({
   const [formError, setFormError] = useState('');
   const itemCount = parseTaskList(textInput).length;
   const canSubmit = itemCount >= 2 && !isCurating;
+  // טוקן־דור: כל שליחה היא דור חדש. עדכוני Pass1/Pass2 של דור ישן
+  // (רשימה שהוחלפה באמצע streaming) נזרקים ולא דורסים את החדשה.
+  const generationRef = useRef(0);
   
 
   if (!isOpen) return null;
@@ -40,6 +43,8 @@ export function QuickListInputModal({
 
     setIsCurating(true);
     sounds?.playTap?.();
+    const generationId = ++generationRef.current;
+    const isCurrentGeneration = () => generationRef.current === generationId;
 
     try {
       // עיבוד כרונולוגי מהיר: מכינים את תחנה #1 ראשונה ומשחררים מיד את השחקן לטיול!
@@ -47,7 +52,9 @@ export function QuickListInputModal({
       let firstReleased = false;
 
       const streamPromise = processTaskListChronologically(parsedItems, {
+        generationId,
         onFirstReady: (initialPayload) => {
+          if (!isCurrentGeneration()) return;
           firstReleased = true;
           try {
             confetti({
@@ -57,24 +64,26 @@ export function QuickListInputModal({
             });
           } catch (_) {}
           sounds?.playLevelUp?.();
-          onGenerateList(initialPayload);
+          onGenerateList(initialPayload, generationId);
           setIsCurating(false);
           setCurationStatus('');
           onClose();
         },
         onStationReady: (station, idx, allStations) => {
+          if (!isCurrentGeneration()) return;
           if (typeof onStreamStationUpdate === 'function') {
-            onStreamStationUpdate(station, idx, allStations);
+            onStreamStationUpdate(station, idx, allStations, generationId);
           }
         },
         onAllDone: (finalPayload) => {
+          if (!isCurrentGeneration()) return;
           startSessionLog({
             rawItems: parsedItems,
             stations: finalPayload?.stations || [],
             grandFinaleStory: finalPayload?.grandFinaleStory || ''
           }).catch(() => {});
           if (typeof onAllStationsReady === 'function') {
-            onAllStationsReady(finalPayload);
+            onAllStationsReady(finalPayload, generationId);
           }
         }
       });
@@ -82,7 +91,7 @@ export function QuickListInputModal({
       // לא חוסמים את סגירת המודאל אחרי שתחנה #1 כבר שוחררה — תחנות 2..5 ממשיכות ברקע
       streamPromise.catch((err) => {
         console.error('Background chronological stream error:', err);
-        if (!firstReleased) {
+        if (!firstReleased && isCurrentGeneration()) {
           setIsCurating(false);
           setCurationStatus('');
           setFormError('משהו נתקע בהכנת התחנה הראשונה. הרשימה שלך נשמרה כאן — נסה שוב.');
@@ -90,11 +99,12 @@ export function QuickListInputModal({
       });
     } catch (err) {
       console.error('Synergy Curation error:', err);
+      if (!isCurrentGeneration()) return;
       try {
         const fallbackCurated = await curateListWithAi(parsedItems);
-        onGenerateList(fallbackCurated);
+        if (isCurrentGeneration()) onGenerateList(fallbackCurated, generationId);
       } catch (_) {
-        onGenerateList(parsedItems);
+        if (isCurrentGeneration()) onGenerateList(parsedItems, generationId);
       }
       setIsCurating(false);
       setCurationStatus('');

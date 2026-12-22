@@ -24,13 +24,17 @@
 // 2026-12-22.6: Pass1 עם עונש מילולי, מניית־הנחה אחרי פועל כלי.
 // 2026-12-22.7: קודקס פרומפטים אחד (סוכן 1 יחיד+Batch, למטיזציה
 // למות־בלבד, סופר בתקציב מחושב אחד + דוגמאות סיטואציה, Vision גשר).
-export const ENGINE_VERSION = '2026-12-22.7';
+// 2026-12-22.8: סגירת עקיפות קריטיות (חלק ב) — Pass1 broad-fallback
+// בלי ReferenceError ועם קנס מילולי, טוקן־דור לרשימה, תחנות חלקיות
+// לא מולבנות כגרסה נוכחית, סיפור מקומי עובר ולידציה, הסבר דליל/
+// טאוטולוגי נדחה, seed מנצח localEdits, healing לא בולע כשל.
+export const ENGINE_VERSION = '2026-12-22.8';
 
 // חתימת מקורות המנוע (orchestrator/theAuthor/candidateDiversity/
 // userImageRepository/seed/rejectedImages). שער מבני
 // (tests/tester-structural.mjs, רץ ב-prebuild) מחשב hash מהקבצים
 // ונכשל אם השתנו בלי bump של ENGINE_VERSION + עדכון החתימה כאן.
-export const ENGINE_SOURCE_HASH = '1a69020e36d9516f5d69f47e26770c69d3959e7d5484cff44be7462d406c97a8';
+export const ENGINE_SOURCE_HASH = '6623aa814153b7ad1a75bc679ee91172a551d7b81cba9797a3ea84d63f515875';
 
 // גרסת מוצר אחת לכל התצוגות (כותרת, תחתית, מסכים) — לא מספרים קשיחים מפוזרים.
 export const APP_VERSION = '7.0';
@@ -39,7 +43,16 @@ export const STATIONS_KEY = 'lifequest_active_practice_stations';
 export const STATIONS_VERSION_KEY = 'lifequest_practice_stations_version';
 
 // שדות נגזרים שלא נשמרים לעולם — הם מחושבים מהעוגנים בכל טעינה.
-const DERIVED_FIELDS = ['grandFinaleStory', '_storySignature', 'quote', 'celebrationSubtitle'];
+const DERIVED_FIELDS = ['grandFinaleStory', '_storySignature', 'quote', 'celebrationSubtitle', '_staleEngine'];
+
+// תחנה חלקית (Pass1 שטרם הסתיים / stale / healing שנכשל) אינה גרסה
+// נוכחית: היא נשמרת עם סמן partial כדי שהכותרות ישרדו reload, אבל
+// בטעינה היא stale ומחושבת מחדש — לא מולבנת כתחנה גמורה.
+export const PARTIAL_ENGINE_VERSION = `${ENGINE_VERSION}-partial`;
+
+export function isPartialStation(station) {
+  return Boolean(station?.isLoading || station?._staleEngine || station?._healingFailed);
+}
 
 export function stripDerivedStationFields(station) {
   if (!station || typeof station !== 'object') return station;
@@ -50,14 +63,16 @@ export function stripDerivedStationFields(station) {
 
 export function tagStations(stations) {
   if (!Array.isArray(stations)) return stations;
-  return stations.map((st) => ({ ...stripDerivedStationFields(st), _engineVersion: ENGINE_VERSION }));
+  const version = stations.some(isPartialStation) ? PARTIAL_ENGINE_VERSION : ENGINE_VERSION;
+  return stations.map((st) => ({ ...stripDerivedStationFields(st), _engineVersion: version }));
 }
 
 export function savePracticeStations(stations, storage = globalThis.localStorage) {
   if (!storage || !Array.isArray(stations)) return;
   try {
-    storage.setItem(STATIONS_KEY, JSON.stringify(tagStations(stations)));
-    storage.setItem(STATIONS_VERSION_KEY, ENGINE_VERSION);
+    const tagged = tagStations(stations);
+    storage.setItem(STATIONS_KEY, JSON.stringify(tagged));
+    storage.setItem(STATIONS_VERSION_KEY, tagged[0]?._engineVersion || ENGINE_VERSION);
   } catch (_) {}
 }
 
@@ -85,6 +100,9 @@ export function loadPracticeStations(storage = globalThis.localStorage) {
       (Array.isArray(st?.candidates) && st.candidates.some((c) => isRejectedImageUrl(c?.imageUrl))));
     const stale = version !== ENGINE_VERSION
       || stations.some((st) => st?._engineVersion !== ENGINE_VERSION)
+      // תחנה שנטענה כ-isLoading (Pass1 חלקי שנשמר באמצע) היא stale
+      // בהגדרה ומחושבת מחדש מהכותרת, גם אם תויגה בטעות כנוכחית.
+      || stations.some(isPartialStation)
       || hasRejectedImage;
     const titles = stations.map((st) => st?.title || st?.itemTitle || '').filter(Boolean);
     return { stations, stale, titles };

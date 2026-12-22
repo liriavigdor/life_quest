@@ -8,6 +8,7 @@
  */
 
 import { getUserImagesSync, toCanonicalKey } from './userImageRepository.js';
+import { revealingExplanation } from './mnemonicPipelineOrchestrator.js';
 
 export function getMnemonicConnectionExplanation(
   itemTitle = '', 
@@ -65,7 +66,8 @@ export function getMnemonicConnectionExplanation(
     return '';
   }
 
-  return customExp;
+  // אותו שער כמו בצינור: הסבר שמור דליל/טאוטולוגי לא עוקף דרך כאן.
+  return revealingExplanation(associationWord || cardName, itemTitle, customExp);
 }
 
 export default getMnemonicConnectionExplanation;

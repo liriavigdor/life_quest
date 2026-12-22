@@ -39,7 +39,9 @@ import { subscribeToUserImages, findUserImageByKeyword } from '../utils/userImag
 // (Legacy get5MnemonicAssociationsForTask removed to prevent destructive overwriting of curated stations)
 import { generateDynamicFallbackCard } from '../utils/fallbackCard';
 import { authorWeaveStory } from '../utils/theAuthorStoryEngine';
-import { processTaskListChronologically } from '../utils/mnemonicPipelineOrchestrator';
+import { processTaskListChronologically, revealingExplanation } from '../utils/mnemonicPipelineOrchestrator';
+import { isLiteralAnchor } from '../utils/candidateDiversity.js';
+import { isRejectedImageUrl } from '../data/rejectedImages.js';
 import { APP_VERSION, ENGINE_VERSION, loadPracticeStations, savePracticeStations, stripDerivedStationFields } from '../utils/engineVersion.js';
 import { LOCI_DOOR_STAGES, LOCI_WORK_PRACTICE_ITEMS } from '../data/lociPracticeData';
 import { DepositModal } from './DepositModal';
@@ -177,19 +179,30 @@ function buildCustomPracticeStations(input = DEFAULT_STATION_ANCHORS, forcedStor
     let finalEmoji = st.card?.emoji || srcObj?.emoji || st.celebrity?.emoji || '📌';
     let finalStory = srcObj?.story || st.roomSensoryGuidedPrompt;
 
-    // Self-healing: If station has an SVG fallback or mismatched cutlery for eggs, retrieve optimal anchor from repository (skip while streaming!)
-    if (!st.isLoading && (!finalImageUrl || finalImageUrl.startsWith('data:image/svg') || (st.itemTitle === 'ביצים' && finalImageUrl.includes('360')))) {
+    // Self-healing: תחנה בלי תמונה אמיתית מקבלת עוגן מהמאגר — אבל
+    // לעולם לא עוגן מילולי־זהה למשימה (עיקרון לירי) ולא על חשבון
+    // הסבר קיים: החלפה רק אם ההסבר החדש תקין או שאין הסבר קיים.
+    let finalExplanation = st.explanation || srcObj?.explanation || '';
+    if (!st.isLoading && !srcObj?.userChosenAnchor
+      && (!finalImageUrl || finalImageUrl.startsWith('data:image/svg') || isRejectedImageUrl(finalImageUrl)
+        || (st.itemTitle === 'ביצים' && finalImageUrl.includes('360')))) {
       const match = findUserImageByKeyword(st.itemTitle);
-      if (match && match.imageUrl && !match.imageUrl.startsWith('data:image/svg')) {
-        finalImageUrl = match.imageUrl;
-        finalAssocWord = match.title;
-        if (!finalCandidates || finalCandidates.length === 0) {
-          finalCandidates = [{
-            anchorName: match.title,
-            imageUrl: match.imageUrl,
-            emoji: match.emoji || '⭐',
-            explanation: `עוגן מהמאגר שלך: ${match.title}`
-          }];
+      if (match && match.imageUrl && !match.imageUrl.startsWith('data:image/svg')
+        && !isRejectedImageUrl(match.imageUrl)
+        && !isLiteralAnchor({ title: match.title }, st.itemTitle)) {
+        const matchExplanation = revealingExplanation(match.title, st.itemTitle, match.explanation);
+        if (!finalExplanation || matchExplanation) {
+          finalImageUrl = match.imageUrl;
+          finalAssocWord = match.title;
+          if (matchExplanation) finalExplanation = matchExplanation;
+          if (!finalCandidates || finalCandidates.length === 0) {
+            finalCandidates = [{
+              anchorName: match.title,
+              imageUrl: match.imageUrl,
+              emoji: match.emoji || '⭐',
+              explanation: matchExplanation
+            }];
+          }
         }
       }
     }
@@ -209,7 +222,7 @@ function buildCustomPracticeStations(input = DEFAULT_STATION_ANCHORS, forcedStor
       emoji: finalEmoji,
       associationWord: finalAssocWord,
       story: finalStory,
-      explanation: st.explanation || srcObj?.explanation || '',
+      explanation: finalExplanation,
       roomQuote: finalStory || st.roomQuote,
       memoryAnchor: `עוגן ${idx + 1}: ${st.itemTitle}`,
       hint: finalStory,
@@ -217,6 +230,10 @@ function buildCustomPracticeStations(input = DEFAULT_STATION_ANCHORS, forcedStor
       isLoading: Boolean(st.isLoading),
       grandFinaleStory: finalGrand || '',
       _engineVersion: srcObj?._engineVersion || (Array.isArray(input) ? undefined : input?._engineVersion),
+      _generation: srcObj?._generation ?? (Array.isArray(input) ? undefined : input?.generationId),
+      userChosenAnchor: Boolean(srcObj?.userChosenAnchor),
+      totalStations: storyResult.stations.length,
+      isLastStation: isLastIndex,
       _storySignature: customGrandStory ? initialStorySig : '',
       celebrationTitle: isLastIndex ? (storyResult.headline || 'סיום המסלול 📜✨') : `תחנה ${idx + 1}: ${st.itemTitle}`,
       celebrationSubtitle: isLastIndex ? 'משפט הזיכרון המזוקק שנחרט לנצח:' : finalStory,
@@ -397,56 +414,97 @@ export function StardewInstitutionComplex({
     return buildCustomPracticeStations(DEFAULT_STATION_ANCHORS);
   });
 
+  // טוקן־דור של הרשימה הפעילה: עדכון (Pass1/Pass2/healing) מדור ישן
+  // לא דורס רשימה חדשה שהמשתמש כבר החליף אליה.
+  const listGenerationRef = useRef(activePracticeStations[0]?._generation ?? 0);
+
   // ריפוי נתונים ישנים: אי־התאמת גרסת מנוע (או שלד כותרות) => שליפה מחדש.
   // בחירת עוגן מפורשת של המשתמש נשמרת; כל השאר נגזר מהמנוע הנוכחי.
   useEffect(() => {
-    const needsHealing = activePracticeStations.some(st => st?._staleEngine || st?.isLoading);
+    const needsHealing = activePracticeStations.some(st => st?._staleEngine || st?.isLoading || st?._healingFailed);
     if (!needsHealing) return;
-    const titles = activePracticeStations.map(st => st.title).filter(Boolean);
+    const titles = activePracticeStations.map(st => st.title || st.itemTitle).filter(Boolean);
     if (titles.length === 0) return;
+    const healingGeneration = listGenerationRef.current;
     let cancelled = false;
-    processTaskListChronologically(titles).then((result) => {
-      if (cancelled || !result?.stations?.length) return;
-      const rebuilt = buildCustomPracticeStations(result.stations);
-      const healed = rebuilt.map((st, i) => {
-        const prev = activePracticeStations[i];
-        if (prev?.userChosenAnchor && prev.imageUrl) {
-          return { ...st, associationWord: prev.associationWord, imageUrl: prev.imageUrl,
-            celebrationImage: prev.imageUrl, explanation: prev.explanation || st.explanation,
-            userChosenAnchor: true, isLoading: false };
+    const isCurrent = () => !cancelled && listGenerationRef.current === healingGeneration;
+    const attemptHealing = async (attempt) => {
+      try {
+        const result = await processTaskListChronologically(titles, { generationId: healingGeneration });
+        if (!isCurrent()) return;
+        if (!result?.stations?.length) throw new Error('healing produced no stations');
+        const rebuilt = buildCustomPracticeStations(result.stations);
+        const healed = rebuilt.map((st, i) => {
+          const prev = activePracticeStations[i];
+          // בחירת משתמש נשמרת רק אם התמונה עוברת את שער האיכות —
+          // תמונה פסולה לא שורדת healing רק כי המשתמש בחר אותה פעם.
+          if (prev?.userChosenAnchor && prev.imageUrl
+            && !prev.imageUrl.startsWith('data:image/svg')
+            && !isRejectedImageUrl(prev.imageUrl)) {
+            return { ...st, associationWord: prev.associationWord, imageUrl: prev.imageUrl,
+              celebrationImage: prev.imageUrl, explanation: prev.explanation || st.explanation,
+              userChosenAnchor: true, isLoading: false, _healingFailed: false };
+          }
+          return { ...st, isLoading: false, _healingFailed: false };
+        });
+        setActivePracticeStations(healed);
+        savePracticeStations(healed);
+      } catch (err) {
+        if (!isCurrent()) return;
+        // כשל healing לא נבלע בשקט: ניסיון נוסף אחד, ואז סימון
+        // מפורש על התחנות + הודעה — הטעינה הבאה תנסה שוב (stale).
+        console.error(`Station healing failed (attempt ${attempt + 1}):`, err);
+        if (attempt < 1) {
+          attemptHealing(attempt + 1);
+          return;
         }
-        return { ...st, isLoading: false };
-      });
-      setActivePracticeStations(healed);
-      savePracticeStations(healed);
-    }).catch(() => {});
+        setActivePracticeStations((prev) => {
+          if (listGenerationRef.current !== healingGeneration) return prev;
+          const marked = prev.map(st => ({ ...st, _healingFailed: true }));
+          savePracticeStations(marked);
+          return marked;
+        });
+        showToast('ריפוי התחנות נכשל — ננסה שוב בטעינה הבאה ⚠️');
+      }
+    };
+    attemptHealing(0);
     return () => { cancelled = true; };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  // Automatically enrich practice stations whenever user approves or uploads an image in the studio/modal (without wiping AI candidates!)
+  // עדכון מהמאגר רק לתחנה שבאמת חסרה תמונה אמיתית — לעולם לא
+  // החלפת עוגן קיים במילולי־זהה למשימה בלי קנס (העקיפה שנסגרה),
+  // לא דריסת בחירת משתמש, ולא פגיעה בהסבר קיים.
   useEffect(() => {
     const unsubscribe = subscribeToUserImages(() => {
       setActivePracticeStations((prev) => {
         let changed = false;
         const refreshed = prev.map((st) => {
-          const matchedUserImg = findUserImageByKeyword(st.title);
-          if (matchedUserImg && matchedUserImg.imageUrl && !matchedUserImg.imageUrl.startsWith('data:image/svg')) {
-            const needsHealing = !st.imageUrl || st.imageUrl.startsWith('data:image/svg') || (st.title === 'ביצים' && st.imageUrl.includes('360'));
-            const isExactTitle = matchedUserImg.title && matchedUserImg.title.trim().toLowerCase() === st.title.trim().toLowerCase();
-            if ((isExactTitle || needsHealing) && st.imageUrl !== matchedUserImg.imageUrl) {
-              changed = true;
-              return {
-                ...st,
-                imageUrl: matchedUserImg.imageUrl,
-                celebrationImage: matchedUserImg.imageUrl,
-                associationWord: matchedUserImg.title,
-                hasRepositoryImage: true,
-                isUserApproved: true
-              };
-            }
+          const title = st.title || st.itemTitle || '';
+          const needsHealing = !st.imageUrl || st.imageUrl.startsWith('data:image/svg')
+            || isRejectedImageUrl(st.imageUrl)
+            || (title === 'ביצים' && st.imageUrl.includes('360'));
+          if (!needsHealing || st.userChosenAnchor || st.isLoading) return st;
+          const matchedUserImg = findUserImageByKeyword(title);
+          if (!matchedUserImg?.imageUrl || matchedUserImg.imageUrl.startsWith('data:image/svg')
+            || isRejectedImageUrl(matchedUserImg.imageUrl)
+            || st.imageUrl === matchedUserImg.imageUrl
+            || isLiteralAnchor({ title: matchedUserImg.title }, title)) {
+            return st;
           }
-          return st;
+          const matchExplanation = revealingExplanation(matchedUserImg.title, title, matchedUserImg.explanation);
+          if (st.explanation && !matchExplanation) return st;
+          changed = true;
+          return {
+            ...st,
+            imageUrl: matchedUserImg.imageUrl,
+            celebrationImage: matchedUserImg.imageUrl,
+            associationWord: matchedUserImg.title,
+            explanation: matchExplanation || st.explanation || '',
+            story: matchExplanation || st.story || '',
+            hasRepositoryImage: true,
+            isUserApproved: true
+          };
         });
         if (!changed) return prev;
         try {
@@ -651,9 +709,12 @@ export function StardewInstitutionComplex({
   };
 
   // Autonomous Behind-the-Scenes Memory Engine (Progressive Chronological Streaming)
-  const handleGenerateQuickList = (parsedItems) => {
+  const handleGenerateQuickList = (parsedItems, generationId = null) => {
     sounds.playLevelUp?.();
-    const newStations = buildCustomPracticeStations(parsedItems);
+    const generation = generationId ?? parsedItems?.generationId ?? (listGenerationRef.current + 1);
+    listGenerationRef.current = generation;
+    const newStations = buildCustomPracticeStations(parsedItems)
+      .map(st => ({ ...st, _generation: generation }));
     setActivePracticeStations(newStations);
     setAiPalaceStory('');
     try {
@@ -684,12 +745,17 @@ export function StardewInstitutionComplex({
     );
   };
 
-  // עדכון חי של תחנות 2..5 כשהן מסיימות להיטען כרונולוגית ברקע
-  const handleStreamStationUpdate = (resolvedStation, idx) => {
+  // עדכון חי של תחנות כשהן מסיימות להיטען כרונולוגית ברקע — רק
+  // מהדור הנוכחי; עדכון מרשימה ישנה נזרק.
+  const handleStreamStationUpdate = (resolvedStation, idx, _allStations, generationId = null) => {
     if (!resolvedStation) return;
+    const generation = generationId ?? resolvedStation._generation ?? null;
+    if (generation !== null && generation !== listGenerationRef.current) return;
     setActivePracticeStations((prev) => {
+      if (generation !== null && generation !== listGenerationRef.current) return prev;
       const updated = prev.map((st, i) => {
         if (i !== idx && st.order !== resolvedStation.order) return st;
+        if (st.userChosenAnchor) return st;
         const img = resolveImageUrl(resolvedStation.imageUrl || st.imageUrl);
         const assoc = resolvedStation.associationWord || st.associationWord;
         const exp = resolvedStation.explanation || resolvedStation.story || '';
@@ -718,7 +784,9 @@ export function StardewInstitutionComplex({
   };
 
   // עדכון סופי של הסיפור המלא לאחר שכל התחנות הסתיימו ברקע
-  const handleAllStationsReady = (finalPayload) => {
+  const handleAllStationsReady = (finalPayload, generationId = null) => {
+    const generation = generationId ?? finalPayload?.generationId ?? null;
+    if (generation !== null && generation !== listGenerationRef.current) return;
     if (finalPayload?.grandFinaleStory) {
       const sig = (finalPayload.stations || [])
         .map(st => st?.associationWord || st?.title || '').filter(Boolean).join(' | ');
@@ -2398,7 +2466,9 @@ export function StardewInstitutionComplex({
           onClose={() => {
             const current = selectedLociItem;
             setSelectedLociItem(null);
-            if (current && (current.order >= 5 || current.isLastStation)) {
+            if (current && (current.isLastStation
+              || (current.totalStations && current.order === current.totalStations)
+              || current.order === activePracticeStations.length)) {
               setCelebrationData(current);
             }
           }}
@@ -2411,6 +2481,7 @@ export function StardewInstitutionComplex({
         <LociSurpriseCelebrationModal
           isOpen={!!celebrationData}
           data={celebrationData}
+          totalStations={activePracticeStations.length}
           grandFinaleStory={grandPalaceStory}
           onClose={() => setCelebrationData(null)}
           onUpdateImage={(newImg, newAnchor) => handleUpdateStationImage(celebrationData, newImg, newAnchor)}

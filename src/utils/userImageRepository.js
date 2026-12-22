@@ -236,10 +236,11 @@ function mergeCuratedSeedIntoList(existingList = []) {
         for (const [id, edit] of Object.entries(editsMap)) {
           if (!edit || !byId.has(id)) continue;
           const target = byId.get(id);
-          // seed הוא מקור האמת: עריכה מקומית לא דורסת כותרת/ענפים של רשומת seed
+          // seed הוא מקור האמת: עריכה מקומית לא דורסת כותרת/ענפים/
+          // הסברים של רשומת seed — היא רק מוסיפה מפתחות שאין ב-seed.
           if (CURATED_SEED_BY_ID.has(id)) {
             if (edit.contextExplanations) {
-              target.contextExplanations = { ...(target.contextExplanations || {}), ...edit.contextExplanations };
+              target.contextExplanations = { ...edit.contextExplanations, ...(target.contextExplanations || {}) };
             }
             continue;
           }
