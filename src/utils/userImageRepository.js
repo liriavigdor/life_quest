@@ -1388,7 +1388,10 @@ function hebrewWordMatchesUncached(searchWord = '', targetText = '') {
 }
 
 // באצ' 1 P0-2: ענפים פסיביים לעולם אינם מחברים שורש לשליפה; ענפי־על כלליים מורדי משקל.
-export const PASSIVE_BRANCHES = new Set(['צהוב','ירוק','ורוד','אדום','שחור','לבן','חמוד','רטרו','נקודות','אתה','אוזניים','עכבר','דיסני','סרט','אגדה','מפלצת','איטליה','סין','אנגליה','אמריקה','היסטוריה']);
+// 22.12: 'היסטוריה' הוסרה מהרשימה — אחרי ניקוי הענפים הפסיביים היא מחוברת
+// רק ל־3 שורשים מתאימים (פירמידות, ציור מערות, ספר פתוח), והחסימה השאירה
+// את הענף ריק ודמבלדור נבחר מהמאגר המלא.
+export const PASSIVE_BRANCHES = new Set(['צהוב','ירוק','ורוד','אדום','שחור','לבן','חמוד','רטרו','נקודות','אתה','אוזניים','עכבר','דיסני','סרט','אגדה','מפלצת','איטליה','סין','אנגליה','אמריקה']);
 export const DEMOTED_BRANCH_WEIGHTS = { 'ילדים': 0.3, 'בוקר': 0.3, 'טבע': 0.3 };
 
 const SEMANTIC_CONCEPT_EXPANSIONS = {
@@ -1693,12 +1696,33 @@ export function findBestUserImagesForTask(taskText = '', limit = 5, options = {}
     }
 
     if (score > 0 && score >= minScore) {
-      scored.push({ item, score, matchedGroupsCount });
+      // שובר־שוויון איכות (22.12): כל חיבור ענף מפורש מקבל 520, והשוויון
+      // נשבר עד כה לפי סדר המאגר — עיתון ניצח קומקום ל'קפה'. בתוך אותו
+      // ציון בלבד, שורש שכותרתו מכילה את מונח הענף עצמו (ספל קפה, כרטיס
+      // רכבת ל'כרטיסים', מגלשי סקי) קודם למטפורה רחוקה. לא חוצה דרגות ציון.
+      const literalTitle = conceptGroups.some(g => {
+        if (g.origLow.length < 3 || !itemTitle) return false;
+        // גזע יחיד לרבים: 'כרטיסים' -> 'כרטיס' בכותרת 'כרטיס רכבת'.
+        const stem = g.origLow.length > 4 ? g.origLow.replace(/(?:ים|ות)$/, '') : g.origLow;
+        return itemTitle.includes(g.origLow) || itemTitle.includes(stem) ||
+          hebrewWordMatches(g.origLow, itemTitle);
+      }) ? 1 : 0;
+      // שובר־שוויון שני: ענף מרכזי במילות המפתח (שלוש הראשונות — מזרק:
+      // 'חיסון' ראשון, קומקום: 'תה' שני) קודם לחיבור שנוסף בסוף הרשימה
+      // (פלסטר, לימון). מעבר לכך המיקום אינו אות איכות, אז לא מדרגים בו.
+      let keywordIndex = 3;
+      for (const g of conceptGroups) {
+        const idx = itemKeywords.indexOf(g.origLow);
+        if (idx >= 0 && idx < keywordIndex) keywordIndex = idx;
+      }
+      scored.push({ item, score, matchedGroupsCount, literalTitle, keywordIndex });
     }
   }
 
   scored.sort((a, b) => {
     if (b.score !== a.score) return b.score - a.score;
+    if (b.literalTitle !== a.literalTitle) return b.literalTitle - a.literalTitle;
+    if (a.keywordIndex !== b.keywordIndex) return a.keywordIndex - b.keywordIndex;
     return (b.item.isUserApproved ? 1 : 0) - (a.item.isUserApproved ? 1 : 0);
   });
 

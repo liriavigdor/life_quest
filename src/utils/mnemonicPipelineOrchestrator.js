@@ -82,7 +82,8 @@ export function extractTaskBranchKeyword(rawText = '') {
   if (/(?:מצגת|שקפים)/.test(lowerRaw)) return 'מצגת';
   if (/(?:גיבוי|לגבות|גבה\s+את)/.test(lowerRaw)) return 'גיבוי';
   if (/(?:נהיגה)/.test(lowerRaw)) return 'נהיגה'; // שיעור נהיגה אינו שיעור בכיתה
-  if (/(?:שיעור|הרצאה\s+באוניברסיטה)/.test(lowerRaw)) return 'שיעור';
+  // שיעור ספציפי (תורה/מאלף/סקי) אינו שיעור בכיתה — נופל לכללי CONCEPT_RULES.
+  if (/(?:שיעור|הרצאה\s+באוניברסיטה)/.test(lowerRaw) && !/(?:תורה|מאלף|אילוף|סקי)/.test(lowerRaw)) return 'שיעור';
   if (/(?:ביצים|חביתה)/.test(lowerRaw)) return 'ביצים';
   if (/(?:גבינה)/.test(lowerRaw)) return 'גבינה';
   if (/(?:לתדלק|תדלוק|דלק|בנזין|סולר)/.test(lowerRaw)) return 'דלק';
@@ -372,7 +373,7 @@ export function extractTaskBranchKeyword(rawText = '') {
   if (/(?:סוד)/.test(lowerRaw)) return 'סוד';
   if (/(?:פחד|חרדה|אומץ)/.test(lowerRaw)) return 'פחד';
   if (/(?:פגישה|להיפגש)/.test(lowerRaw)) return 'פגישה';
-  if (/(?:^|\s)(?:צהוב|ירוק|ורוד|אדום|שחור|לבן|חמוד|רטרו|דיסני|איטליה|סין|אנגליה|אמריקה|היסטוריה)(?:\s|$)/.test(lowerRaw) && clean.split(/\s+/).length === 1) return '';
+  if (/(?:^|\s)(?:צהוב|ירוק|ורוד|אדום|שחור|לבן|חמוד|רטרו|דיסני|איטליה|סין|אנגליה|אמריקה)(?:\s|$)/.test(lowerRaw) && clean.split(/\s+/).length === 1) return '';
 
   // 1. מיפוי פעולות בית, סדר והיגיינה שבהן המהות היא פעולת הניקיון/סדר
   if (/(לנקות|ניקיון|ספונג'?ה?|לשטוף\s+רצפה|לקרצף)/.test(lowerRaw)) return 'ניקיון';
