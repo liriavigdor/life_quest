@@ -50,13 +50,13 @@
 // אינדקס הפוך לשליפה, חיבורי ענפים ליומיומי, דחיית 5 תמונות סטוק.
 // 2026-12-22.16: קשירת הסבר לפריט (משפט־סימן להסבר ענף־על/חסר) +
 // עוגן־יתד אוניברסלי לשם שלא במאגר, במקום placeholder מילולי.
-export const ENGINE_VERSION = '2026-12-22.16';
+export const ENGINE_VERSION = '2026-12-23.17';
 
 // חתימת מקורות המנוע (orchestrator/theAuthor/candidateDiversity/
 // userImageRepository/seed/rejectedImages). שער מבני
 // (tests/tester-structural.mjs, רץ ב-prebuild) מחשב hash מהקבצים
 // ונכשל אם השתנו בלי bump של ENGINE_VERSION + עדכון החתימה כאן.
-export const ENGINE_SOURCE_HASH = '57a28ae6b6197d0b66198077a28ec95acc030615cef0195e9039bf8793a12b5a';
+export const ENGINE_SOURCE_HASH = '1520d906e0ba2cb75ca80406ee5e8ce45eadf70b5db58127670225675ac54bd4';
 
 // גרסת מוצר אחת לכל התצוגות (כותרת, תחתית, מסכים) — לא מספרים קשיחים מפוזרים.
 export const APP_VERSION = '7.0';

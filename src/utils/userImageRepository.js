@@ -1731,7 +1731,12 @@ export function findBestUserImagesForTask(taskText = '', limit = 5, options = {}
     }
 
     // משקל גבוה יותר למילת הפעולה/המושא העיקרית במשפט (למשל "לאכול" ב"הילד צריך לאכול", או "חביתה" ב"להכין חביתה")
-    const isPredicateOrObject = i === rawTokens.length - 1 || Boolean(SEMANTIC_CONCEPT_EXPANSIONS[normTok] || syns.length > 0);
+    // ענף־צירוף דו־מילתי במצב ענפים: ראש הצירוף הוא העיקר, הלוואי
+    // מבחין ("צבע קיר" אינו קיר, "מגבת חוף" אינה חוף — mega 23.12).
+    const isCompoundHead = mode === 'branches' && rawTokens.length === 2 && i === 0;
+    const isPredicateOrObject = isCompoundHead ||
+      (rawTokens.length !== 2 && i === rawTokens.length - 1) ||
+      Boolean(SEMANTIC_CONCEPT_EXPANSIONS[normTok] || syns.length > 0);
     conceptGroups.push({
       original: tok,
       weight: isPredicateOrObject ? 1.5 : 1.0,
