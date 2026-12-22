@@ -1410,6 +1410,41 @@ const SEMANTIC_CONCEPT_EXPANSIONS = {
   'חברים': ['חברים', 'חבר', 'חברות', 'חיבור', 'קשר', 'ידידות', 'פו הדב']
 };
 
+// נפילה קטגוריאלית (mega 22.12 לילה): שם יומיומי בלי ענף במאגר
+// (יוגורט, פלסטלינה, מזמרה) החזיר 0 מועמדים. ענף־על עם עוגנים
+// אסוציאטיביים עדיף על חסר; ניקוד וריאנט משני (260) כך שענף מדויק
+// (520) תמיד מנצח כשקיים. מפתח = צורה מנורמלת (normalizeHebrewLetters).
+const CATEGORY_FALLBACK = (() => {
+  const classes = [
+    [['יוגורט','חמאה','ריבה','חומוס','טחינה','סלמון','נקניקיות','קטשופ','חומץ','טונה','גבינה','חלב'], ['מקרר','אוכל']],
+    [['קרקרים','פיתות','קמח','שמרים','תבלינים','גרנולה','קוואקר','עדשים','בורגול','קינואה','כוסמת','חיטה','שקדים','אגוזים','צימוקים','אורז','פסטה','סוכר','קפה'], ['סופרמרקט','אוכל']],
+    [['אבטיח','מנגו','אננס','תותים','אפרסק','שזיף','ענבים','אגס','רימון','תמרים'], ['פירות','אוכל']],
+    [['פטריות','בצל','שום','גזר','בטטה','חציל','קישוא','פלפל','חסה','מלפפונים','עגבניות'], ['ירקות','אוכל']],
+    [['מזלג','כף','סכין','צלחת','קערה','כוס','מחבת','סיר','תבנית','דלי','יעה'], ['מטבח','אוכל']],
+    [['אקונומיקה','מטאטא','מגהץ','שטיח','וילון','מראה','מנורה','מדף','שולחן','כיסא'], ['בית','ניקיון']],
+    [['סדין','שמיכה','כרית','מזרן'], ['שינה','בית']],
+    [['עניבה','חצאית','שמלה','חליפה','חגורה','קולבים','תרמיל','מכנסיים','נעליים','גרביים','חולצה','מעיל','צעיף','כפפות'], ['בגדים','קניות']],
+    [['לק','בושם','דאודורנט','מסרק','שפתון','מסקרה','צללית','סומק','פודרה','איפור'], ['טיפוח','שיער']],
+    [['כינור','חליל','תופים','גיטרה','פסנתר','מיקרופון','רמקול','קונצרט'], ['מוזיקה','הופעה']],
+    [['ברית','אזכרה','חתונה','מסיבה','סדנה'], ['חגיגה','משפחה']],
+    [['טכנאי','צבעי','נגר','מנעולן','אינסטלטור'], ['תיקון','בית']],
+    [['מורה','מאמן','יועץ'], ['שיעור','לימודים']],
+    [['אופנוע','קורקינט','גלגיליות','סקייטבורד','מונית','רכבל','מעבורת'], ['נסיעה','טיול']],
+    [['סירה','יאכטה'], ['ים','נסיעה']],
+    [['מטוס','מסוק'], ['טיסה','נסיעה']],
+    [['פלסטלינה','חימר','מכחולים','קנבס','חרוזים','רקמה','מחט','כפתורים'], ['יצירה','ציור']],
+    [['מזמרה','אדנית','שתילים','מריצה','טורייה','מגרפה','ממטרה','דשן'], ['גינה','צמח']],
+    [['מלט','לבנים','חצץ','אריחים','ברז','צינור','אסלה','כיור'], ['תיקון','בית']],
+    [['פלסטרים','תחבושת','אקמול','ויטמינים','תרופות'], ['תרופות','בריאות']],
+    [['שרשרת','צמיד','טבעת','עגילים','תכשיטים'], ['קניות','אהבה']],
+  ];
+  const map = {};
+  for (const [words, branches] of classes) {
+    for (const w of words) map[normalizeHebrewLetters(w)] = branches;
+  }
+  return map;
+})();
+
 const MODAL_AUXILIARY_WORDS = new Set([
   'צריכ', 'צריכה', 'צריכימ', 'חייב', 'חייבת', 'רוצה', 'אמור', 'יכול',
   'להכינ', 'לעשות', 'ללכת', 'לקחת', 'לקנות', 'לרכוש', 'להביא', 'נא', 'בבקשה'
@@ -1465,6 +1500,71 @@ function preparedItemFields(item) {
   return prepared;
 }
 
+// אינדקס הפוך (mega 22.12: שאילתה קרה 60–200ms בסריקה מלאה של 601
+// עוגנים × וריאנטים × ענפים). האינדקס רק מצמצם מועמדים שיכולים לצבור
+// ניקוד > 0; הניקוד עצמו לא משתנה. נבנה מחדש כשמשתנה רשומה/ענפים/כותרת.
+let retrievalIndex = null;
+function getRetrievalIndex() {
+  const items = cachedUserImages;
+  if (retrievalIndex && retrievalIndex.itemsRef === items && retrievalIndex.snapshot.length === items.length) {
+    let fresh = true;
+    for (let i = 0; i < items.length; i++) {
+      const snap = retrievalIndex.snapshot[i];
+      if (snap.item !== items[i] || snap.keywords !== items[i].keywords ||
+          snap.title !== (items[i].title || items[i].name || '') ||
+          snap.tasks !== items[i].associatedTasks) { fresh = false; break; }
+    }
+    if (fresh) return retrievalIndex;
+  }
+  const byKeyword = new Map(), byTitle = new Map(), byTask = new Map();
+  const add = (map, key, idx) => {
+    if (!key) return;
+    let arr = map.get(key);
+    if (!arr) { arr = []; map.set(key, arr); }
+    arr.push(idx);
+  };
+  const snapshot = items.map((item, idx) => {
+    const prepared = preparedItemFields(item);
+    for (const kw of prepared.keywordSet) add(byKeyword, kw, idx);
+    add(byTitle, prepared.title, idx);
+    for (const t of prepared.taskSet) add(byTask, t, idx);
+    return { item, keywords: item.keywords, title: item.title || item.name || '', tasks: item.associatedTasks };
+  });
+  retrievalIndex = {
+    itemsRef: items, snapshot, byKeyword, byTitle, byTask,
+    distinctKeywords: [...byKeyword.keys()],
+    distinctTitles: [...byTitle.keys()],
+    kwMatchCache: new Map(), titleMatchCache: new Map(),
+  };
+  return retrievalIndex;
+}
+
+// כל הענפים במאגר שמתאימים לוריאנט (מדויק או לשוני) — ממוזכר לוריאנט.
+function matchingKeywords(index, variant) {
+  let hit = index.kwMatchCache.get(variant);
+  if (!hit) {
+    hit = [];
+    for (const kw of index.distinctKeywords) {
+      if (kw === variant || (variant.length >= 3 && kw.length >= 3 && hebrewWordMatches(variant, kw))) hit.push(kw);
+    }
+    if (index.kwMatchCache.size > 5000) index.kwMatchCache.clear();
+    index.kwMatchCache.set(variant, hit);
+  }
+  return hit;
+}
+function matchingTitles(index, variant) {
+  let hit = index.titleMatchCache.get(variant);
+  if (!hit) {
+    hit = [];
+    for (const title of index.distinctTitles) {
+      if (title === variant || (variant.length >= 3 && title && hebrewWordMatches(variant, title))) hit.push(title);
+    }
+    if (index.titleMatchCache.size > 5000) index.titleMatchCache.clear();
+    index.titleMatchCache.set(variant, hit);
+  }
+  return hit;
+}
+
 /**
  * מחפש ומדרג את 5 התמונות המתאימות ביותר מתוך "המאגר שלי" (433 תמונות מאומתות) עבור משימה נתונה.
  * מתחשב בכל המילים במשפט (למשל "הילד צריך לאכול" יעדיף כרטיס שיש בו גם "ילד/ילדים" וגם "אוכל/ארוחה").
@@ -1506,6 +1606,9 @@ export function findBestUserImagesForTask(taskText = '', limit = 5, options = {}
     const variants = new Set([tok]);
     if (SEMANTIC_CONCEPT_EXPANSIONS[normTok]) {
       for (const v of SEMANTIC_CONCEPT_EXPANSIONS[normTok]) variants.add(v);
+    }
+    if (CATEGORY_FALLBACK[normTok]) {
+      for (const v of CATEGORY_FALLBACK[normTok]) variants.add(v);
     }
     // הרחבה סמנטית עשירה ממילון המילים הנרדפות (Thesaurus)
     const syns = getHebrewSynonyms(tok);
@@ -1551,7 +1654,22 @@ export function findBestUserImagesForTask(taskText = '', limit = 5, options = {}
 
   const scored = [];
 
-  for (const item of cachedUserImages) {
+  // צמצום מועמדים דרך האינדקס: רק עוגן שענף/כותרת/משימה שלו מתאימים
+  // לוריאנט כלשהו יכול לצבור ניקוד. סדר מקורי נשמר לשוברי־שוויון.
+  const index = getRetrievalIndex();
+  const candidateIdx = new Set();
+  const addFrom = (map, key) => { const arr = map.get(key); if (arr) for (const i of arr) candidateIdx.add(i); };
+  addFrom(index.byKeyword, rawClean);
+  if (mode !== 'branches') addFrom(index.byTask, rawClean);
+  for (const group of conceptGroups) {
+    for (const { vLow } of group.preparedVariants) {
+      if (mode !== 'roots') for (const kw of matchingKeywords(index, vLow)) addFrom(index.byKeyword, kw);
+      if (mode !== 'branches') for (const title of matchingTitles(index, vLow)) addFrom(index.byTitle, title);
+    }
+  }
+  const candidateItems = [...candidateIdx].sort((a, b) => a - b).map(i => cachedUserImages[i]);
+
+  for (const item of candidateItems) {
     // שער איכות (הגנה כפולה): תמונה פסולה לא נבחרת גם אם הגיעה ל-cache
     if (!item || !item.imageUrl || item.imageUrl.startsWith('data:image/svg') || isRejectedImageUrl(item.imageUrl)) continue;
     const prepared = preparedItemFields(item);
@@ -1674,7 +1792,7 @@ export function findBestUserImagesForTask(taskText = '', limit = 5, options = {}
     if (score > 0 && mode !== 'roots') {
       if (literalTitle) score -= 60;
       // הסבר חושף שמור לענף = אירוע קידוד מוכן; מעדיף אותו בתוך הדרגה.
-      const explKeys = [...explanationKeys, rawClean, ...conceptGroups.map(g => g.origLow)];
+      const explKeys = [...explanationKeys, rawClean, ...conceptGroups.flatMap(g => [g.origLow, ...g.preparedVariants.map(v => v.vLow)])];
       const hasStoredExplanation = Boolean(item.contextExplanations &&
         explKeys.some(k => item.contextExplanations[k] || item.contextExplanations[toCanonicalKey(k)]));
       if (hasStoredExplanation) score += 40;
@@ -1721,6 +1839,16 @@ export function findBestUserImagesForTask(taskText = '', limit = 5, options = {}
             itemCopy.explanation = s.item.contextExplanations[k] || s.item.contextExplanations[toCanonicalKey(k)];
             break;
           }
+        }
+      }
+      if (!itemCopy.explanation) {
+        // הסבר לפי ענף־על (נפילה קטגוריאלית) עדיף על בלי הסבר.
+        for (const g of conceptGroups) {
+          for (const { vLow } of g.preparedVariants) {
+            const hit = s.item.contextExplanations[vLow] || s.item.contextExplanations[toCanonicalKey(vLow)];
+            if (hit) { itemCopy.explanation = hit; break; }
+          }
+          if (itemCopy.explanation) break;
         }
       }
       if (!itemCopy.explanation) {

@@ -1,0 +1,199 @@
+// Mega harness (לירי 2026-12-22 22:58): thousands of generated lists,
+// no browser. Measures every channel on two disjoint vocabularies:
+//   A = tuning nouns, B = held-out nouns (never used to fix against).
+// Channels: extraction, candidates, chosen, literal anchor, explanation
+// presence/reveal, image file, collisions, adjacent silhouette, story
+// (empty/enumeration/budget/order/broken/transformations), timing.
+// Usage: node tests/tester-mega.mjs [--lists 1000] [--set A|B|both] [--examples N]
+import { readFileSync, existsSync } from 'node:fs';
+import { initUserImageRepository, findBestUserImagesForTask, toCanonicalKey } from '../src/utils/userImageRepository.js';
+import { assignAnchorsToList, silhouetteFamilyOf, isLiteralAnchor } from '../src/utils/candidateDiversity.js';
+import {
+  authorWeaveStory, hasEnumerationOnlyStory, hasBrokenAnchorName,
+  countStoryWords, storyWordBudget, countStoryTransformations, validateStoryAnchors,
+} from '../src/utils/theAuthorStoryEngine.js';
+
+const orch = readFileSync(new URL('../src/utils/mnemonicPipelineOrchestrator.js', import.meta.url), 'utf8');
+const fnStart = orch.indexOf('export function extractTaskBranchKeyword');
+const fnEnd = orch.indexOf('\n// ============================================================================\n// עובד 1: מנוע AI', fnStart);
+const extractTaskBranchKeyword = eval('(' + orch.slice(fnStart, fnEnd).replace('export function', 'function') + ')');
+
+// [noun, acceptable branch tokens] — everyday list vocabulary.
+const NOUNS_A = [
+  ['חלב'],['לחם'],['ביצים'],['גבינה'],['קפה'],['סוכר'],['אורז'],['פסטה'],['עגבניות'],['מלפפונים'],
+  ['תרופות'],['ויטמינים'],['משקפיים'],['מטרייה'],['מפתחות','מפתח'],['ארנק'],['טלפון'],['מטען'],['אוזניות'],['מחשב'],
+  ['ספר'],['מחברת'],['עטים','עט'],['נייר'],['דבק'],['מספריים'],['סוללות','סוללה'],['נורה'],['מברג'],['פטיש'],
+  ['צבע'],['מברשת'],['מגבת'],['סבון'],['שמפו'],['משחת שיניים','שיניים'],['נייר טואלט','טואלט'],['שקיות','שקית'],['נרות','נר'],['גפרורים'],
+  ['כרטיסים','כרטיס'],['דרכון'],['ביטוח'],['חשבון חשמל','חשמל'],['שכר דירה','דירה'],['מתנה'],['פרחים','פרח'],['עוגה'],['יין'],['בירה'],
+  ['נעליים'],['גרביים'],['חולצה'],['מכנסיים'],['מעיל'],['כובע'],['צעיף'],['כפפות'],['תיק'],['מזוודה'],
+  ['דלק'],['צמיג'],['שמן מנוע','מנוע'],['מים לרכב','רכב'],['חניה'],['רכבת'],['אוטובוס'],['מונית'],['טיסה'],['מלון'],
+  ['רופא שיניים','שיניים'],['רופא עיניים','עיניים'],['פיזיותרפיה'],['בדיקת דם','דם'],['חיסון'],['מרשם'],['אופטיקאי'],['מספרה'],['מניקור'],['עיסוי'],
+  ['שיעור פילאטיס','פילאטיס'],['אימון כושר','כושר'],['בריכה'],['ריצה'],['אופניים'],['יוגה'],['כדורגל'],['טניס'],['שחייה'],['טיפוס'],
+  ['דוח'],['מצגת'],['ישיבה'],['מייל'],['חוזה'],['תקציב'],['משכורת'],['קורות חיים','חיים'],['ראיון'],['פרויקט'],
+  ['כלב'],['חתול'],['דגים','דג'],['צמח'],['גינה'],['דשא'],['עץ'],['זרעים'],['דשן'],['עציץ'],
+];
+const NOUNS_B = [
+  ['יוגורט'],['חמאה'],['דבש'],['ריבה'],['קמח'],['שמרים'],['תבלינים','תבלין'],['שמן זית','זית'],['חומץ'],['קטשופ'],
+  ['טונה'],['סלמון'],['עוף'],['בשר'],['נקניקיות'],['חומוס'],['טחינה'],['פיתות','פיתה'],['קרקרים'],['שוקולד'],
+  ['אקמול'],['פלסטרים','פלסטר'],['תחבושת'],['מד חום','חום'],['קרם הגנה','הגנה'],['דאודורנט'],['בושם'],['לק'],['מסרק'],['מייבש שיער','שיער'],
+  ['מטאטא'],['יעה'],['דלי'],['סמרטוט'],['אקונומיקה'],['מרכך כביסה','כביסה'],['אבקת כביסה','כביסה'],['מגהץ'],['קולבים','קולב'],['ווילון','וילון'],
+  ['שטיח'],['מנורה'],['כרית'],['שמיכה'],['סדין'],['מזרן'],['כיסא'],['שולחן'],['מדף'],['מראה'],
+  ['שעון'],['יומן'],['לוח שנה','שנה'],['מפה'],['מצפן'],['פנס'],['אוהל'],['שק שינה','שינה'],['תרמיל'],['בקבוק מים','מים'],
+  ['גיטרה'],['פסנתר'],['כינור'],['תופים','תוף'],['חליל'],['מיקרופון'],['רמקול'],['מצלמה'],['חצובה'],['עדשה'],
+  ['סרט'],['הצגה'],['קונצרט'],['מוזיאון'],['ספרייה'],['גן חיות','חיות'],['חוף'],['פארק'],['שוק'],['קניון'],
+  ['אינסטלטור'],['חשמלאי'],['מנעולן'],['צבעי'],['נגר'],['טכנאי'],['שליח'],['מורה'],['מאמן'],['יועץ'],
+  ['חתונה'],['יום הולדת','הולדת'],['ברית'],['אזכרה'],['מסיבה'],['ארוחת ערב','ארוחה'],['פיקניק'],['טיול'],['סדנה'],['הרצאה'],
+];
+
+const NOUNS_C = [
+  ['אבטיח'],['מנגו'],['אננס'],['תותים','תות'],['אפרסק'],['שזיף'],['ענבים'],['אגס'],['רימון'],['תמרים','תמר'],
+  ['פטריות','פטרייה'],['בצל'],['שום'],['גזר'],['תפוחי אדמה','אדמה'],['בטטה'],['חציל'],['קישוא'],['פלפל'],['חסה'],
+  ['שקדים'],['אגוזים','אגוז'],['צימוקים'],['גרנולה'],['קוואקר'],['עדשים'],['חיטה'],['בורגול'],['קינואה'],['כוסמת'],
+  ['מזלג'],['כף'],['סכין'],['צלחת'],['קערה'],['כוס'],['בקבוק יין','יין'],['מחבת'],['סיר'],['תבנית'],
+  ['וילון אמבטיה','אמבטיה'],['ברז'],['צינור'],['אסלה'],['כיור'],['אריחים','אריח'],['מלט'],['לבנים','לבנה'],['חול'],['חצץ'],
+  ['אופנוע'],['קורקינט'],['גלגיליות'],['סקייטבורד'],['סירה'],['יאכטה'],['מטוס'],['מסוק'],['רכבל'],['מעבורת'],
+  ['חליפה'],['שמלה'],['חצאית'],['עניבה'],['חגורה'],['תכשיטים','תכשיט'],['שרשרת'],['צמיד'],['טבעת'],['עגילים','עגיל'],
+  ['מברשת שיניים','שיניים'],['חוט דנטלי','דנטלי'],['מי פה','פה'],['קרם ידיים','ידיים'],['שפתון'],['מסקרה'],['צללית'],['סומק'],['פודרה'],['איפור'],
+  ['מחברת ציור','ציור'],['צבעי מים','צבעים'],['מכחולים','מכחול'],['בד קנבס','קנבס'],['חימר'],['פלסטלינה'],['חרוזים'],['חוט רקמה','רקמה'],['מחט'],['כפתורים','כפתור'],
+  ['זרעים לגינה','זרעים'],['שתילים','שתיל'],['אדנית'],['מזמרה'],['כפפות גינה','גינה'],['מריצה'],['טורייה'],['מגרפה'],['צינור גינה','גינה'],['ממטרה'],
+];
+const VERBS = ['לקנות','להזמין','להביא','לסדר','לבדוק','להכין','לשלוח','להחזיר','לתקן','לנקות','לרשום','לזכור'];
+const PEOPLE = ['לאמא','לאבא','לדנה','ליוסי','למפקד','לשכן','לחבר','לאחות','לסבתא','למנהל'];
+const TIMES = ['מחר','היום בערב','ביום שישי','בבוקר','אחרי העבודה','בשבוע הבא','לפני החג','בצהריים'];
+const PREFIX = ['','אל תשכח ','חשוב: ','דחוף - ','תזכורת: ',''];
+
+function rng(seed) { let s = seed >>> 0; return () => { s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; }; }
+const pick = (r, arr) => arr[Math.floor(r() * arr.length)];
+
+function makeTask(r, nouns) {
+  const [noun, ...alts] = pick(r, nouns);
+  const kind = r();
+  let task, expected = [noun, ...alts];
+  if (kind < 0.35) task = `${pick(r, VERBS)} ${noun}`;
+  else if (kind < 0.5) task = `${pick(r, VERBS)} ${noun} ${pick(r, PEOPLE)}`;
+  else if (kind < 0.62) task = `${pick(r, TIMES)} ${pick(r, VERBS)} ${noun}`;
+  else if (kind < 0.72) { const [n2, ...a2] = pick(r, nouns); task = `${pick(r, VERBS)} ${noun} ו${n2}`; expected = [...expected, n2, ...a2]; }
+  else if (kind < 0.82) task = `${noun} ${pick(r, TIMES)}`;
+  else if (kind < 0.92) task = `להתקשר לגבי ${noun}`;
+  else task = `${pick(r, PREFIX)}${pick(r, VERBS)} ${noun} ${pick(r, TIMES)}`;
+  return { task, expected };
+}
+
+const variants = (w) => {
+  const out = new Set([w]);
+  for (const p of ['ה','ו','ב','ל','מ','ש','כ','וה']) if (w.startsWith(p) && w.length - p.length >= 2) out.add(w.slice(p.length));
+  for (const s of ['ים','ות','ה','י','ת','ם','ן']) if (w.endsWith(s) && w.length - s.length >= 2) out.add(w.slice(0, -s.length));
+  return out;
+};
+const tokenHit = (text, expected) => {
+  const toks = String(text || '').split(/[\s,.\-–—!?()"']+/).filter(Boolean);
+  return expected.some(e => e.split(' ').every(part =>
+    toks.some(t => [...variants(t)].some(v => variants(part).has(v) || (Math.min(v.length, part.length) >= 4 && (v.includes(part) || part.includes(v)))))));
+};
+
+function imageExists(item) {
+  if (!item?.imageUrl || item.imageUrl.startsWith('/')) return false;
+  if (/^(https?:|data:|blob:)/.test(item.imageUrl)) return true;
+  return existsSync(new URL('../public/' + item.imageUrl.replace(/^\.\//, ''), import.meta.url));
+}
+
+function candidatesFor(task, branch) {
+  const isStrongRootMatch = (target, item) => {
+    const tNorm = toCanonicalKey(target), rNorm = toCanonicalKey(item?.title || item?.name || '');
+    if (!tNorm || !rNorm) return false;
+    if (tNorm === rNorm) return true;
+    if (String(target).includes(' ') && !String(item?.title || '').includes(' ')) return false;
+    return tNorm.length >= 4 && rNorm.length >= 4 && rNorm.includes(tNorm) && Math.abs(rNorm.length - tNorm.length) <= 4;
+  };
+  const candidates = [], seen = new Set();
+  const push = (hits) => { for (const h of hits) if (h?.imageUrl && !seen.has(h.imageUrl)) { seen.add(h.imageUrl); candidates.push(h); } };
+  push(findBestUserImagesForTask(branch, 8, { mode: 'branches', minScore: 220 }));
+  if (branch !== task) push(findBestUserImagesForTask(task, 8, { mode: 'branches', minScore: 220, explanationKeys: [branch] }));
+  push(findBestUserImagesForTask(task, 3, { mode: 'roots', minScore: 300, explanationKeys: [branch] }).filter(h => isStrongRootMatch(task, h)));
+  return candidates;
+}
+
+async function runSet(name, nouns, lists, seed, examples) {
+  const r = rng(seed);
+  const m = { items: 0, extractHit: 0, chosen: 0, clean: 0, weak: 0, missing: 0, literal: 0,
+    explPresent: 0, explReveals: 0, imgOk: 0, collisions: 0, adjFam: 0,
+    storyEmpty: 0, storyEnum: 0, storyOver: 0, storyBroken: 0, storyAnchorsOk: 0,
+    storyWords: 0, storyTrans: 0, storyInversions: 0, lists: 0, storyLists: 0 };
+  const fails = { extract: [], missing: [], weak: [], literal: [], noExpl: [], story: [] };
+  const nounStats = new Map();
+  const bump = (noun, key) => { const s = nounStats.get(noun) || { total: 0, missing: 0, weak: 0, noExpl: 0 }; s[key]++; nounStats.set(noun, s); };
+  const t0 = performance.now();
+  for (let li = 0; li < lists; li++) {
+    const items = Array.from({ length: 5 }, () => makeTask(r, nouns));
+    const stations = items.map(({ task, expected }) => {
+      const branch = extractTaskBranchKeyword(task) || task;
+      return { task, expected, branch, candidates: candidatesFor(task, branch) };
+    });
+    const assigned = assignAnchorsToList(stations);
+    m.lists++;
+    const titles = assigned.map(a => a.chosen?.title).filter(Boolean);
+    if (new Set(titles).size !== titles.length) m.collisions++;
+    for (let i = 1; i < assigned.length; i++) {
+      const f1 = silhouetteFamilyOf(assigned[i - 1].chosen), f2 = silhouetteFamilyOf(assigned[i].chosen);
+      if (f1 && f1 === f2) m.adjFam++;
+    }
+    assigned.forEach((a, i) => {
+      const st = stations[i]; m.items++;
+      bump(st.expected[0], 'total');
+      if (tokenHit(st.branch, st.expected)) m.extractHit++;
+      else if (fails.extract.length < examples) fails.extract.push(`"${st.task}" branch="${st.branch}" expected=${st.expected.join('/')}`);
+      const n = st.candidates.length;
+      if (!a.chosen || n === 0) { m.missing++; bump(st.expected[0],'missing'); if (fails.missing.length < examples) fails.missing.push(`"${st.task}" branch="${st.branch}"`); }
+      else if (n < 3 || a.weakAnchor) { m.weak++; bump(st.expected[0],'weak'); if (fails.weak.length < examples) fails.weak.push(`"${st.task}" branch="${st.branch}" n=${n} -> ${a.chosen.title}`); }
+      else m.clean++;
+      if (a.chosen) {
+        m.chosen++;
+        if (isLiteralAnchor(a.chosen, `${st.branch} ${st.task}`)) { m.literal++; if (fails.literal.length < examples) fails.literal.push(`"${st.task}" -> ${a.chosen.title}`); }
+        const expl = a.chosen.contextExplanations?.[st.branch] || a.chosen.explanation || '';
+        if (expl) { m.explPresent++; if (tokenHit(expl, st.expected) || tokenHit(expl, [st.branch])) m.explReveals++; }
+        else { bump(st.expected[0],'noExpl'); if (fails.noExpl.length < examples) fails.noExpl.push(`"${st.task}" branch="${st.branch}" -> ${a.chosen.title}`); }
+        if (imageExists(a.chosen)) m.imgOk++;
+      }
+    });
+    const labels = assigned.map(a => a.chosen?.title).filter(Boolean);
+    if (labels.length === 5) {
+      m.storyLists++;
+      const story = authorWeaveStory(labels);
+      if (!story) m.storyEmpty++;
+      else {
+        if (hasEnumerationOnlyStory(story)) { m.storyEnum++; if (fails.story.length < examples) fails.story.push(`ENUM [${labels.join('|')}] "${story}"`); }
+        if (countStoryWords(story) > storyWordBudget(labels)) { m.storyOver++; if (fails.story.length < examples) fails.story.push(`OVER ${countStoryWords(story)}w [${labels.join('|')}] "${story}"`); }
+        if (hasBrokenAnchorName(story)) m.storyBroken++;
+        if (validateStoryAnchors(story, labels)) m.storyAnchorsOk++;
+        m.storyWords += countStoryWords(story);
+        m.storyTrans += countStoryTransformations(story, labels);
+        // order inversions: first-mention positions of short forms
+        const pos = labels.map(l => { const t = l.split(' ')[0]; const idx = story.indexOf(t.replace(/^ה/, '')); return idx; });
+        for (let i = 0; i < 5; i++) for (let j = i + 1; j < 5; j++) if (pos[i] >= 0 && pos[j] >= 0 && pos[i] > pos[j]) m.storyInversions++;
+      }
+    }
+  }
+  const ms = performance.now() - t0;
+  const pc = (x, d) => `${x}/${d} (${(100 * x / Math.max(1, d)).toFixed(1)}%)`;
+  console.log(`\n=== MEGA set ${name}: ${m.lists} lists, ${m.items} items, ${(ms / 1000).toFixed(1)}s (${(ms / m.items).toFixed(1)}ms/item) ===`);
+  console.log(`extraction hit:      ${pc(m.extractHit, m.items)}`);
+  console.log(`clean/weak/missing:  ${pc(m.clean, m.items)} / ${m.weak} / ${m.missing}`);
+  console.log(`literal chosen:      ${pc(m.literal, m.chosen)} (lower better)`);
+  console.log(`explanation present: ${pc(m.explPresent, m.chosen)}  reveals branch: ${pc(m.explReveals, m.chosen)}`);
+  console.log(`image file ok:       ${pc(m.imgOk, m.chosen)}`);
+  console.log(`collisions: ${m.collisions} lists  adjacent silhouette: ${m.adjFam}`);
+  console.log(`story: empty ${m.storyEmpty} enum ${m.storyEnum} over-budget ${m.storyOver} broken ${m.storyBroken} anchors-ok ${pc(m.storyAnchorsOk, m.storyLists)} avgWords ${(m.storyWords / Math.max(1,m.storyLists)).toFixed(2)} trans/list ${(m.storyTrans / Math.max(1,m.storyLists)).toFixed(2)} inversions/list ${(m.storyInversions / Math.max(1,m.storyLists)).toFixed(2)} (full lists ${m.storyLists}/${m.lists})`);
+  const worst = [...nounStats.entries()].filter(([,s]) => s.missing + s.weak > 0)
+    .sort((a,b) => (b[1].missing*2+b[1].weak) - (a[1].missing*2+a[1].weak)).slice(0, 30);
+  console.log('-- worst nouns (missing/weak/noExpl of total):', worst.map(([n,s]) => `${n} ${s.missing}/${s.weak}/${s.noExpl}/${s.total}`).join(' · '));
+  for (const [k, v] of Object.entries(fails)) if (v.length) { console.log(`-- ${k} examples:`); v.forEach(f => console.log('   ', f)); }
+  return m;
+}
+
+await initUserImageRepository();
+const lists = Number((process.argv.find(a => a.startsWith('--lists=')) || '--lists=1000').split('=')[1]);
+const set = (process.argv.find(a => a.startsWith('--set=')) || '--set=both').split('=')[1];
+const examples = Number((process.argv.find(a => a.startsWith('--examples=')) || '--examples=15').split('=')[1]);
+if (set !== 'B') await runSet('A (tuning vocab)', NOUNS_A, lists, 20261222, examples);
+if (set !== 'A' && set !== 'C') await runSet('B (held-out vocab)', NOUNS_B, lists, 987654321, examples);
+if (set === 'C' || set === 'both') await runSet('C (fresh held-out vocab)', NOUNS_C, lists, 555777999, examples);

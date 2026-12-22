@@ -5,7 +5,9 @@
 import os, struct, sys
 root = sys.argv[1] if len(sys.argv) > 1 else 'public/staged_images/pool'
 terms = [b'alamy', b'shutterstock', b'getty', b'dreamstime', b'123rf',
-         b'watermark', b'istock', b'fotolia', b'adobestock', b'depositphotos']
+         b'watermark', b'istock', b'fotolia', b'adobestock', b'adobe stock',
+         b'depositphotos', b'vecteezy', b'freepik', b'pngtree', b'envato',
+         b'rawpixel', b'licensorurl']
 def meta_bytes(p):
     d = open(p, 'rb').read(); out = []
     if d[:2] == b'\xff\xd8':

@@ -46,13 +46,15 @@
 // במסעדה, אוזניות/נעליים לריצה) + שכתוב 10 הסברים קצרים־מדי חושפים.
 // 2026-12-22.14: תיקוני הסבר מהבדיקה החיה 22:46 (בלון/אמא, אפוד/שמן
 // מנוע, ארנב/עשר מילים בספרדית, פופקורן/כרטיסים לחמישי, תיק/מגירה).
-export const ENGINE_VERSION = '2026-12-22.14';
+// 2026-12-22.15: mega harness לילה — חילוץ בלי רעש זמן/דחיפות/אדם,
+// אינדקס הפוך לשליפה, חיבורי ענפים ליומיומי, דחיית 5 תמונות סטוק.
+export const ENGINE_VERSION = '2026-12-22.15';
 
 // חתימת מקורות המנוע (orchestrator/theAuthor/candidateDiversity/
 // userImageRepository/seed/rejectedImages). שער מבני
 // (tests/tester-structural.mjs, רץ ב-prebuild) מחשב hash מהקבצים
 // ונכשל אם השתנו בלי bump של ENGINE_VERSION + עדכון החתימה כאן.
-export const ENGINE_SOURCE_HASH = '1d22cfefafa1288cefc05245690fd7387736069a0c391074199e61d519239bb4';
+export const ENGINE_SOURCE_HASH = 'eba32a17fc4d4c3fd7c053dd6d58976e6d3c3c3d7c54797d0cceaf0a4b194044';
 
 // גרסת מוצר אחת לכל התצוגות (כותרת, תחתית, מסכים) — לא מספרים קשיחים מפוזרים.
 export const APP_VERSION = '7.0';

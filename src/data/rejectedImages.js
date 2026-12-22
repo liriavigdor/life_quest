@@ -1074,6 +1074,46 @@ export const AUDITED_REJECTED_POOL = [
     "rejectionReason": "תמונה שחורה לגמרי, כל הפיקסלים 0 (סריקה חזותית 2026-12-22)",
     "branches": [],
     "rejectedAt": "2026-12-22"
+  },
+  {
+    "id": "rejected:item_174_שלט_עצור__מתומן_אדום___מסמל.jpg",
+    "name": "item_174_שלט_עצור__מתומן_אדום___מסמל.jpg",
+    "imageUrl": "/staged_images/pool/item_174_שלט_עצור__מתומן_אדום___מסמל.jpg",
+    "rejectionReason": "מטא-דאטה של מאגר סטוק בקובץ (Adobe Stock, סריקה מורחבת 2026-12-22 לילה) — מקור/רישיון לא מאומת",
+    "branches": [],
+    "rejectedAt": "2026-12-22"
+  },
+  {
+    "id": "rejected:item_186_טביעת_אצבע_שחורה__דיו___מסמלת.jpg",
+    "name": "item_186_טביעת_אצבע_שחורה__דיו___מסמלת.jpg",
+    "imageUrl": "/staged_images/pool/item_186_טביעת_אצבע_שחורה__דיו___מסמלת.jpg",
+    "rejectionReason": "מטא-דאטה של מאגר סטוק בקובץ (Adobe Stock, סריקה מורחבת 2026-12-22 לילה) — מקור/רישיון לא מאומת",
+    "branches": [],
+    "rejectedAt": "2026-12-22"
+  },
+  {
+    "id": "rejected:item_237_ריקשה_ממונעת.jpg",
+    "name": "item_237_ריקשה_ממונעת.jpg",
+    "imageUrl": "/staged_images/pool/item_237_ריקשה_ממונעת.jpg",
+    "rejectionReason": "מטא-דאטה של מאגר סטוק בקובץ (Adobe Stock, סריקה מורחבת 2026-12-22 לילה) — מקור/רישיון לא מאומת",
+    "branches": [],
+    "rejectedAt": "2026-12-22"
+  },
+  {
+    "id": "rejected:item_276_דבורה.jpg",
+    "name": "item_276_דבורה.jpg",
+    "imageUrl": "/staged_images/pool/item_276_דבורה.jpg",
+    "rejectionReason": "מטא-דאטה של מאגר סטוק בקובץ (Vecteezy, סריקה מורחבת 2026-12-22 לילה) — מקור/רישיון לא מאומת",
+    "branches": [],
+    "rejectedAt": "2026-12-22"
+  },
+  {
+    "id": "rejected:item_496_סמל_המיחזור__שלושה_חצים_ירוקים_בלולאה_.jpg",
+    "name": "item_496_סמל_המיחזור__שלושה_חצים_ירוקים_בלולאה_.jpg",
+    "imageUrl": "/staged_images/pool/item_496_סמל_המיחזור__שלושה_חצים_ירוקים_בלולאה_.jpg",
+    "rejectionReason": "מטא-דאטה של מאגר סטוק בקובץ (Vecteezy, סריקה מורחבת 2026-12-22 לילה) — מקור/רישיון לא מאומת",
+    "branches": [],
+    "rejectedAt": "2026-12-22"
   }
 ];
 
