@@ -38,7 +38,7 @@ import { logSessionEvent } from '../utils/sessionLogger';
 import { subscribeToUserImages, findUserImageByKeyword } from '../utils/userImageRepository';
 // (Legacy get5MnemonicAssociationsForTask removed to prevent destructive overwriting of curated stations)
 import { generateDynamicFallbackCard } from '../utils/fallbackCard';
-import { authorWeaveStory } from '../utils/theAuthorStoryEngine';
+import { authorWeaveStory, hasEnumerationOnlyStory, hasBrokenAnchorName } from '../utils/theAuthorStoryEngine';
 import { processTaskListChronologically, revealingExplanation } from '../utils/mnemonicPipelineOrchestrator';
 import { isLiteralAnchor } from '../utils/candidateDiversity.js';
 import { isRejectedImageUrl } from '../data/rejectedImages.js';
@@ -547,7 +547,10 @@ export function StardewInstitutionComplex({
     }
     // אם הרשימה הגיעה זה עתה מצינור הסינרגיה עם סיפור שנארג במיוחד עבורה, משתמשים בו מיד
     const prewoven = activePracticeStations[0]?.grandFinaleStory;
-    if (prewoven && activePracticeStations[0]?._engineVersion === ENGINE_VERSION && activePracticeStations[0]?._storySignature === anchorSignature) {
+    // סיפור prewoven לא עוקף את שער המנייה/שם־שבור רק כי הגיע מהצינור:
+    // סיפור Gemini ישן עם מניית־עם לא יוצג שוב (2026-12-22 לילה).
+    if (prewoven && !hasEnumerationOnlyStory(prewoven) && !hasBrokenAnchorName(prewoven)
+      && activePracticeStations[0]?._engineVersion === ENGINE_VERSION && activePracticeStations[0]?._storySignature === anchorSignature) {
       setAiPalaceStory(prewoven);
       return;
     }
