@@ -287,34 +287,3 @@ export function parseUserStory(text) {
   };
 }
 
-export async function searchOnlineIconAssets(keyword, color = '#f59e0b', limit = 8) {
-  if (!keyword) return [];
-
-  const cleanKey = encodeURIComponent(keyword.trim().toLowerCase());
-  const url = `https://api.iconify.design/search?query=${cleanKey}&limit=${limit}`;
-
-  try {
-    const res = await fetch(url, { method: 'GET', headers: { 'Accept': 'application/json' } });
-    if (!res.ok) throw new Error(`Iconify search error ${res.status}`);
-    const data = await res.json();
-
-    if (!data || !Array.isArray(data.icons) || data.icons.length === 0) {
-      return [];
-    }
-
-    const encodedCol = encodeURIComponent(color);
-    return data.icons.map(iconId => {
-      const [prefix, name] = iconId.split(':');
-      return {
-        id: iconId,
-        prefix,
-        name,
-        // Pass color so the SVG is rendered in vibrant color, NOT black!
-        svgUrl: `https://api.iconify.design/${prefix}/${name}.svg?color=${encodedCol}`
-      };
-    });
-  } catch (err) {
-    console.warn('Online icon search warning:', err.message);
-    return [];
-  }
-}

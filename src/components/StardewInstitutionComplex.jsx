@@ -41,7 +41,6 @@ import { generateDynamicFallbackCard } from '../utils/fallbackCard';
 import { authorWeaveStory } from '../utils/theAuthorStoryEngine';
 import { processTaskListChronologically } from '../utils/mnemonicPipelineOrchestrator';
 import { APP_VERSION, ENGINE_VERSION, loadPracticeStations, savePracticeStations, stripDerivedStationFields } from '../utils/engineVersion.js';
-import { drawLociCharacterMetamorphosis, lociParticles } from '../utils/lociCharacterTransformation';
 import { LOCI_DOOR_STAGES, LOCI_WORK_PRACTICE_ITEMS } from '../data/lociPracticeData';
 import { DepositModal } from './DepositModal';
 import { PhotoFrameModal } from './PhotoFrameModal';

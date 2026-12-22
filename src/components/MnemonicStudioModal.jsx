@@ -40,13 +40,9 @@ import {
   subscribeToCloudStatus,
   getDiscardedStagedSet
 } from '../utils/userImageRepository';
-import { THEMATIC_DOMAINS } from '../data/mnemonicAssociativeCatalog';
-import { RapidFilingDesk } from './RapidFilingDesk';
 import { BulkImageCurationDesk } from './BulkImageCurationDesk';
 import { CreationStudioDesk } from './CreationStudioDesk';
 import { STAGED_IMAGES_POOL } from '../data/stagedImagesPool';
-import { AuditedMnemonicPoolView } from './AuditedMnemonicPoolView';
-import { AUDITED_VERIFIED_POOL, AUDITED_REJECTED_POOL } from '../data/auditedImagesPool';
 import { VisualSearchExperimentDesk } from './VisualSearchExperimentDesk';
 import { resolveImageUrl } from '../utils/imageUrl.js';
 

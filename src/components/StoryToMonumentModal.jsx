@@ -16,7 +16,7 @@ import {
   Sun,
   Moon
 } from 'lucide-react';
-import { parseUserStory, searchOnlineIconAssets } from '../utils/storyParser';
+import { parseUserStory } from '../utils/storyParser';
 import { drawStoryDiorama } from '../utils/storyDioramaRenderer';
 import { sounds } from '../utils/sound';
 import { resolveImageUrl } from '../utils/imageUrl.js';

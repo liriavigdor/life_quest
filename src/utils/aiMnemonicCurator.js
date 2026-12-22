@@ -5,8 +5,7 @@
  * אריגת סיפורים קוהרנטיים ולולאת משוב ולימוד עצמי (👍 / 👎) לשיפור איכות האסוציאציות בזמן אמת.
  */
 
-import { findMnemonicAssetByKeyword, calculateMatchScore } from '../data/mnemonicAssociativeCatalog.js';
-import { findUserImageByKeyword, hebrewWordMatches, isAssociationDisliked } from './userImageRepository.js';
+import { isAssociationDisliked } from './userImageRepository.js';
 import { generateDynamicFallbackCard } from './fallbackCard.js';
 import { STAGED_IMAGES_POOL } from '../data/stagedImagesPool.js';
 import { isRejectedImageUrl } from '../data/rejectedImages.js';
@@ -155,220 +154,11 @@ export const HEBREW_TO_COMMONS_QUERY_MAP = {
   'יהלום': { primary: 'sparkling cut diamond gemstone facet', secondary: 'brilliant clear diamond crystal jewelry' }
 };
 
-// Concept to high-impact visual search terms & English mappings for optimal imagery
-const CONCEPT_VISUAL_MAP = {
-  'שחות': { query: 'swimming pool blue water', anchor: 'בריכת שחייה', emoji: '🏊' },
-  'לשחות': { query: 'swimming pool blue water', anchor: 'בריכת שחייה', emoji: '🏊' },
-  'שחייה': { query: 'swimming pool blue water', anchor: 'בריכת שחייה', emoji: '🏊' },
-  'בריכה': { query: 'swimming pool clear water', anchor: 'בריכת שחייה', emoji: '🏊' },
-  'משקפת': { query: 'swimming goggles pool', anchor: 'משקפת שחייה', emoji: '🥽' },
-  'קריוקי': { query: 'karaoke microphone stage', anchor: 'מיקרופון קריוקי', emoji: '🎤' },
-  'לכתוב': { query: 'handwritten letter envelope', anchor: 'מכתב ומעטפה', emoji: '✉️' },
-  'שוקולית': { query: 'chocolate milk drink powder', anchor: 'קופסת שוקולית', emoji: '🍫' },
-  'נהיגה': { query: 'driving student learning car', anchor: 'רכב לימוד נהיגה', emoji: '🚗' },
-  'חלב': { query: 'milk glass carton', anchor: 'כוס חלב רעננה', emoji: '🥛' },
-  'לחם': { query: 'fresh bread loaf', anchor: 'כיכר לחם חמה', emoji: '🍞' },
-  'ביצים': { query: 'chicken eggs carton', anchor: 'תבנית ביצים', emoji: '🥚' },
-  'קפה': { query: 'espresso coffee cup', anchor: 'ספל קפה מהביל', emoji: '☕' },
-  'נורה': { query: 'incandescent light bulb glowing', anchor: 'נורת להט זוהרת', emoji: '💡' },
-  'מזגן': { query: 'air conditioner unit cool', anchor: 'שלט ומזגן קפוא', emoji: '❄️' },
-  'מכונית': { query: 'modern car vehicle', anchor: 'מכונית נוצצת', emoji: '🚗' },
-  'רכב': { query: 'modern automobile', anchor: 'רכב מוכן לנסיעה', emoji: '🚗' },
-  'פנצ\'ר': { query: 'car tire puncture wheel', anchor: 'צמיג וג\'ק לרכב', emoji: '🛞' },
-  'צמיג': { query: 'car tire rubber', anchor: 'צמיג חדש', emoji: '🛞' },
-  'סוללה': { query: 'batteries aa pack power', anchor: 'סוללות אנרגיה', emoji: '🔋' },
-  'סוללות': { query: 'batteries power', anchor: 'סוללות אנרגיה', emoji: '🔋' },
-  'מטען': { query: 'smartphone charger cable', anchor: 'מטען וכבל חשמל', emoji: '🔌' },
-  'תרופות': { query: 'medicine pills pharmacy blister', anchor: 'חפיסת תרופות', emoji: '💊' },
-  'תרופה': { query: 'medicine pills', anchor: 'כדור תרופה', emoji: '💊' },
-  'פגישה': { query: 'handshake deal business meeting', anchor: 'לחיצת ידיים', emoji: '🤝' },
-  'מפגש': { query: 'handshake business meeting', anchor: 'לחיצת ידיים', emoji: '🤝' },
-  'לחיצת ידיים': { query: 'handshake deal agreement', anchor: 'לחיצת ידיים', emoji: '🤝' },
-  'שיחה': { query: 'vintage telephone call speaking', anchor: 'שיחת טלפון', emoji: '📞' },
-  'טלפון': { query: 'vintage telephone call', anchor: 'טלפון', emoji: '☎️' },
-  'קרח': { query: 'inuit igloo snow arctic', anchor: 'אסקימואי על הקרח', emoji: '❄️' },
-  'שלג': { query: 'inuit igloo snow winter', anchor: 'אסקימואי בשלג', emoji: '❄️' },
-  'טיפול שיניים': { query: 'dracula bela lugosi vampire teeth', anchor: 'דרקולה', emoji: '🧛' },
-  'רופא שיניים': { query: 'dracula bela lugosi vampire teeth', anchor: 'דרקולה', emoji: '🧛' },
-  'משקפיים': { query: 'nerd glasses horn rimmed', anchor: 'חנון עם משקפיים', emoji: '👓' },
-  'משקפי ראייה': { query: 'nerd glasses eyeglasses', anchor: 'חנון עם משקפיים', emoji: '👓' },
-  'כושר': { query: 'arnold schwarzenegger bodybuilding weights', anchor: 'שוורצנגר באימון', emoji: '🏋️' },
-  'סתימה': { query: 'super mario plumber pipe wrench', anchor: 'סופר מריו עם מפתח שוודי', emoji: '🔧' },
-  'תספורת': { query: 'sonic the hedgehog hair spikes', anchor: 'סוניק קוצים', emoji: '🦔' },
-  'חשמל': { query: 'pikachu electric spark lightning', anchor: 'פיקאצ\'ו', emoji: '⚡' },
-  'חשבון': { query: 'money bag bank wealth cash', anchor: 'שק כסף', emoji: '💰' },
-  'בית חולים': { query: 'medical stethoscope doctor hospital', anchor: 'סטטוסקופ ורופא', emoji: '🩺' },
-  'דרקון': { query: 'Dragon fire statue Wawel', anchor: 'דרקון יורק אש', emoji: '🐉' },
-  'דרקונים': { query: 'Dragon fire statue Wawel', anchor: 'דרקון יורק אש', emoji: '🐉' },
-  'אימון': { query: 'gym dumbbells weights fitness', anchor: 'משקולות אימון', emoji: '🏋️' },
-  // Cognitive Mnemonic Leaps (Active Recall Anchors - Desirable Difficulty)
-  'אסיפה': { query: 'parents teacher conference classroom', anchor: 'אסיפת הורים (הורים ומורה בכיתה)', emoji: '👨‍👩‍👧', directUrl: 'https://images.unsplash.com/photo-1577896851231-70ef18881754?w=800&auto=format&fit=crop' },
-  'אסיפת': { query: 'parents teacher conference classroom', anchor: 'אסיפת הורים (הורים ומורה בכיתה)', emoji: '👨‍👩‍👧', directUrl: 'https://images.unsplash.com/photo-1577896851231-70ef18881754?w=800&auto=format&fit=crop' },
-  'הורים': { query: 'happy family parents with child', anchor: 'משפחה והורים מחבקים ילד', emoji: '👨‍👩‍👦', directUrl: 'https://images.unsplash.com/photo-1491438590914-bc09fcaaf77a?w=800&auto=format&fit=crop' },
-  'מדים': { query: 'soldier military uniform camouflage', anchor: 'חייל במדי צבא', emoji: '🪖', directUrl: 'https://images.unsplash.com/photo-1541872703-74c5e44368f9?w=800&auto=format&fit=crop' },
-  'מדי': { query: 'soldier military uniform camouflage', anchor: 'חייל במדי צבא', emoji: '🪖', directUrl: 'https://images.unsplash.com/photo-1541872703-74c5e44368f9?w=800&auto=format&fit=crop' },
-  'מצנח': { query: 'skydiver parachute open sky jumping', anchor: 'צנחן עם מצנח פתוח בשמיים', emoji: '🪂', directUrl: 'https://images.unsplash.com/photo-1521673845961-d646698fb01e?w=800&auto=format&fit=crop' },
-  'צניחה': { query: 'skydiver parachute open sky jumping', anchor: 'צנחן עם מצנח פתוח בשמיים', emoji: '🪂', directUrl: 'https://images.unsplash.com/photo-1521673845961-d646698fb01e?w=800&auto=format&fit=crop' },
-  'כנס': { query: 'conference audience lecture hall', anchor: 'אולם כנסים והרצאה', emoji: '🏛️', directUrl: 'https://images.unsplash.com/photo-1505373877841-8d25f7d46678?w=800&auto=format&fit=crop' },
-  'ישיבה': { query: 'business boardroom conference meeting', anchor: 'ישיבת צוות במשרד', emoji: '💼', directUrl: 'https://images.unsplash.com/photo-1517245386807-bb43f82c33c4?w=800&auto=format&fit=crop' },
-  'חופשה': { query: 'tropical beach palm trees ocean', anchor: 'חוף ים טרופי', emoji: '🏖️', directUrl: 'https://images.unsplash.com/photo-1507525428034-b723cf961d3e?w=800&auto=format&fit=crop' },
-  'טיסה': { query: 'passenger airplane taking off sky', anchor: 'מטוס נוסעים בשמיים', emoji: '✈️', directUrl: 'https://images.unsplash.com/photo-1436491865332-7a61a109cc05?w=800&auto=format&fit=crop' },
-  'בלון': { query: 'clown holding balloons', anchor: 'ליצן עם בלונים', emoji: '🤡' },
-  'בלונים': { query: 'clown holding balloons', anchor: 'ליצן עם בלונים', emoji: '🤡' },
-  'יד': { query: 'boxer boxing gloves athlete', anchor: 'כפפות אגרוף', emoji: '🥊' },
-  'ידיים': { query: 'boxer boxing gloves athlete', anchor: 'כפפות אגרוף', emoji: '🥊' },
-  'שמאל': { query: 'traffic police officer direction', anchor: 'שוטר תנועה (פנייה שמאלה)', emoji: '👮' },
-  'שמאלה': { query: 'traffic police officer direction', anchor: 'שוטר תנועה (פנייה שמאלה)', emoji: '👮' },
-  'פנויה': { query: 'yellow taxi cab city', anchor: 'מונית צהובה', emoji: '🚕' },
-  'פנוי': { query: 'yellow taxi cab city', anchor: 'מונית צהובה', emoji: '🚕' },
-  'ימין': { query: 'soldier saluting hand uniform', anchor: 'חייל מצדיע (ביד ימין)', emoji: '🫡' },
-  'ימינה': { query: 'soldier saluting hand uniform', anchor: 'חייל מצדיע (ביד ימין)', emoji: '🫡' },
-  'מצחיק': { query: 'mr bean comedy rowan atkinson', anchor: 'מר בין', emoji: '😂' },
-  'צחוק': { query: 'mr bean comedy rowan atkinson', anchor: 'מר בין', emoji: '😂' },
-  'בדיחה': { query: 'mr bean comedy rowan atkinson', anchor: 'מר בין', emoji: '😂' },
-  'הומור': { query: 'charlie chaplin comedy', anchor: 'צ\'רלי צ\'פלין', emoji: '🎩' },
-  'עצוב': { query: 'crying baby infant tears', anchor: 'תינוק בוכה', emoji: '😢' },
-  'בכי': { query: 'crying baby infant tears', anchor: 'תינוק בוכה', emoji: '😢' },
-  'כועס': { query: 'the incredible hulk angry green', anchor: 'הענק הירוק (האלק)', emoji: '😡' },
-  'עצבים': { query: 'the incredible hulk angry green', anchor: 'הענק הירוק (האלק)', emoji: '😡' },
-  'חכם': { query: 'albert einstein tongue genius', anchor: 'אלברט איינשטיין', emoji: '🧠' },
-  'גאון': { query: 'albert einstein tongue genius', anchor: 'אלברט איינשטיין', emoji: '🧠' },
-  'מהיר': { query: 'formula 1 racing car speed', anchor: 'רכב פורמולה 1', emoji: '🏎️' },
-  'זריז': { query: 'formula 1 racing car speed', anchor: 'רכב פורמולה 1', emoji: '🏎️' },
-  'איטי': { query: 'giant tortoise sea turtle walking', anchor: 'צב ענק', emoji: '🐢' },
-  'לאט': { query: 'giant tortoise sea turtle walking', anchor: 'צב ענק', emoji: '🐢' },
-  'עשיר': { query: 'treasure chest gold coins wealth', anchor: 'שק כסף וזהב', emoji: '💰' },
-  'חזק': { query: 'arnold schwarzenegger bodybuilding weights', anchor: 'ארנולד שוורצנגר', emoji: '💪' },
-  'מפחיד': { query: 'spooky halloween ghost costume', anchor: 'רוח רפאים', emoji: '👻' },
-  'חם': { query: 'golden desert dunes hot sun', anchor: 'מדבר ושמש לוהטת', emoji: '☀️' },
-  'קר': { query: 'inuit igloo snow arctic', anchor: 'אסקימואי באיגלו', emoji: '❄️' },
-  'ישן': { query: 'sleeping giant panda tree branch', anchor: 'דובי פנדה ישן', emoji: '🐼' },
-  'עייף': { query: 'sleeping giant panda tree branch', anchor: 'דובי פנדה ישן', emoji: '🥱' },
-  'נקי': { query: 'cinderella cleaning vintage illustration', anchor: 'סינדרלה עם מטאטא', emoji: '✨' },
-  'טעים': { query: 'italian chef holding pizza pie', anchor: 'שף איטלקי ופיצה', emoji: '🍕' },
-  'מסוכן': { query: 'danger skull crossbones warning sign', anchor: 'שלט סכנה וגולגולת', emoji: '⚠️' }
-};
-
-/**
- * Resolve high-yield English search queries for any Hebrew term
- */
-export function resolveEnglishMnemonicQueries(rawHebrew = '') {
-  let clean = String(rawHebrew || '').trim();
-  clean = clean.replace(/עוגן\s*מומלץ:?/g, '').split(/[—–-]/)[0].trim();
-  clean = clean.replace(/\([^)]*\)/g, '').trim();
-  if (!clean) return { primary: '', secondary: '' };
-
-  // 1. Direct match in dictionary
-  for (const [kw, queries] of Object.entries(HEBREW_TO_COMMONS_QUERY_MAP)) {
-    if (clean === kw || clean.includes(kw)) {
-      return queries;
-    }
-  }
-
-  // 2. Check concept visual map
-  for (const [kw, meta] of Object.entries(CONCEPT_VISUAL_MAP)) {
-    if (clean === kw || clean.includes(kw)) {
-      return { primary: meta.query, secondary: `${meta.query} illustration` };
-    }
-  }
-
-  // 3. Fallback: derive from local pool themes/IDs (with precise Hebrew token matching, not substring includes)
-  const matchedInPool = STAGED_IMAGES_POOL.find(p => 
-    hebrewWordMatches(clean, p.name_he || p.name || p.suggestedName) || 
-    p.associations?.some(a => hebrewWordMatches(clean, a))
-  );
-
-  if (matchedInPool && matchedInPool.id) {
-    const englishName = matchedInPool.id.replace(/_/g, ' ');
-    return {
-      primary: `${englishName} iconic photo`,
-      secondary: `${englishName} colorful illustration`
-    };
-  }
-
-  return {
-    primary: `${clean}`,
-    secondary: `${clean} illustration`
-  };
-}
-
-/**
- * Fetch a high-quality free cultural/associative image from Wikimedia Commons API
- */
-export async function fetchCommonsMnemonicImage(query) {
-  if (!query) return null;
-  // STRICT BAN: Never query Commons with Hebrew letters!
-  if (/[\u0590-\u05FF]/.test(query)) {
-    return null;
-  }
-  try {
-    const cleanQ = String(query).replace(/[^\w\s-]/g, '').trim();
-    if (!cleanQ || cleanQ.length < 3) return null;
-
-    async function queryCommons(searchTerm) {
-      const url = `https://commons.wikimedia.org/w/api.php?action=query&generator=search&gsrsearch=${encodeURIComponent(searchTerm)}&gsrnamespace=6&gsrlimit=8&prop=pageimages&pithumbsize=800&format=json&origin=*`;
-      const res = await fetch(url);
-      if (!res.ok) return null;
-      const data = await res.json();
-      const pages = data.query?.pages;
-      if (!pages) return null;
-
-      const urls = Object.values(pages)
-        .map(p => p.thumbnail?.source)
-        .filter(u => {
-          if (!u) return false;
-          const low = u.toLowerCase();
-          return (
-            !low.includes('.svg') && 
-            !low.includes('.pdf') && 
-            !low.includes('.webm') && 
-            !low.includes('microscope') &&
-            !low.includes('page_') &&
-            !low.includes('page1-') &&
-            !low.includes('ia_') &&
-            !low.includes('scan') &&
-            !low.includes('document') &&
-            !low.includes('text')
-          );
-        });
-
-      return urls[0] || null;
-    }
-
-    // Try primary clean query
-    let result = await queryCommons(cleanQ);
-    if (result) return result;
-
-    // If multi-word query yielded nothing, try first 2 words and last 2 words
-    const words = cleanQ.split(/\s+/).filter(w => w.length > 2);
-    if (words.length > 2) {
-      const firstTwo = words.slice(0, 2).join(' ');
-      result = await queryCommons(firstTwo);
-      if (result) return result;
-
-      const lastTwo = words.slice(-2).join(' ');
-      result = await queryCommons(lastTwo);
-      if (result) return result;
-    }
-
-    return null;
-  } catch (err) {
-    console.warn('Wikimedia Commons search failed:', err);
-    return null;
-  }
-}
-
 /**
  * AI Cognitive Derivation:
  * Given any freeform user text, resolves the most salient visual feature
  * and finds/fetches a verified associative image.
  */
-export async function curateSingleItemWithAi(itemText = '') {
-  const clean = String(itemText || '').trim();
-  if (!clean) return null;
-  const synergy = await processTaskListWithSynergy([clean]);
-  return synergy?.stations?.[0] || null;
-}
 
 /**
  * Curate and elevate an entire list with autonomous AI verification
@@ -447,21 +237,6 @@ export function recordMnemonicFeedback({
   }
 
   return record;
-}
-
-/**
- * Get current feedback status for an item
- */
-export function getMnemonicItemFeedback(itemTitle = '', associationWord = '') {
-  try {
-    const ratingsRaw = safeGetItem(RATINGS_MAP_KEY);
-    if (!ratingsRaw) return null;
-    const ratings = JSON.parse(ratingsRaw);
-    const key = `${String(itemTitle).trim()}__${String(associationWord).trim()}`;
-    return ratings[key] || null;
-  } catch (_) {
-    return null;
-  }
 }
 
 /**
@@ -605,10 +380,7 @@ export async function regenerateAlternativeMnemonicImage(itemTitle = '', current
 }
 
 export default {
-  curateSingleItemWithAi,
   curateListWithAi,
-  fetchCommonsMnemonicImage,
   regenerateAlternativeMnemonicImage,
-  recordMnemonicFeedback,
-  getMnemonicItemFeedback
+  recordMnemonicFeedback
 };

@@ -6,11 +6,7 @@ import { processTaskListChronologically } from '../utils/mnemonicPipelineOrchest
 import { parseTaskList } from '../utils/parseTaskList.js';
 import { startSessionLog } from '../utils/sessionLogger';
 import { curateListWithAi } from '../utils/aiMnemonicCurator';
-import { 
-  setGeminiApiKey, 
-  hasGeminiApiKey, 
-  curateListWithLiveGemini 
-} from '../utils/geminiLiveEngine';
+import { setGeminiApiKey, hasGeminiApiKey } from '../utils/geminiLiveEngine';
 
 export function QuickListInputModal({
   isOpen,

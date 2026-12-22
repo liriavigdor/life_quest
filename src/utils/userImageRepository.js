@@ -15,7 +15,6 @@ import {
 } from 'firebase/firestore';
 import { CURATED_USER_REPOSITORY_SEED, DISCARDED_STAGED_IDS } from '../data/curatedUserRepositorySeed.js';
 import { isRejectedImageUrl } from '../data/rejectedImages.js';
-import { getAssociativeLeapBridges } from './associativeLeapGraph.js';
 import { getHebrewSynonyms } from './hebrewSynonymThesaurus.js';
 import { areHebrewWordsLinguisticallyLinked } from './hebrewLinguisticsEngine.js';
 import { diversifyCandidates } from './candidateDiversity.js';

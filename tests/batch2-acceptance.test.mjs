@@ -79,10 +79,10 @@ for (const [task, , expectTitlePart] of metaphor) {
   }
 }
 
-// Prompt guards: revealing-explanation rule present in both Gemini prompts + vision auditor
-const vision = readFileSync(new URL('../src/utils/geminiVisionAuditor.js', import.meta.url), 'utf8');
+// Prompt guards: revealing-explanation rule present in the live Gemini prompts.
+// (בדיקת פרומפט ה-vision auditor הוסרה בניקוי 2026-12-22 — auditImageWithGeminiVision
+// נמחקה כקוד מת; ביקורת הראייה החיה רצה בשרת בתוך /api/ingest-image.)
 check('prompt: explanation-as-revelation in orchestrator', (orch.match(/הסבר כחשיפה/g) || []).length >= 2);
-check('prompt: bridge rule in vision auditor', vision.includes('חוק הגשר') && vision.includes('explanationQuality'));
 check('prompt: silhouette diversity in orchestrator', orch.includes('גיוון סילואטה'));
 
 console.log(failures ? `\n${failures} FAILURES` : '\nALL BATCH2 CHECKS PASS');

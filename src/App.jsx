@@ -59,6 +59,7 @@ import {
   saveVillagesRegistry
 } from './data/villages';
 import { VILLAGE_TEMPLATES } from './data/villageTemplates';
+import { INSTITUTIONS_CONFIG } from './data/institutions';
 import { WorldRealmMapModal } from './components/WorldRealmMapModal';
 import { VillageTemplatesModal } from './components/VillageTemplatesModal';
 import { VillageQuickQuizModal } from './components/VillageQuickQuizModal';

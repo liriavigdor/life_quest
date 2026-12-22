@@ -4,12 +4,12 @@
 // הדחייה היא לפי imageUrl (שם קובץ), לא לפי id של עוגן — עוגן שהוחלפה
 // תמונתו בחלופה מורשית ממשיך להיבחר עם התמונה החדשה.
 // נאכף בכל נתיב בחירה חי: mergeCuratedSeedIntoList, findBestUserImagesForTask,
-// orchestrator (כל דחיפת מועמד + תחנות סופיות), geminiLiveEngine, aiMnemonicCurator,
+// orchestrator (כל דחיפת מועמד + תחנות סופיות), aiMnemonicCurator,
 // webImageSearch, candidateDiversity, saveUserImage/approve, תחנות שמורות.
 // שורש הכשל 2026-12-22: סימן מים יכול לחיות בפיקסלים בלבד (מטא-דאטה נוקה
 // בהמרת WebP) — סריקת מטא-דאטה לא מספיקה, נדרשת גם סריקה חזותית.
-// auditedImagesPool מייצא מחדש את AUDITED_REJECTED_POOL מכאן (כדי שהמסלול
-// החי לא ייבא את כל מאגר המאומתות). סריקה: scripts/scan_image_metadata.py
+// auditedImagesPool נמחק בניקוי 2026-12-22; זהו המקור היחיד לרשימת הדחייה.
+// סריקה: scripts/scan_image_metadata.py
 export const AUDITED_REJECTED_POOL = [
   {
     "id": "rejected:african_lion_male_mane.jpg",

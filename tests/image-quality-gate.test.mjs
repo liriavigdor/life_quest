@@ -6,7 +6,6 @@
 // (4) החלופות המורשות קיימות על הדיסק והעוגנים מצביעים עליהן.
 import { existsSync, readFileSync } from 'node:fs';
 import { AUDITED_REJECTED_POOL, isRejectedImageUrl } from '../src/data/rejectedImages.js';
-import { AUDITED_REJECTED_POOL as REJECTED_REEXPORT } from '../src/data/auditedImagesPool.js';
 import { CURATED_USER_REPOSITORY_SEED } from '../src/data/curatedUserRepositorySeed.js';
 import { filterGateClean, isGateCleanImageUrl } from '../src/data/rejectedImages.js';
 import { assignAnchorsToList, diversifyCandidates } from '../src/utils/candidateDiversity.js';
@@ -19,7 +18,6 @@ const check = (name, ok) => {
 };
 
 check('rejected pool non-empty', AUDITED_REJECTED_POOL.length > 100);
-check('auditedImagesPool re-exports rejected pool', REJECTED_REEXPORT === AUDITED_REJECTED_POOL);
 
 for (const bad of [
   '/staged_images/pool/farm_cow_v2.jpg',          // alamy watermark
@@ -63,7 +61,7 @@ check('gate wired into approveAndSave', /isRejectedImageUrl\(imageUrl\)\) return
 // שער בכל נתיב בחירה חי — לא רק seed/selection
 for (const [file, label] of [
   ['../src/utils/mnemonicPipelineOrchestrator.js', 'orchestrator'],
-  ['../src/utils/geminiLiveEngine.js', 'geminiLiveEngine'],
+  // geminiLiveEngine הוסר בניקוי 2026-12-22 — curateListWithLiveGemini נמחקה כקוד מת
   ['../src/utils/aiMnemonicCurator.js', 'aiMnemonicCurator'],
   ['../src/utils/webImageSearch.js', 'webImageSearch'],
   ['../src/utils/candidateDiversity.js', 'candidateDiversity'],

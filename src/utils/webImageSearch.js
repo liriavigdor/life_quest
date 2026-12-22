@@ -172,15 +172,6 @@ export async function searchPopularWebImages(query, limit = 5, englishQuery = ''
   return images;
 }
 
-/**
- * מחזיר את התמונה המובילה
- */
-export async function searchTopPopularWebImage(query) {
-  const list = await searchPopularWebImages(query, 1);
-  return list[0] || null;
-}
-
 export default {
-  searchPopularWebImages,
-  searchTopPopularWebImage
+  searchPopularWebImages
 };
