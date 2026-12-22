@@ -785,11 +785,11 @@ export function hasEnumerationOnlyStory(story = '') {
     if (commaAt === -1) return false;
     const head = sentence.slice(0, commaAt);
     const headTokens = head.split(/\s+/).filter(Boolean);
-    const verbAt = headTokens.findIndex(t => TRANSITIVE_VERBS.has(t));
+    const verbAt = headTokens.findIndex(t => TRANSITIVE_VERBS.has(t) || PREP_VERBS.has(t));
     if (verbAt === -1) return false;
     if (headTokens.some(t => /^(עם|על|ליד|בתוך|אל|מן)$/.test(t))) return false;
-    if (PREP_VERBS.has(headTokens[verbAt])
-      && /^[בלמ]/.test(headTokens[verbAt + 1] || '')) return false;
+    // גם אחרי פועל־כלי ב־ ("השתמשתי במפתח, הבלון, הרישיון והחוט
+    // על הקולב") זנב מיודע של 3+ הוא מנייה, לא סיטואציה.
     const tail = sentence.slice(commaAt + 1);
     const relationAt = tail.search(/\s(?:על|ליד|עם|בתוך)\s|\sב[א-ת]{2,}(?:\s|$)/);
     const listPart = relationAt === -1 ? tail : tail.slice(0, relationAt);
@@ -1159,7 +1159,7 @@ function buildScene(nodes, objectForm = 'definite') {
           placed = placed.slice(0, -1);
           relation = `על ${definite(placementStage.min)}`;
         }
-        if (mainDirectObject && !placementVerb && !wornPhrases.length) {
+        if (!placementVerb && !wornPhrases.length) {
           // גודל הרשימה המיודעת אחרי הפסיק: עם יחס־במה כל placed
           // ברשימה; בלי יחס האחרון הוא הבמה והשאר עליו.
           const MATERIAL_REGEX = /חוט|רצועה|שרשרת|חבל|סרט|דבק|מברג|פטיש|מספריים|מפתח|כפית|מזלג/;

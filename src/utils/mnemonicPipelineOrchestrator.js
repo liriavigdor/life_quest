@@ -1745,12 +1745,16 @@ export async function processTaskListChronologically(rawItems = [], {
     const taskText = cleanList[idx];
     const taskLemmas = batchLemmasMap[idx] || [];
     const agent1Result = await agent1ExtractBranchesAndSearch(taskText, {
-      maxCandidates: 1,
+      maxCandidates: MAX_CANDIDATES_PER_STATION,
       lemmas: taskLemmas,
       skipGemini: true
     });
-    // Pass 1 שולף תמונה ראשונה מיידית (0ms) מתוך המאגר המקומי (ללא פנייה איטית לרשת!)
-    let candidates = await agent2SearchRootAndCompleteFromWeb(agent1Result, taskText, 1, { skipWeb: true });
+    // Pass 1 שולף מיד מהמאגר המקומי (ללא רשת), אבל עם כל המועמדים
+    // המקומיים וקנס עוגן מילולי — התחנה משוחררת למשתמש מיד, ולכן
+    // העוגן הראשון שהוא רואה חייב להיות אסוציאטיבי, לא מילולי שיתוקן
+    // רק בשיבוץ־מחדש של Pass 2 (מרוץ שנתפס באימות חי 2026-12-22).
+    let candidates = await agent2SearchRootAndCompleteFromWeb(agent1Result, taskText, MAX_CANDIDATES_PER_STATION, { skipWeb: true });
+    candidates = diversifyCandidates(candidates, MAX_CANDIDATES_PER_STATION, `${taskText} ${agent1Result.branchKeyword || ''}`);
 
     // אם עדיין אין מועמד, שליפת עוגן צילום מאומת קיים מתוך 433 התמונות המקומיות - אפס SVG וללא כפילויות!
     if (candidates.length === 0) {
