@@ -33,13 +33,17 @@
 // 2026-12-22.10: מיזוג 5 כפילויות־נושא (החומה/סטטוסקופ/אריה/טורנדו/
 // שחמט), חיזוק שורשים דקים (שרק/סקובי/קוליסאום/דרקון), תיקוני הסבר
 // מהדפדפן החי 21:16 (תור/כלים/ספוגים/חבר/חשבון/מורה).
-export const ENGINE_VERSION = '2026-12-22.10';
+// 2026-12-22.11: מניית־ליווי אחרי רכב/נגינה נסגרה בבנייה ובגלאי
+// ("הפלגתי ברחפת עם X, Y, Z ו-W" מהבדיקות החיות), קיצורים שבורים
+// תוקנו (השטיפת/הפלטת/במגדלי/דרכון הביומטרי), פגישה גנרית לא
+// חוטפת רופא שיניים, תיקוני הסבר מהדפדפן החי 21:46.
+export const ENGINE_VERSION = '2026-12-22.11';
 
 // חתימת מקורות המנוע (orchestrator/theAuthor/candidateDiversity/
 // userImageRepository/seed/rejectedImages). שער מבני
 // (tests/tester-structural.mjs, רץ ב-prebuild) מחשב hash מהקבצים
 // ונכשל אם השתנו בלי bump של ENGINE_VERSION + עדכון החתימה כאן.
-export const ENGINE_SOURCE_HASH = 'f892c915f278a9057ccfee6ad3035690cfd20b7f03c02a7dc50f850c71998531';
+export const ENGINE_SOURCE_HASH = '595529ede9c84c04cdae70c0fda6ffa7cb69c532ec6d50a07d30a04718d28691';
 
 // גרסת מוצר אחת לכל התצוגות (כותרת, תחתית, מסכים) — לא מספרים קשיחים מפוזרים.
 export const APP_VERSION = '7.0';

@@ -75,7 +75,7 @@ const GENERIC_HEADS = new Set([
 ]);
 // צירופים שהמילה השנייה בהם היא הזהות: קיצור למילת הראש מטשטש
 // את העוגן (טלפון חוגה -> "טלפון", שעון חול -> "שעון") ואסור.
-const KEEP_COMPOUND_REGEX = /^(ביג בן|משקפי שמש|בית חולים|בית קפה|כדור פורח|לחיצת ידיים|שעון מעורר|שעון חול|שעון יד|שעון קיר|שעון כיס|טלפון חוגה|טלפון נייד|מברשת שיניים|מכונת כביסה|כרטיס אשראי|מפתח ברגים|סכין גילוח|חכת דיג|שק שינה|נייר דבק|ארגז כלים|בדיקת דם|סדרת אנימציה|הבית הלבן|הכותל המערבי|החומה הסינית|גביע זהב|שטיח אדום|לב שבור|בועת מחשבה|סימן שאלה|שלט עצור|מד חום)/;
+const KEEP_COMPOUND_REGEX = /^(ביג בן|משקפי שמש|בית חולים|בית קפה|כדור פורח|לחיצת ידיים|שעון מעורר|שעון חול|שעון יד|שעון קיר|שעון כיס|טלפון חוגה|טלפון נייד|מברשת שיניים|מכונת כביסה|כרטיס אשראי|מפתח ברגים|סכין גילוח|חכת דיג|שק שינה|נייר דבק|ארגז כלים|בדיקת דם|סדרת אנימציה|הבית הלבן|הכותל המערבי|החומה הסינית|גביע זהב|שטיח אדום|לב שבור|בועת מחשבה|סימן שאלה|שלט עצור|מד חום|מגדלי עזריאלי)/;
 
 // הצורה הקצרה המובהקת של עוגן: "קופסת שימורים" -> "שימורים",
 // "מקרן עם גרף עולה" -> "מקרן", "עץ דקל" -> "דקל".
@@ -186,7 +186,7 @@ const MOUNT_REGEX = /סוס|גמל|פיל|דרקון/;
 
 const VEHICLE_AIR_REGEX = /מטוס|מסוק|חללית|טיל|כדור\s*פורח|שאטל/;
 const VEHICLE_SEA_REGEX = /ספינה|אונייה|אוניה|יאכטה|סירה|גונדולה|צוללת|רחפת|ג'ט\s*סקי/;
-const VEHICLE_LAND_REGEX = /פרארי|למבורגיני|פורשה|טסלה|מכונית|רכב|אופנוע|אופניים|רכבת|משאית|ג'יפ|מונית|קורקינט|כרכרה|דחפור|אוטובוס|טרקטור/;
+const VEHICLE_LAND_REGEX = /פרארי|למבורגיני|פורשה|טסלה|מכונית|רכב|אופנוע|אופניים|רכבת|משאית|ג'יפ|מונית|קורקינט|קלנועית|ריקשה|כרכרה|דחפור|אוטובוס|טרקטור/;
 const VEHICLE_RIDE_REGEX = /אופנוע|אופניים|קורקינט/;
 const VEHICLE_DRIVE_REGEX = /פרארי|למבורגיני|פורשה|טסלה|מכונית|ג'יפ|מונית/;
 
@@ -590,9 +590,12 @@ const CONSTRUCT_COMPOUNDS = new Set([
   'צרור מפתחות', 'תיק מנהלים', 'קופסת שימורים', 'לחיצת ידיים',
 ]);
 const ADJECTIVE_SECONDS = new Set([
-  'הולנדית', 'מעורר', 'פורח', 'אדום', 'שבור', 'חם', 'נייד', 'לבן',
-  'שחור', 'ירוק', 'כחול', 'צהוב', 'ורוד', 'סגול', 'חום', 'אפור',
-  'גדול', 'קטן', 'חדש', 'ישן', 'מערבי', 'סינית', 'לבנה', 'חשמלי',
+  'הולנדית', 'הולנדי', 'מעורר', 'פורח', 'אדום', 'אדומה', 'שבור', 'חם',
+  'נייד', 'לבן', 'לבנה', 'שחור', 'שחורה', 'ירוק', 'ירוקה', 'כחול',
+  'כחולה', 'צהוב', 'צהובה', 'ורוד', 'ורודה', 'סגול', 'חום', 'אפור',
+  'גדול', 'גדולה', 'קטן', 'קטנה', 'חדש', 'חדשה', 'ישן', 'ישנה',
+  'מערבי', 'סינית', 'חשמלי', 'חשמלית', 'ביומטרי', 'משרדי', 'נוח',
+  'מטפטף', 'מגולגלת', 'מגולגל', 'צהובים', 'אדומים',
 ]);
 const GENERIC_ACTOR_NOUNS = new Set([
   'לוחם', 'אביר', 'חייל', 'חיילת', 'שוטר', 'שוטרת', 'רופא', 'רופאה',
@@ -766,12 +769,17 @@ export function hasEnumerationOnlyStory(story = '') {
   if (placementEnumeration) return true;
   // מניית־ליווי: פועל אחד ואחריו רשימת "עם X, Y, Z ו-W" — העוגנים
   // מלווים ברשימה, לא פועלים זה על זה ("צלצלתי בשפופרת טלפון, עם
-  // הצרור, הכפתור, הרחפת והחמנייה"). זה הסיפור הישן שחזר מהנתיב החי.
+  // הצרור, הכפתור, הרחפת והחמנייה", "הפלגתי ברחפת עם השליחות,
+  // השטיפה, שקע החשמל והלוח" — נתפס בבדיקות חיות 2026-12-22 ערב;
+  // ה"עם" באמצע המשפט, בלי פסיק לפניה, חמק מהגלאי הקודם).
+  // רשימה שמסתיימת ביחס־במה ("התקלחתי עם השמפו, הגבינה, הקפה
+  // והשוקולד באמבטיה") נקראת כפסוקית על הבמה — לא מניית־ליווי.
   const accompanimentList = splitStorySentences(story).some(sentence => {
-    const m = sentence.match(/(?:^|,\s*)עם\s+(.+)/);
+    const m = sentence.match(/(?:^|\s)עם\s+(.+)/);
     if (!m) return false;
-    const tail = m[1];
-    return (tail.match(/,/g) || []).length >= 2 && /\sו\S+/.test(tail);
+    const tail = m[1].replace(/\.\s*$/, '');
+    if ((tail.match(/,/g) || []).length < 1 || !/\sו\S+/.test(tail)) return false;
+    return !/(?:\sב[א-ת]{2,}|\sעל\sה?[א-ת]{2,})$/.test(tail);
   });
   if (accompanimentList) return true;
   // מניית־מושאים אחרי פועל פעולה: מושא ישיר חשוף ואחריו פסיק
@@ -856,7 +864,7 @@ function enrichNode(node) {
   if (role !== 'actor' && GENERIC_HEADS.has(words[0])) display = short;
   // צורת נסמך עומדת לבדה בצורת נפרד (חכת -> חכה), אבל בתוך צירוף
   // היא נשארת נסמך (חכת דיג, מכונת כביסה — לא "חכה דיג"/"מכונה כביסה").
-  const CONSTRUCT_FIX = { 'מנורת': 'מנורה', 'תיקיית': 'תיקייה', 'עוגת': 'עוגה', 'כרכרת': 'כרכרה', 'מגלשת': 'מגלשה', 'רצועת': 'רצועה', 'מצלמת': 'מצלמה', 'תעודת': 'תעודה', 'נעלי': 'נעליים', 'קופסת': 'קופסה', 'קערת': 'קערה', 'סלסלת': 'סלסלה', 'חבילת': 'חבילה', 'מכונת': 'מכונה', 'תמונת': 'תמונה', 'חכת': 'חכה', 'ערימת': 'ערימה', 'מדליית': 'מדליה', 'קופת': 'קופה', 'חליפת': 'חליפה', 'תיבת': 'תיבה', 'לולאת': 'לולאה', 'ספינת': 'ספינה' };
+  const CONSTRUCT_FIX = { 'מנורת': 'מנורה', 'תיקיית': 'תיקייה', 'עוגת': 'עוגה', 'כרכרת': 'כרכרה', 'מגלשת': 'מגלשה', 'רצועת': 'רצועה', 'מצלמת': 'מצלמה', 'תעודת': 'תעודה', 'נעלי': 'נעליים', 'קופסת': 'קופסה', 'קערת': 'קערה', 'סלסלת': 'סלסלה', 'חבילת': 'חבילה', 'מכונת': 'מכונה', 'תמונת': 'תמונה', 'חכת': 'חכה', 'ערימת': 'ערימה', 'מדליית': 'מדליה', 'קופת': 'קופה', 'חליפת': 'חליפה', 'תיבת': 'תיבה', 'לולאת': 'לולאה', 'ספינת': 'ספינה', 'שטיפת': 'שטיפה', 'פלטת': 'פלטה', 'מגדלי': 'מגדלים', 'שקית': 'שקית' };
   const absoluteForm = (text) => (text.includes(' ') ? text : (CONSTRUCT_FIX[text] || text));
   display = absoluteForm(display);
   // min הוא הצורה המובהקת הקצרה ביותר שעדיין מזהה את העוגן:
@@ -1066,7 +1074,11 @@ function buildScene(nodes, objectForm = 'definite') {
   // במקרן), עוגן־במה אחד קולט את השאר בתוכו או עליו (הצרור
   // והכפתור בבקבוק המים / הקפה והמחברת על הכיסא), לבוש נלבש,
   // מקום וטבע הם רקע הסיטואציה.
-  const interactionMode = !hasVehicle && !hasInstrument && portables.length >= 3;
+  // גם כשכלי־רכב/נגינה מוביל (הפלגתי ברחפת / ניגנתי בפסנתר) שלושה
+  // חפצים ניידים ומעלה אינם נגררים אחריו כמניית־ליווי "עם X, Y, Z
+  // ו-W" — זו בדיוק צורת הסיפור שנראתה בבדיקות החיות בערב
+  // 2026-12-22. הרכב מוביל, והחפצים נערמים על/בתוך במה.
+  const interactionMode = portables.length >= 3;
   if (interactionMode) {
     const INSIDE_STAGE_REGEX = /^(תיק|מזוודה|תרמיל|ילקוט|קופסת|קופסה|ארגז|צנצנת|שקית|תיקייה|קלסר|בקבוק|כוס|ספל|פחית|אמבטיה|כיור|קומקום)(\s|$)/;
     const ON_STAGE_REGEX = /^(שולחן|כיסא|ספסל|מיטה|מדף|כוננית|מזרן|שחמט|טיימר|שעון|צמיג|ספר|מחברת|לוח|מצנם|טוסטר|מדפסת|מקרר|תנור|מיקרוגל|פסנתר|מגלשה|מגלשת|סולם|ארון)(\s|$)/;
@@ -1100,8 +1112,13 @@ function buildScene(nodes, objectForm = 'definite') {
     const actionCandidates = subjects.length
       ? [...consumables, ...hinted]
       : [...hinted, ...consumables];
-    let stage = stageCandidates.find(n => n !== actionCandidates[0]) || stageCandidates[0] || null;
-    let action = actionCandidates.find(n => n !== stage) || null;
+    const leads = [...vehicles, ...mounts,
+      ...rest.filter(n => n.role === 'instrument')];
+    const lead = leads[0] || null;
+    const otherLeads = leads.slice(1);
+    let stage = stageCandidates.find(n => n !== actionCandidates[0] && n !== lead)
+      || stageCandidates.find(n => n !== lead) || null;
+    let action = lead || actionCandidates.find(n => n !== stage) || null;
     if (!action) {
       // אין פועל מחבר מוכר: ההנחה על/בתוך הבמה היא הסיטואציה,
       // ובלי במה משחקים בעוגן הראשון והשאר נערמים עליו.
@@ -1111,7 +1128,8 @@ function buildScene(nodes, objectForm = 'definite') {
       const wornPhrases = renderComplements(
         wearables.map(n => ({ prep: 'ב', display: n.display })));
       const remaining = rest.filter(n =>
-        n !== action && n !== stage && n.role !== 'wearable' && n.role !== 'event');
+        n !== action && n !== stage && !otherLeads.includes(n)
+        && n.role !== 'wearable' && n.role !== 'event');
       let verbPhrase;
       let placementVerb = false;
       // מושא ישיר חשוף או משלים־כלי ב־ אחרי פועל פעולה: רשימה
@@ -1121,7 +1139,11 @@ function buildScene(nodes, objectForm = 'definite') {
       // השמפו, הגבינה, הקפה והשוקולד באמבטיה") הרשימה היא פסוקית
       // שמנית על הבמה — משיכה שם יוצרת "בשוקולד" חסר פשר.
       let pullPlacedIntoMain = false;
-      if (hintFor(action.label) || ['food', 'drink', 'object'].includes(action.role)) {
+      if (action === lead) {
+        const spec = primaryVerb(action, mode);
+        verbPhrase = `${spec.verb} ${renderPrep(spec.prep, action.display)}`;
+        pullPlacedIntoMain = true;
+      } else if (hintFor(action.label) || ['food', 'drink', 'object'].includes(action.role)) {
         const spec = primaryVerb(action, mode);
         pullPlacedIntoMain = (!spec.prep || spec.prep === 'ב')
           && !/^(החזקתי|החזיק|לקחתי|לקח|נשאתי|נשא)/.test(spec.verb);
@@ -1210,6 +1232,8 @@ function buildScene(nodes, objectForm = 'definite') {
           : `ליד ${definite(stage.display)}`);
       }
       companionAnimals.forEach(n => tailPhrases.push(`עם ${definite(n.display)}`));
+      otherLeads.forEach(n => tailPhrases.push(
+        renderPrep(backgroundPrep(n), n.display)));
       rest.filter(n => n.role === 'event')
         .forEach(n => tailPhrases.push(renderPrep('ב', n.display)));
       backgroundNatures.forEach(n => tailPhrases.push(naturePhrase(n)));
