@@ -81,6 +81,7 @@ for (const list of data.lists) {
     } else clean++;
     if (a.chosen && !imageExists(a.chosen)) { brokenImg++; failures.push(`${list.id} BROKEN-IMG "${stations[i].task}" -> ${a.chosen.title}`); }
     if (a.chosen?.explanation || a.chosen?.contextExplanations?.[stations[i].branch]) withExpl++;
+    else if (a.chosen) failures.push(`${list.id} NO-EXPLANATION "${stations[i].task}" branch="${stations[i].branch}" -> ${a.chosen.title}`);
     // מדד מילולי־זהה (לירי 2026-12-22): כותרת העוגן הנבחר חולקת טוקן
     // תוכן עם הענף/המשימה — תמונת הפריט עצמו. המדד צריך לרדת, לא לעלות.
     if (a.chosen?.title) {
@@ -103,3 +104,4 @@ console.log(`lists with root collision: ${collisions}  adjacent silhouette pairs
 console.log(`literal-identical chosen (anchor title shares task token; lower is better): ${literalChosen}/${tot} (${(100 * literalChosen / tot).toFixed(1)}%)`);
 console.log('\nFailures:');
 failures.forEach(f => console.log(' ', f));
+if (failures.length) process.exitCode = 1;
