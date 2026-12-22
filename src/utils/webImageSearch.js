@@ -6,6 +6,7 @@
  */
 
 import { STAGED_IMAGES_POOL } from '../data/stagedImagesPool.js';
+import { isRejectedImageUrl } from '../data/rejectedImages.js';
 
 // Cache in-memory for fast instant re-use
 const SEARCH_CACHE = new Map();
@@ -48,7 +49,7 @@ export async function searchPopularWebImages(query, limit = 5, englishQuery = ''
 
   const cacheKey = `${cleanQ}__${cleanEn.toLowerCase()}`;
   if (SEARCH_CACHE.has(cacheKey)) {
-    return SEARCH_CACHE.get(cacheKey);
+    return SEARCH_CACHE.get(cacheKey).filter(u => u && !isRejectedImageUrl(u));
   }
 
   let images = [];
@@ -162,6 +163,8 @@ export async function searchPopularWebImages(query, limit = 5, englishQuery = ''
     } catch (_) {}
   }
 
+  // שער איכות: תמונה פסולה (סימן מים/סטוק) לא חוזרת מכל מקור חיפוש
+  images = images.filter(u => u && !isRejectedImageUrl(u));
   if (images.length > 0) {
     SEARCH_CACHE.set(cacheKey, images);
   }

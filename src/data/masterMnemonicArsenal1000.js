@@ -3740,7 +3740,7 @@ export const MASTER_MNEMONIC_ARSENAL = [
       "חוף",
       "כושר"
     ],
-    "imageUrl": "/staged_images/pool/item_187_עקבות_רגליים_בחול__מסמלות.jpg"
+    "imageUrl": "/staged_images/pool/commons_moon_bootprint.jpg"
   },
   {
     "num": 188,
@@ -3980,7 +3980,7 @@ export const MASTER_MNEMONIC_ARSENAL = [
       "ספריה",
       "מחקר"
     ],
-    "imageUrl": "/staged_images/pool/item_199_ספר_עבה_פתוח_עם_דפים_מצהיבים__מסמל.jpg"
+    "imageUrl": "/staged_images/pool/commons_open_book.jpg"
   },
   {
     "num": 200,
@@ -4280,7 +4280,7 @@ export const MASTER_MNEMONIC_ARSENAL = [
       "תלונה",
       "עבירה"
     ],
-    "imageUrl": "/staged_images/pool/item_214_ניידת_משטרה_קלאסית.jpg"
+    "imageUrl": "/staged_images/pool/commons_police_car.jpg"
   },
   {
     "num": 215,
@@ -4300,7 +4300,7 @@ export const MASTER_MNEMONIC_ARSENAL = [
       "חירום",
       "גלאי"
     ],
-    "imageUrl": "/staged_images/pool/item_215_כבאית_אדומה.jpg"
+    "imageUrl": "/staged_images/pool/commons_fire_engine.jpg"
   },
   {
     "num": 216,
@@ -6540,7 +6540,7 @@ export const MASTER_MNEMONIC_ARSENAL = [
       "שרשרת",
       "נפילה"
     ],
-    "imageUrl": "/staged_images/pool/item_327_לבני_דומינו.jpg"
+    "imageUrl": "/staged_images/pool/commons_domino.jpg"
   },
   {
     "num": 328,
@@ -7680,7 +7680,7 @@ export const MASTER_MNEMONIC_ARSENAL = [
       "ציור",
       "עיפרון"
     ],
-    "imageUrl": "/staged_images/pool/item_384_עיפרון_צהוב_עם_מחק_אדום.jpg"
+    "imageUrl": "/staged_images/pool/commons_pencil.jpg"
   },
   {
     "num": 385,
@@ -8620,7 +8620,7 @@ export const MASTER_MNEMONIC_ARSENAL = [
       "זכוכית",
       "בדיקה"
     ],
-    "imageUrl": "/staged_images/pool/item_431_זכוכית_מגדלת.jpg"
+    "imageUrl": "/staged_images/pool/commons_magnifying_glass.jpg"
   },
   {
     "num": 432,
@@ -8640,7 +8640,7 @@ export const MASTER_MNEMONIC_ARSENAL = [
       "מרפאה",
       "אחות"
     ],
-    "imageUrl": "/staged_images/pool/item_432_מזרק_רפואי.jpg"
+    "imageUrl": "/staged_images/pool/commons_syringe.jpg"
   },
   {
     "num": 433,
@@ -9639,7 +9639,7 @@ export const MASTER_MNEMONIC_ARSENAL = [
       "אסלאם",
       "מסגד"
     ],
-    "imageUrl": "/staged_images/pool/item_482_סהר_וכוכב.jpg"
+    "imageUrl": "/staged_images/pool/commons_crescent_star.png"
   },
   {
     "num": 483,
@@ -9779,7 +9779,7 @@ export const MASTER_MNEMONIC_ARSENAL = [
       "האקר",
       "מחשבים"
     ],
-    "imageUrl": "/staged_images/pool/item_489_קוד_בינארי__מסכים_של_0_ו_1_ירוקים_זורמים_.jpg"
+    "imageUrl": "/staged_images/pool/commons_binary_code.jpg"
   },
   {
     "num": 490,

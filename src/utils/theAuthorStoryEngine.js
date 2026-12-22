@@ -66,7 +66,7 @@ const GENERIC_HEADS = new Set([
 ]);
 // צירופים שהמילה השנייה בהם היא הזהות: קיצור למילת הראש מטשטש
 // את העוגן (טלפון חוגה -> "טלפון", שעון חול -> "שעון") ואסור.
-const KEEP_COMPOUND_REGEX = /^(משקפי שמש|בית חולים|בית קפה|כדור פורח|לחיצת ידיים|שעון מעורר|שעון חול|שעון יד|שעון קיר|שעון כיס|טלפון חוגה|טלפון נייד|מברשת שיניים|מכונת כביסה|מכונת תפירה|כרטיס אשראי|מפתח ברגים|סכין גילוח|חכת דיג|שק שינה|נייר דבק|ארגז כלים|בדיקת דם|סדרת אנימציה|הבית הלבן|הכותל המערבי|החומה הסינית|גביע זהב|שטיח אדום|לב שבור|בועת מחשבה|סימן שאלה|שלט עצור|מד חום)/;
+const KEEP_COMPOUND_REGEX = /^(משקפי שמש|בית חולים|בית קפה|כדור פורח|לחיצת ידיים|שעון מעורר|שעון חול|שעון יד|שעון קיר|שעון כיס|טלפון חוגה|טלפון נייד|מברשת שיניים|מכונת כביסה|כרטיס אשראי|מפתח ברגים|סכין גילוח|חכת דיג|שק שינה|נייר דבק|ארגז כלים|בדיקת דם|סדרת אנימציה|הבית הלבן|הכותל המערבי|החומה הסינית|גביע זהב|שטיח אדום|לב שבור|בועת מחשבה|סימן שאלה|שלט עצור|מד חום)/;
 
 // הצורה הקצרה המובהקת של עוגן: "קופסת שימורים" -> "שימורים",
 // "מקרן עם גרף עולה" -> "מקרן", "עץ דקל" -> "דקל".
@@ -96,6 +96,7 @@ export function splitStorySentences(story = '') {
 
 // אכיפת התקציב: מספר סצנות כנדרש, וכל סצנה בתקציב הצ'אנק שלה.
 export function validateStoryBudget(story = '', labels = []) {
+  labels = dedupeAnchorLabels(labels);
   const sentences = splitStorySentences(story);
   const sizes = storyChunkSizes(labels.length);
   if (sentences.length !== sizes.length) return false;
@@ -113,7 +114,7 @@ export function hasForbiddenStoryString(story = '') {
   return FORBIDDEN_STORY_STRINGS.some(s => text.includes(s));
 }
 
-const COMPOUND_KEEP_REGEX = /סדרת אנימציה|בדיקת דם|בית חולים|הבית הלבן|שק כסף|לחיצת ידיים|קפה חם|פחית קולה|כיכר לחם|כרטיס אשראי|פנקס המחאות|מגדל פיזה|מגדל אייפל|הכותל המערבי|החומה הסינית|מכונת כביסה|מכונת תפירה|משאבת דלק|סכין גילוח|שקע חשמל|רולר צביעה|שעון מעורר|שעון חול|שעון קיר|טלפון חוגה|שטיח אדום|גביע זהב|שלט עצור|סימן שאלה|בועת מחשבה|לב שבור|בוגר אוניברסיטה|ארגז כלים|מברשת שיניים|מפתח ברגים|מד חום|אופנוע הארלי|מטוס ג'מבו|כדור פורח|גולגולת ועצמות|נייר דבק|חכת דיג|שק שינה|סופר מריו|הענק הירוק|מר בין|צ'רלי צ'פלין|מייקל ג'ורדן|פרדי מרקיורי|ביל גייטס|בובספוג|פו הדב|מיקי מאוס|דונלד דאק|קפטן אמריקה|איירון מן|הומר סימפסון|איש העטלף|איש הפלדה|הר פוג'י|פסל דוד|פסל החושב/;
+const COMPOUND_KEEP_REGEX = /סדרת אנימציה|בדיקת דם|בית חולים|הבית הלבן|שק כסף|לחיצת ידיים|קפה חם|פחית קולה|כיכר לחם|כרטיס אשראי|פנקס המחאות|מגדל פיזה|מגדל אייפל|הכותל המערבי|החומה הסינית|מכונת כביסה|משאבת דלק|סכין גילוח|שקע חשמל|רולר צביעה|שעון מעורר|שעון חול|שעון קיר|טלפון חוגה|שטיח אדום|גביע זהב|שלט עצור|סימן שאלה|בועת מחשבה|לב שבור|בוגר אוניברסיטה|ארגז כלים|מברשת שיניים|מפתח ברגים|מד חום|אופנוע הארלי|מטוס ג'מבו|כדור פורח|גולגולת ועצמות|נייר דבק|חכת דיג|שק שינה|סופר מריו|הענק הירוק|מר בין|צ'רלי צ'פלין|מייקל ג'ורדן|פרדי מרקיורי|ביל גייטס|בובספוג|פו הדב|מיקי מאוס|דונלד דאק|קפטן אמריקה|איירון מן|הומר סימפסון|איש העטלף|איש הפלדה|הר פוג'י|פסל דוד|פסל החושב/;
 
 export function simplifyMnemonicTerm(raw = '') {
   let text = String(raw || '').trim();
@@ -428,13 +429,27 @@ const GENERIC_ACTOR_NOUNS = new Set([
   'אינסטלטור', 'חשמלאי', 'נגר', 'שף', 'טבח', 'נהג', 'טייס', 'קברניט',
   'מורה', 'מוזיקאי', 'זמר', 'זמרת', 'שחקן', 'ילד', 'ילדה', 'איש', 'אישה',
 ]);
+// שם פעולה במקום מקור: עוגן שנקרא "ללכת" נכנס לסיפור כ"הליכה",
+// לעולם לא "הללכת" (יידוע של מקור = שם שבור, נתפס אצל לירי 2026-12-22).
+const INFINITIVE_NOUNS = {
+  'ללכת': 'הליכה', 'לרוץ': 'ריצה', 'לשחות': 'שחייה', 'לרקוד': 'ריקוד',
+  'לשיר': 'שירה', 'לקרוא': 'קריאה', 'לכתוב': 'כתיבה', 'ללמוד': 'לימוד',
+  'לעבוד': 'עבודה', 'לישון': 'שינה', 'לאכול': 'אכילה', 'לשתות': 'שתייה',
+  'לנסוע': 'נסיעה', 'לטוס': 'טיסה', 'לבשל': 'בישול', 'לנקות': 'ניקיון',
+  'לסדר': 'סידור', 'לקנות': 'קנייה', 'לשלוח': 'שליחה', 'לקבל': 'קבלה',
+  'לקחת': 'לקיחה', 'לראות': 'ראייה', 'לשמוע': 'שמיעה', 'לשחק': 'משחק',
+};
 function definite(display) {
   if (!display || display.startsWith('ה') || /['׳]/.test(display)) return display;
+  if (INFINITIVE_NOUNS[display]) return `ה${INFINITIVE_NOUNS[display]}`;
   if (ACTOR_REGEX.test(display) && !GENERIC_ACTOR_NOUNS.has(display.split(/\s+/)[0])) return display;
   const words = display.split(/\s+/).filter(Boolean);
   if (words.length === 1) return `ה${words[0]}`;
   const [first, second, ...rest] = words;
   const tail = rest.length ? ` ${rest.join(' ')}` : '';
+  if (second.startsWith('ו') && second.length > 2) {
+    return `ה${first} וה${second.slice(1)}${tail}`;
+  }
   // סמיכות מוכרת קודמת לתואר: מד חום -> מד החום, לא "המד החום".
   if (CONSTRUCT_COMPOUNDS.has(`${first} ${second}`)) {
     return `${first} ה${second}${tail}`;
@@ -532,12 +547,26 @@ export function hasInvalidStoryPattern(story = '') {
 // החפצים נמצאים בתוך התיק, ליד הפסנתר.
 const ENUMERATION_VERB_REGEX = /^(?:החזקתי|החזיק|החזיקה|החזיקו|לקחתי|לקח|לקחה|לקחו|נשאתי|נשא|נשאה|נשאו|אחזתי|אחז|אחזה|אחזו)(?:\s|$)/;
 export function hasEnumerationOnlyStory(story = '') {
+  // מניית־הנחה בלי במה: רשימה מתואמת של 3+ שמות מיודעים אחרי פסיק
+  // שמסתיימת ב"ליד" בלבד ("הקרנתי במקרן, ההליכה, הסרטן, הרוכסן
+  // והמכסחת ליד השולחן") — העוגנים מונחים ברשימה. הנחה בתוך/על במה
+  // ("התעודה, הקופה והקוד בתיק המנהלים") היא סיטואציה תקינה.
+  const placedList = splitStorySentences(story).some(sentence => {
+    const commaAt = sentence.indexOf(',');
+    if (commaAt === -1 || !/\sליד\s/.test(sentence)) return false;
+    const tail = sentence.slice(commaAt + 1);
+    const definiteNouns = tail.split(/\s+/).filter(t => /^ו?ה[א-ת]{2,}/.test(t.replace(/[.,!?]/g, '')));
+    return definiteNouns.length >= 3 && tail.includes(',');
+  });
+  if (placedList) return true;
   return splitStorySentences(story).some(sentence => {
     const tokens = sentence.split(/\s+/).filter(Boolean);
     const verbIndex = tokens.findIndex(t => ENUMERATION_VERB_REGEX.test(t));
     if (verbIndex === -1) return false;
-    const afterVerb = tokens.slice(verbIndex + 1).join(' ');
-    // רשימה מתואמת: פסיק, או שני חפצים מחוברים ב-ו.
+    const afterVerbTokens = tokens.slice(verbIndex + 1, verbIndex + 4);
+    const afterVerb = afterVerbTokens.join(' ');
+    // רשימה מתואמת מיד אחרי הפועל: פסיק, או שני חפצים מחוברים ב-ו.
+    // "נשאה תיק עם הענן והנחש" אינה מנייה — התיק נישא, השאר בתוכו/איתו.
     return afterVerb.includes(',') || /\S+\s+ו\S+/.test(afterVerb);
   });
 }
@@ -573,6 +602,7 @@ function enrichNode(node) {
   const short = shortAnchorForm(node.label, role);
   // תצוגה התחלתית: שם מלא עד 2 מילים, אחרת הצורה המובהקת.
   let display = words.length <= 2 ? node.label : short;
+  if (INFINITIVE_NOUNS[display]) display = INFINITIVE_NOUNS[display];
   if (role !== 'actor' && GENERIC_HEADS.has(words[0])) display = short;
   // צורת נסמך עומדת לבדה בצורת נפרד (חכת -> חכה), אבל בתוך צירוף
   // היא נשארת נסמך (חכת דיג, מכונת כביסה — לא "חכה דיג"/"מכונה כביסה").
@@ -906,9 +936,20 @@ function buildChunkSentence(rawNodes) {
   // מעל היעד, הרשימה הלא־מיודעת שומרת את שמות העוגנים המלאים
   // בתוך התקציב ("פרה הולנדית הניחה חוט, מדחן ופופקורן על שעון
   // החול", 9) במקום לקצר שם מובהק או לחרוג מהתקרה.
-  const definiteStory = compress('definite');
+  // שרשור עם/ליד שני ("טסתי עם הדרכון, עם הביצה") מתמזג לרשימה אחת
+  const mergePrepChains = (story) => {
+    let out = story;
+    for (const prep of ['עם', 'ליד']) {
+      const first = out.indexOf(` ${prep} `);
+      if (first === -1) continue;
+      const second = out.indexOf(`, ${prep} `, first + 1);
+      if (second !== -1) out = `${out.slice(0, second)} ו${out.slice(second + prep.length + 3)}`;
+    }
+    return out;
+  };
+  const definiteStory = mergePrepChains(compress('definite'));
   if (countStoryWords(definiteStory) <= budget) return definiteStory;
-  const indefiniteStory = compress('indefinite');
+  const indefiniteStory = mergePrepChains(compress('indefinite'));
   if (countStoryWords(indefiniteStory) <= ceiling) return indefiniteStory;
   return countStoryWords(indefiniteStory) < countStoryWords(definiteStory)
     ? indefiniteStory : definiteStory;
@@ -919,8 +960,31 @@ function buildChunkSentence(rawNodes) {
  * רשימה ארוכה יותר מתחלקת לסצנות קצרות באותו תקציב.
  * ההסבר החושף אינו נכנס לכאן — הוא נשאר מתחת לתמונה.
  */
+function dedupeAnchorLabels(labels = []) {
+  const seen = new Set();
+  return labels.filter((label) => {
+    // אותו עוגן בשתי תחנות מופיע בסיפור פעם אחת — לא "במקרן ... ליד
+    // המקרן", ולא "העט והעט" משני שמות שמתקצרים לאותה צורה מובהקת.
+    const key = String(label || '').trim().toLowerCase();
+    const shortKey = shortAnchorForm(label, classifyLabel(label)).toLowerCase();
+    if (!key || seen.has(key) || seen.has(`short:${shortKey}`)) return false;
+    seen.add(key);
+    seen.add(`short:${shortKey}`);
+    return true;
+  });
+}
+
 export function journeyStationStory(items = []) {
-  const nodes = (Array.isArray(items) ? items : []).map(journeyNode).filter(Boolean);
+  const allNodes = (Array.isArray(items) ? items : []).map(journeyNode).filter(Boolean);
+  const keptLabels = dedupeAnchorLabels(allNodes.map(n => n.label));
+  const keptCount = new Map();
+  keptLabels.forEach(l => keptCount.set(l, (keptCount.get(l) || 0) + 1));
+  const nodes = allNodes.filter(n => {
+    const left = keptCount.get(n.label) || 0;
+    if (!left) return false;
+    keptCount.set(n.label, left - 1);
+    return true;
+  });
   if (!nodes.length) return '';
   const sentences = [];
   let offset = 0;
@@ -955,6 +1019,7 @@ export function validateStoryAnchors(story = '', labels = []) {
     shortAnchorForm(clean, role).split(/\s+/).forEach(w => {
       if (w.length < 2) return;
       candidates.add(w);
+      if (w.startsWith('ה') && w.length >= 3) candidates.add(w.slice(1)); // הגל -> בגל
       if (w.endsWith('ת')) candidates.add(`${w.slice(0, -1)}ה`); // עוגת -> עוגה
       if (w.endsWith('ה')) candidates.add(`${w.slice(0, -1)}ת`);
     });
@@ -977,12 +1042,38 @@ export function validateStoryAnchors(story = '', labels = []) {
 // תאימות לאחור: פעם נדרש סדר תחנות, היום נדרשת נוכחות מזוהה בסצנה.
 export const validateStoryOrder = validateStoryAnchors;
 
+// שם שבור: יידוע של מקור ("הללכת") או צורת פועל מיודעת. סיפור כזה
+// נדחה ונופל למנוע המקומי — גם אם Gemini כתב אותו.
+const BROKEN_DEFINITE_REGEX = /(?:^|\s)(?:ה(?:ללכת|לקרוא|לכתוב|לשיר|לרקוד|לשחק|לעבוד|ללמוד|לישון|לאכול|לשתות|לנסוע|לטוס|לרוץ|לשחות|לבשל|לנקות|לסדר|לקנות|למכור|לשלוח|לקבל|לתת|לקחת|להביא|לראות|לשמוע)|וה(?:ללכת|לקרוא|לכתוב|לשיר|לרקוד|לשחק|לעבוד|ללמוד|לישון|לאכול|לשתות|לנסוע|לטוס|לרוץ|לשחות|לבשל|לנקות|לסדר|לקנות|לשלוח|לקבל|לקחת|לראות|לשמוע))(?:\s|$|[.,!?])/;
+export function hasBrokenAnchorName(story = '') {
+  return BROKEN_DEFINITE_REGEX.test(String(story || ''));
+}
+
+// כפילות עוגן: אותו שם תוכן פעמיים במשפט אחד ("הקרנתי במקרן, ...
+// ליד המקרן") — בזבוז תקציב וסימן למנייה, לא סיטואציה.
+export function hasDuplicateAnchorWord(story = '') {
+  const STOP = new Set(['עם', 'על', 'ליד', 'את', 'של', 'היה', 'היו', 'אני']);
+  for (const sentence of splitStorySentences(story)) {
+    const seen = new Set();
+    for (const raw of sentence.split(/\s+/).filter(Boolean)) {
+      const token = raw.replace(/[.,!?;:()"]/g, '')
+        .replace(/^ו[בלמה]/, '').replace(/^[ובלמה]/, '').replace(/^ה/, '');
+      if (token.length < 3 || STOP.has(token)) continue;
+      if (seen.has(token)) return true;
+      seen.add(token);
+    }
+  }
+  return false;
+}
+
 export function isDegenerateStory(story = '') {
   const text = String(story || '');
   if (!text.trim()) return true;
   if (hasForbiddenStoryString(text)) return true;
   if (hasInvalidStoryPattern(text)) return true;
   if (hasEnumerationOnlyStory(text)) return true;
+  if (hasBrokenAnchorName(text)) return true;
+  if (hasDuplicateAnchorWord(text)) return true;
   // סצנה ארוכה מהתקרה = מגילה, גם אם אין בה מחרוזת אסורה.
   return splitStorySentences(text).some(s => countStoryWords(s) > STORY_BUDGET.SENTENCE_CEILING);
 }
@@ -1033,7 +1124,7 @@ ${labels.map((label, i) => `${i + 1}. ${label}`).join('\n')}
 חוקי ברזל:
 1. **${sentenceRule}** כ-1.5 מילים לעוגן. סה"כ עד ${totalBudget} מילים. קצר בהרבה ממניית פריט-פריט.
 2. **סיטואציה משולבת אחת, לא מנייה**: העוגנים פועלים זה עם זה וזה על זה בתוך סצנה אחת — לפחות אינטראקציה אחת אמיתית בין עוגנים (אדם נוהג ברכב, חיה אוכלת, דמות מצלצלת בטלפון, חפצים בתוך בקבוק או על שולחן). אחד את העוגנים לתפקידים וסדר אותם מחדש לטובת הסיטואציה — אנשים יחד כנושא, רכב ככלי, מקום כרקע, טבע כתואר (ים+שמש -> "בים השמשי"), חפץ כמושא או אביזר. **אסור** "החזקתי X, Y, Z" כמבנה יחיד — זו מניית חפצים, לא סיטואציה. שאר העוגנים נכנסים לתוך הסיטואציה (בתוך, על, ליד, עם) כחלק ממנה, לא כרשימה.
-3. כל עוגן מופיע פעם אחת בצורה מזוהה: שם מלא, או המילה המובהקת של שם ארוך ("קופסת שימורים" -> "שימורים"). צירוף מובהק לא מקוצר למילת הראש הגנרית: "טלפון חוגה" לא "טלפון", "שעון חול" לא "שעון".
+3. כל עוגן מופיע פעם אחת בלבד בצורה מזוהה — אסור לחזור על אותו עוגן פעמיים במשפט (לא "הקרנתי במקרן, ... ליד המקרן"), ואסור שם שבור כמו יידוע של מקור ("הללכת"; נכון: "הליכה"): שם מלא, או המילה המובהקת של שם ארוך ("קופסת שימורים" -> "שימורים"). צירוף מובהק לא מקוצר למילת הראש הגנרית: "טלפון חוגה" לא "טלפון", "שעון חול" לא "שעון".
 4. **עברית תקינה וסיטואציה הגיונית**: פועל מחבר שמתאים לנושא ולמושא (נהגו בפרארי, צלצלתי בטלפון חוגה, אכלה סטייק, הקרנתי במקרן), מילות יחס נכונות לפי סוג העוגן, בלי שרשור "ב־X וב־Y וב־Z" של חפצים לא קשורים. מושא מיודע מקבל "את" ("הניחה את החוט, המדחן והפופקורן"); אם "את" חורג מהתקציב, הרשימה נשארת לא־מיודעת ("הניחה חוט, מדחן ופופקורן על שעון החול") — אסור מושא מיודע בלי "את" ("הניחה החוט"). שלושה חפצים ניידים ומעלה: אחד מוביל בפועל מחבר, השאר בתוך/על עוגן־במה (למשל "צלצלתי בטלפון חוגה במשקפי שמש, הצרור והכפתור בבקבוק המים").
 5. **בלי הסברים**: אסור להסביר למה עוגן קשור לפריט, אסור "ומיד נזכרת", אסור רשימת מכולת.
 6. אסור להמציא דמות או חפץ שלא ברשימה. עברית תקינה, אותיות עבריות בלבד, בלי אימוג'ים.

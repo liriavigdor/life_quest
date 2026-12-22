@@ -3683,7 +3683,7 @@ export const CURATED_USER_REPOSITORY_SEED = [
     "id": "item_187_עקבות_רגליים_בחול__מסמלות",
     "name": "עקבות בחול הים",
     "title": "עקבות בחול הים",
-    "imageUrl": "/staged_images/pool/item_187_עקבות_רגליים_בחול__מסמלות.jpg",
+    "imageUrl": "/staged_images/pool/commons_moon_bootprint.jpg",
     "keywords": [
       "צעדים",
       "חוף",
@@ -3997,7 +3997,7 @@ export const CURATED_USER_REPOSITORY_SEED = [
     "id": "item_199_ספר_עבה_פתוח_עם_דפים_מצהיבים__מסמל",
     "name": "ספר פתוח",
     "title": "ספר פתוח",
-    "imageUrl": "/staged_images/pool/item_199_ספר_עבה_פתוח_עם_דפים_מצהיבים__מסמל.jpg",
+    "imageUrl": "/staged_images/pool/commons_open_book.jpg",
     "keywords": [
       "קריאה",
       "לימודים",
@@ -4441,15 +4441,16 @@ export const CURATED_USER_REPOSITORY_SEED = [
     "id": "item_214_ניידת_משטרה_קלאסית",
     "name": "ניידת משטרה",
     "title": "ניידת משטרה",
-    "imageUrl": "/staged_images/pool/item_214_ניידת_משטרה_קלאסית.jpg",
+    "imageUrl": "/staged_images/pool/commons_police_car.jpg",
     "keywords": [
       "שוטר",
       "סירנה",
-      "דוח",
       "חוק",
-      "אזעקה"
+      "אזעקה",
+      "דוח חניה",
+      "קנס"
     ],
-    "association": "שוטר, סירנה, דוח, חוק",
+    "association": "שוטר, סירנה, חוק, אזעקה",
     "domain": "daily_life",
     "category": "🚗 5. כלי תחבורה מכל הזמנים (201–250)",
     "uploaderName": "חן + AI",
@@ -4457,7 +4458,6 @@ export const CURATED_USER_REPOSITORY_SEED = [
     "isCuratedSeed": true,
     "createdAt": 1794400000143,
     "contextExplanations": {
-      "דוח": "ניידת רושמת דוח — הדוח שלך מחכה להגשה",
       "אזעקה": "ניידת המשטרה דוהרת לאזעקה עם סירנות צורחות ואורות כחולים מהבהבים"
     }
   },
@@ -4465,7 +4465,7 @@ export const CURATED_USER_REPOSITORY_SEED = [
     "id": "item_215_כבאית_אדומה",
     "name": "כבאית אש",
     "title": "כבאית אש",
-    "imageUrl": "/staged_images/pool/item_215_כבאית_אדומה.jpg",
+    "imageUrl": "/staged_images/pool/commons_fire_engine.jpg",
     "keywords": [
       "זרנוק",
       "סולם",
@@ -7368,7 +7368,7 @@ export const CURATED_USER_REPOSITORY_SEED = [
     "id": "item_327_לבני_דומינו",
     "name": "דומינו",
     "title": "דומינו",
-    "imageUrl": "/staged_images/pool/item_327_לבני_דומינו.jpg",
+    "imageUrl": "/staged_images/pool/commons_domino.jpg",
     "keywords": [
       "משחק",
       "קופסה",
@@ -9110,7 +9110,7 @@ export const CURATED_USER_REPOSITORY_SEED = [
     "id": "item_384_עיפרון_צהוב_עם_מחק_אדום",
     "name": "עיפרון",
     "title": "עיפרון",
-    "imageUrl": "/staged_images/pool/item_384_עיפרון_צהוב_עם_מחק_אדום.jpg",
+    "imageUrl": "/staged_images/pool/commons_pencil.jpg",
     "keywords": [
       "כתיבה",
       "ציור",
@@ -10322,7 +10322,7 @@ export const CURATED_USER_REPOSITORY_SEED = [
     "id": "item_431_זכוכית_מגדלת",
     "name": "זכוכית מגדלת",
     "title": "זכוכית מגדלת",
-    "imageUrl": "/staged_images/pool/item_431_זכוכית_מגדלת.jpg",
+    "imageUrl": "/staged_images/pool/commons_magnifying_glass.jpg",
     "keywords": [
       "חיפוש",
       "בדיקה",
@@ -10365,7 +10365,7 @@ export const CURATED_USER_REPOSITORY_SEED = [
     "id": "item_432_מזרק_רפואי",
     "name": "מזרק",
     "title": "מזרק",
-    "imageUrl": "/staged_images/pool/item_432_מזרק_רפואי.jpg",
+    "imageUrl": "/staged_images/pool/commons_syringe.jpg",
     "keywords": [
       "חיסון",
       "תרופה",
@@ -11649,7 +11649,7 @@ export const CURATED_USER_REPOSITORY_SEED = [
     "id": "item_482_סהר_וכוכב",
     "name": "סהר וכוכב",
     "title": "סהר וכוכב",
-    "imageUrl": "/staged_images/pool/item_482_סהר_וכוכב.jpg",
+    "imageUrl": "/staged_images/pool/commons_crescent_star.png",
     "keywords": [
       "ירח",
       "לילה",
@@ -11827,7 +11827,7 @@ export const CURATED_USER_REPOSITORY_SEED = [
     "id": "item_489_קוד_בינארי__מסכים_של_0_ו_1_ירוקים_זורמים_",
     "name": "קוד מחשב",
     "title": "קוד מחשב",
-    "imageUrl": "/staged_images/pool/item_489_קוד_בינארי__מסכים_של_0_ו_1_ירוקים_זורמים_.jpg",
+    "imageUrl": "/staged_images/pool/commons_binary_code.jpg",
     "keywords": [
       "תכנות",
       "הייטק",
@@ -12333,7 +12333,7 @@ export const CURATED_USER_REPOSITORY_SEED = [
     "id": "farm_goat",
     "name": "עז הרים עם קרניים",
     "title": "עז הרים עם קרניים",
-    "imageUrl": "/staged_images/pool/farm_goat_v2.jpg",
+    "imageUrl": "/staged_images/pool/commons_goat.jpg",
     "keywords": [
       "גבינה",
       "זקן",
@@ -17178,6 +17178,8 @@ export const CURATED_USER_REPOSITORY_SEED = [
     "createdAt": 1794400001135,
     "contextExplanations": {
       "ישיבה": "התיק הכבד נפתח על שולחן הישיבה הארוכה",
+      "דוח": "הדוח נעול בתיק המנהלים — מוכן להגשה למפקד",
+      "מפקד": "תיק המנהלים נפתח מול המפקד, הדוח בפנים",
       "תיק עבודות": "תיק עבודות מסודר כמו תיק מנהלים",
       "לקוח": "הלקוח מחכה והתיק מלא מסמכים לפגישה",
       "חליפה": "חליפה ותיק מנהלים לעבודה",

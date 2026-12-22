@@ -49,3 +49,21 @@ clear and centred, no watermark). Rejected files are listed in
 | commons_quill_inkwell.jpg | File:Bird Feather Feather Paper pen Bird feather made into dipping pen, inkwell, paper, handwritten letter, inkblots, etc. 2505306 Edited 2020.jpg | CC BY 2.0 | Tool Dude8mm |
 
 Source pages: https://commons.wikimedia.org/wiki/<File name above, spaces as underscores>
+| commons_police_car.jpg | File:Washington DC Metropolitan Police Department Dodge Charger No. 1605.jpg | CC BY 2.0 | Raymond Wambsgans |
+| commons_domino.jpg | File:Dominospiel.JPG | CC BY-SA 3.0 | Peng |
+| commons_magnifying_glass.jpg | File:Mag glass request.jpg | CC BY-SA 3.0 | WolfenSilva |
+| commons_fire_engine.jpg | File:Dublin Fire Brigade Pump Ladder D32.jpg | CC BY-SA 2.0 | William Murphy |
+| commons_syringe.jpg | File:Syringe2.jpg | CC BY-SA 3.0 | Biggishben |
+| commons_open_book.jpg | File:Gutenberg Bible, Lenox Copy, New York Public Library, 2009. Pic 01.jpg | CC BY-SA 2.0 | NYC Wanderer (Kevin Eng) |
+| commons_goat.jpg | File:Hausziege 04.jpg | CC BY-SA 3.0 | Kuebi = Armin Kübelbeck |
+| commons_pencil.jpg | File:Pencils hb.jpg | CC BY 3.0 | Dmgerman |
+| commons_moon_bootprint.jpg | File:Buzz Aldrin's bootprint on the Moon, AS11-40-5877.jpg | Public domain | NASA / Buzz Aldrin |
+| commons_binary_code.jpg | File:Background-01010101.svg (center crop) | CC BY-SA 3.0 | Revolus |
+| commons_crescent_star.png | File:Islam symbol.svg | CC BY-SA 4.0 | Vladikuzasnij |
+
+Visual watermark scan 2026-12-22: all 371 unique live-chosen anchor
+images across the 7 tester sets eye-checked on contact sheets (plus
+contrast-enhanced pass). 9 stock-watermarked images found in pixels
+with clean metadata (dreamstime/Magnific/Adobe Stock/alamy) plus one
+all-black image — all rejected in src/data/rejectedImages.js and
+replaced above. Metadata scanning alone cannot catch pixel watermarks.

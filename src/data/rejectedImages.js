@@ -3,7 +3,11 @@
 // (dreamstime/getty/istock ב-XMP/IPTC) בלי רישיון מאומת.
 // הדחייה היא לפי imageUrl (שם קובץ), לא לפי id של עוגן — עוגן שהוחלפה
 // תמונתו בחלופה מורשית ממשיך להיבחר עם התמונה החדשה.
-// נאכף ב-userImageRepository: mergeCuratedSeedIntoList + findBestUserImagesForTask.
+// נאכף בכל נתיב בחירה חי: mergeCuratedSeedIntoList, findBestUserImagesForTask,
+// orchestrator (כל דחיפת מועמד + תחנות סופיות), geminiLiveEngine, aiMnemonicCurator,
+// webImageSearch, candidateDiversity, saveUserImage/approve, תחנות שמורות.
+// שורש הכשל 2026-12-22: סימן מים יכול לחיות בפיקסלים בלבד (מטא-דאטה נוקה
+// בהמרת WebP) — סריקת מטא-דאטה לא מספיקה, נדרשת גם סריקה חזותית.
 // auditedImagesPool מייצא מחדש את AUDITED_REJECTED_POOL מכאן (כדי שהמסלול
 // החי לא ייבא את כל מאגר המאומתות). סריקה: scripts/scan_image_metadata.py
 export const AUDITED_REJECTED_POOL = [
@@ -982,6 +986,94 @@ export const AUDITED_REJECTED_POOL = [
     "rejectionReason": "מטא-דאטה של מאגר סטוק בקובץ (getty) — מקור/רישיון לא מאומת",
     "branches": [],
     "rejectedAt": "2026-12-22"
+  },
+  {
+    "id": "rejected:item_214_ניידת_משטרה_קלאסית.jpg",
+    "name": "item_214_ניידת_משטרה_קלאסית.jpg",
+    "imageUrl": "/staged_images/pool/item_214_ניידת_משטרה_קלאסית.jpg",
+    "rejectionReason": "סימן מים dreamstime גלוי בפיקסלים במרכז התמונה (מטא-דאטה נקי — נתפס בעין בבדיקה חיה 2026-12-22)",
+    "branches": [],
+    "rejectedAt": "2026-12-22"
+  },
+  {
+    "id": "rejected:item_327_לבני_דומינו.jpg",
+    "name": "item_327_לבני_דומינו.jpg",
+    "imageUrl": "/staged_images/pool/item_327_לבני_דומינו.jpg",
+    "rejectionReason": "סימן מים dreamstime גלוי בפיקסלים (סריקה חזותית 2026-12-22)",
+    "branches": [],
+    "rejectedAt": "2026-12-22"
+  },
+  {
+    "id": "rejected:item_431_זכוכית_מגדלת.jpg",
+    "name": "item_431_זכוכית_מגדלת.jpg",
+    "imageUrl": "/staged_images/pool/item_431_זכוכית_מגדלת.jpg",
+    "rejectionReason": "סימן מים Magnific חוזר באלכסון (סריקה חזותית 2026-12-22)",
+    "branches": [],
+    "rejectedAt": "2026-12-22"
+  },
+  {
+    "id": "rejected:item_215_כבאית_אדומה.jpg",
+    "name": "item_215_כבאית_אדומה.jpg",
+    "imageUrl": "/staged_images/pool/item_215_כבאית_אדומה.jpg",
+    "rejectionReason": "סימן מים Adobe Stock חוזר באלכסון (סריקה חזותית 2026-12-22)",
+    "branches": [],
+    "rejectedAt": "2026-12-22"
+  },
+  {
+    "id": "rejected:item_432_מזרק_רפואי.jpg",
+    "name": "item_432_מזרק_רפואי.jpg",
+    "imageUrl": "/staged_images/pool/item_432_מזרק_רפואי.jpg",
+    "rejectionReason": "סימן מים Adobe Stock חוזר באלכסון (סריקה חזותית 2026-12-22)",
+    "branches": [],
+    "rejectedAt": "2026-12-22"
+  },
+  {
+    "id": "rejected:item_199_ספר_עבה_פתוח_עם_דפים_מצהיבים__מסמל.jpg",
+    "name": "item_199_ספר_עבה_פתוח_עם_דפים_מצהיבים__מסמל.jpg",
+    "imageUrl": "/staged_images/pool/item_199_ספר_עבה_פתוח_עם_דפים_מצהיבים__מסמל.jpg",
+    "rejectionReason": "סימן מים dreamstime גלוי בפיקסלים (סריקה חזותית 2026-12-22)",
+    "branches": [],
+    "rejectedAt": "2026-12-22"
+  },
+  {
+    "id": "rejected:farm_goat_v2.jpg",
+    "name": "farm_goat_v2.jpg",
+    "imageUrl": "/staged_images/pool/farm_goat_v2.jpg",
+    "rejectionReason": "סימן מים alamy חוזר על כל התמונה (סריקה חזותית 2026-12-22)",
+    "branches": [],
+    "rejectedAt": "2026-12-22"
+  },
+  {
+    "id": "rejected:item_384_עיפרון_צהוב_עם_מחק_אדום.jpg",
+    "name": "item_384_עיפרון_צהוב_עם_מחק_אדום.jpg",
+    "imageUrl": "/staged_images/pool/item_384_עיפרון_צהוב_עם_מחק_אדום.jpg",
+    "rejectionReason": "סימן מים dreamstime גלוי בפיקסלים (סריקה חזותית 2026-12-22)",
+    "branches": [],
+    "rejectedAt": "2026-12-22"
+  },
+  {
+    "id": "rejected:item_187_עקבות_רגליים_בחול__מסמלות.jpg",
+    "name": "item_187_עקבות_רגליים_בחול__מסמלות.jpg",
+    "imageUrl": "/staged_images/pool/item_187_עקבות_רגליים_בחול__מסמלות.jpg",
+    "rejectionReason": "סימן מים dreamstime גלוי בפיקסלים (סריקה חזותית 2026-12-22)",
+    "branches": [],
+    "rejectedAt": "2026-12-22"
+  },
+  {
+    "id": "rejected:item_489_קוד_בינארי__מסכים_של_0_ו_1_ירוקים_זורמים_.jpg",
+    "name": "item_489_קוד_בינארי__מסכים_של_0_ו_1_ירוקים_זורמים_.jpg",
+    "imageUrl": "/staged_images/pool/item_489_קוד_בינארי__מסכים_של_0_ו_1_ירוקים_זורמים_.jpg",
+    "rejectionReason": "סימן מים Adobe Stock חוזר באלכסון (סריקה חזותית 2026-12-22)",
+    "branches": [],
+    "rejectedAt": "2026-12-22"
+  },
+  {
+    "id": "rejected:item_482_סהר_וכוכב.jpg",
+    "name": "item_482_סהר_וכוכב.jpg",
+    "imageUrl": "/staged_images/pool/item_482_סהר_וכוכב.jpg",
+    "rejectionReason": "תמונה שחורה לגמרי, כל הפיקסלים 0 (סריקה חזותית 2026-12-22)",
+    "branches": [],
+    "rejectedAt": "2026-12-22"
   }
 ];
 
@@ -995,4 +1087,12 @@ export function isRejectedImageUrl(imageUrl) {
   let base = clean.split('/').pop() || '';
   try { base = decodeURIComponent(base); } catch (_) {}
   return REJECTED_BASENAMES.has(base);
+}
+
+// שער אחד לכל נתיבי הבחירה: מועמד עם תמונה פסולה לא עובר, מכל מקור.
+export function isGateCleanImageUrl(imageUrl) {
+  return Boolean(imageUrl) && !isRejectedImageUrl(imageUrl);
+}
+export function filterGateClean(candidates = [], getUrl = (c) => c?.imageUrl) {
+  return (Array.isArray(candidates) ? candidates : []).filter(c => isGateCleanImageUrl(getUrl(c)));
 }

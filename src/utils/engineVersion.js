@@ -15,7 +15,9 @@
  *
  * חובה להעלות גרסה בכל שינוי בחילוץ, בשליפה, במאגר או בסיפור.
  */
-export const ENGINE_VERSION = '2026-12-22.2';
+// 2026-12-22.3: שער תמונות אטום בכל נתיבי הבחירה (ניידת dreamstime),
+// ניקוד אסוציאטיבי לפני מילולי־זהה, סיפור בלי שמות שבורים/כפילויות.
+export const ENGINE_VERSION = '2026-12-22.3';
 
 // גרסת מוצר אחת לכל התצוגות (כותרת, תחתית, מסכים) — לא מספרים קשיחים מפוזרים.
 export const APP_VERSION = '7.0';
@@ -50,6 +52,8 @@ export function savePracticeStations(stations, storage = globalThis.localStorage
  * טוען תחנות שמורות ומדווח אם הן מגרסת מנוע ישנה (stale) ולכן חייבות
  * חישוב מחדש מהכותרות. תחנה בלי תיוג גרסה היא בהגדרה ישנה.
  */
+import { isRejectedImageUrl } from '../data/rejectedImages.js';
+
 export function loadPracticeStations(storage = globalThis.localStorage) {
   if (!storage) return { stations: null, stale: false, titles: [] };
   try {
@@ -61,8 +65,14 @@ export function loadPracticeStations(storage = globalThis.localStorage) {
     }
     const stations = parsed.map(stripDerivedStationFields);
     const version = storage.getItem(STATIONS_VERSION_KEY);
+    // שער איכות: תחנה שמורה עם תמונה פסולה (גם בגרסה נוכחית) היא stale
+    // ומחושבת מחדש — סימן מים לא שורד טעינה.
+    const hasRejectedImage = stations.some((st) =>
+      isRejectedImageUrl(st?.imageUrl) || isRejectedImageUrl(st?.celebrationImage) ||
+      (Array.isArray(st?.candidates) && st.candidates.some((c) => isRejectedImageUrl(c?.imageUrl))));
     const stale = version !== ENGINE_VERSION
-      || stations.some((st) => st?._engineVersion !== ENGINE_VERSION);
+      || stations.some((st) => st?._engineVersion !== ENGINE_VERSION)
+      || hasRejectedImage;
     const titles = stations.map((st) => st?.title || st?.itemTitle || '').filter(Boolean);
     return { stations, stale, titles };
   } catch (_) {

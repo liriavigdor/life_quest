@@ -13,6 +13,7 @@ import { STAGED_IMAGES_POOL } from '../data/stagedImagesPool.js';
 import { searchPopularWebImages } from './webImageSearch.js';
 import { ingestImagePermanently, auditImageWithGeminiVision } from './geminiVisionAuditor.js';
 import { getUserImagesSync, findUserImageByKeyword, hebrewWordMatches } from './userImageRepository.js';
+import { isRejectedImageUrl } from '../data/rejectedImages.js';
 
 const STORAGE_KEY = 'lifequest_gemini_api_key';
 
@@ -203,8 +204,8 @@ ${JSON.stringify(cleanList, null, 2)}
     const englishQuery = (assoc.englishQuery || '').trim();
 
     // 1. Check user private saved images - ONLY if the user specifically uploaded or approved an image with this exact title
-    const userMatch = userSavedImages.find(u => 
-      u.title && u.title.trim().toLowerCase() === anchorName.toLowerCase()
+    const userMatch = userSavedImages.find(u =>
+      u.title && u.title.trim().toLowerCase() === anchorName.toLowerCase() && !isRejectedImageUrl(u.imageUrl)
     );
     if (userMatch && userMatch.imageUrl && !userMatch.imageUrl.startsWith('data:image/svg')) {
       return {
@@ -220,7 +221,7 @@ ${JSON.stringify(cleanList, null, 2)}
     // 2. Search web image directly (Wikimedia Commons API / Wikipedia / DDG)
     // using clean englishQuery (e.g. "karaoke microphone", "karaoke party speaker")
     try {
-      const webImages = await searchPopularWebImages(searchQuery || anchorName, 4, englishQuery);
+      const webImages = (await searchPopularWebImages(searchQuery || anchorName, 4, englishQuery)).filter(u => !isRejectedImageUrl(u));
       if (webImages && webImages.length > 0 && webImages[0]) {
         let finalImageUrl = webImages[0];
         // מנגנון הורדה והטמעה קבועה (מניעת חסימות 403 / CORS ואימות ראייה)
@@ -255,6 +256,7 @@ ${JSON.stringify(cleanList, null, 2)}
 
     // 3. Fallback to local pool ONLY if exact name match AND strictly NOT a fictional/pop-culture character
     const poolMatch = STAGED_IMAGES_POOL.find(p => {
+      if (isRejectedImageUrl(p.imageUrl)) return false; // שער איכות
       if (p.theme === 'fictional_pop' || p.category?.includes('בדיוניות') || p.category?.includes('1. דמויות')) {
         return false;
       }
@@ -293,10 +295,11 @@ ${JSON.stringify(cleanList, null, 2)}
         : [{ anchorName: st.originalItem, searchQuery: st.originalItem, englishQuery: '', emoji: '💡', explanation: '' }];
 
       // 1. Check if user specifically approved an image for this EXACT item title (STRICT match only!)
-      const directUserApproved = userSavedImages.find(u => 
-        u.isUserApproved && 
-        u.title && 
-        u.title.trim().toLowerCase() === st.originalItem.trim().toLowerCase()
+      const directUserApproved = userSavedImages.find(u =>
+        u.isUserApproved &&
+        u.title &&
+        u.title.trim().toLowerCase() === st.originalItem.trim().toLowerCase() &&
+        !isRejectedImageUrl(u.imageUrl)
       );
       const approvedCandidate = (directUserApproved && directUserApproved.imageUrl && !directUserApproved.imageUrl.startsWith('data:image/svg'))
         ? {

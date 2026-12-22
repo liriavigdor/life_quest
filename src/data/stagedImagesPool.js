@@ -6640,7 +6640,7 @@ export const STAGED_IMAGES_POOL = [
     "category": "🧠 4. קלישאות ויזואליות, רעיונות ומושגים (151–200)",
     "theme": "concepts_cliches",
     "theme_he": "קלישאות ויזואליות ומושגים",
-    "imageUrl": "/staged_images/pool/item_187_עקבות_רגליים_בחול__מסמלות.jpg",
+    "imageUrl": "/staged_images/pool/commons_moon_bootprint.jpg",
     "associations": [
       "צעדים",
       "חוף",
@@ -7037,7 +7037,7 @@ export const STAGED_IMAGES_POOL = [
     "category": "🧠 4. קלישאות ויזואליות, רעיונות ומושגים (151–200)",
     "theme": "concepts_cliches",
     "theme_he": "קלישאות ויזואליות ומושגים",
-    "imageUrl": "/staged_images/pool/item_199_ספר_עבה_פתוח_עם_דפים_מצהיבים__מסמל.jpg",
+    "imageUrl": "/staged_images/pool/commons_open_book.jpg",
     "associations": [
       "קריאה",
       "לימודים",
@@ -7671,7 +7671,7 @@ export const STAGED_IMAGES_POOL = [
     "category": "🚗 5. כלי תחבורה מכל הזמנים (201–250)",
     "theme": "vehicles",
     "theme_he": "כלי תחבורה מכל הזמנים",
-    "imageUrl": "/staged_images/pool/item_214_ניידת_משטרה_קלאסית.jpg",
+    "imageUrl": "/staged_images/pool/commons_police_car.jpg",
     "associations": [
       "שוטר",
       "סירנה",
@@ -7716,7 +7716,7 @@ export const STAGED_IMAGES_POOL = [
     "category": "🚗 5. כלי תחבורה מכל הזמנים (201–250)",
     "theme": "vehicles",
     "theme_he": "כלי תחבורה מכל הזמנים",
-    "imageUrl": "/staged_images/pool/item_215_כבאית_אדומה.jpg",
+    "imageUrl": "/staged_images/pool/commons_fire_engine.jpg",
     "associations": [
       "זרנוק",
       "סולם",
@@ -12329,7 +12329,7 @@ export const STAGED_IMAGES_POOL = [
     "category": "⚽ 7. ספורט, משחקים ופנאי (301–350)",
     "theme": "sports_games",
     "theme_he": "ספורט, משחקים ופנאי",
-    "imageUrl": "/staged_images/pool/item_327_לבני_דומינו.jpg",
+    "imageUrl": "/staged_images/pool/commons_domino.jpg",
     "associations": [
       "משחק",
       "קופסה",
@@ -14673,7 +14673,7 @@ export const STAGED_IMAGES_POOL = [
     "category": "🛠️ 8. חפצים יומיומיים וכלים (351–400)",
     "theme": "tools_objects",
     "theme_he": "חפצים יומיומיים וכלים",
-    "imageUrl": "/staged_images/pool/item_384_עיפרון_צהוב_עם_מחק_אדום.jpg",
+    "imageUrl": "/staged_images/pool/commons_pencil.jpg",
     "associations": [
       "כתיבה",
       "ציור",
@@ -16584,7 +16584,7 @@ export const STAGED_IMAGES_POOL = [
     "category": "🗂️ קלישאות ויזואליות, חפצים יומיומיים וסטריאוטיפים",
     "theme": "concepts_cliches",
     "theme_he": "קלישאות ויזואליות ומושגים",
-    "imageUrl": "/staged_images/pool/item_431_זכוכית_מגדלת.jpg",
+    "imageUrl": "/staged_images/pool/commons_magnifying_glass.jpg",
     "associations": [
       "חיפוש",
       "בדיקה",
@@ -16626,7 +16626,7 @@ export const STAGED_IMAGES_POOL = [
     "category": "🗂️ קלישאות ויזואליות, חפצים יומיומיים וסטריאוטיפים",
     "theme": "concepts_cliches",
     "theme_he": "קלישאות ויזואליות ומושגים",
-    "imageUrl": "/staged_images/pool/item_432_מזרק_רפואי.jpg",
+    "imageUrl": "/staged_images/pool/commons_syringe.jpg",
     "associations": [
       "חיסון",
       "תרופה",
@@ -18600,7 +18600,7 @@ export const STAGED_IMAGES_POOL = [
     "category": "🔱 סמלים דתיים, מיתולוגיים ורוחניים",
     "theme": "religion_spirituality",
     "theme_he": "סמלים דתיים ורוחניים",
-    "imageUrl": "/staged_images/pool/item_482_סהר_וכוכב.jpg",
+    "imageUrl": "/staged_images/pool/commons_crescent_star.png",
     "associations": [
       "ירח",
       "לילה",
@@ -18886,7 +18886,7 @@ export const STAGED_IMAGES_POOL = [
     "category": "🧪 מדע, טכנולוגיה וחלל",
     "theme": "science_tech",
     "theme_he": "מדע, טכנולוגיה וחלל",
-    "imageUrl": "/staged_images/pool/item_489_קוד_בינארי__מסכים_של_0_ו_1_ירוקים_זורמים_.jpg",
+    "imageUrl": "/staged_images/pool/commons_binary_code.jpg",
     "associations": [
       "תכנות",
       "הייטק",
@@ -19703,7 +19703,7 @@ export const STAGED_IMAGES_POOL = [
     "category": "🌿 6. טבע, בעלי חיים וגיאוגרפיה (251–300)",
     "theme": "nature_animals",
     "theme_he": "טבע, בעלי חיים וגיאוגרפיה",
-    "imageUrl": "/staged_images/pool/farm_goat_v2.jpg",
+    "imageUrl": "/staged_images/pool/commons_goat.jpg",
     "branches": [
       "גבינת עיזים",
       "זקן תיש",

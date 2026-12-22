@@ -215,9 +215,10 @@ for (const file of files) {
       const branch = extractTaskBranchKeyword(task) || task;
       const candidates = []; const seen = new Set();
       const push = (hits) => { for (const h of hits) if (h?.imageUrl && !seen.has(h.imageUrl)) { seen.add(h.imageUrl); candidates.push(h); } };
-      push(findBestUserImagesForTask(task, 3, { mode: 'roots', minScore: 300, explanationKeys: [branch] }).filter(h => isStrongRootMatch(task, h)));
+      // סדר חי: אסוציאטיבי מהענפים קודם, exact-root מילולי אחרון (לירי 2026-12-22)
       push(findBestUserImagesForTask(branch, 8, { mode: 'branches', minScore: 220 }));
       if (branch !== task) push(findBestUserImagesForTask(task, 8, { mode: 'branches', minScore: 220, explanationKeys: [branch] }));
+      push(findBestUserImagesForTask(task, 3, { mode: 'roots', minScore: 300, explanationKeys: [branch] }).filter(h => isStrongRootMatch(task, h)));
       return { task, branch, candidates };
     });
     const assigned = assignAnchorsToList(stations);

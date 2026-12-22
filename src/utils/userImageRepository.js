@@ -518,6 +518,11 @@ export async function saveUserImage({
   if (!cleanTitle && !imageUrl) {
     throw new Error('יש לספק כותרת או תמונה');
   }
+  // שער איכות: תמונה פסולה (סימן מים/סטוק) לא נכנסת למאגר בשום דרך —
+  // לא כ-approved_ ולא כ-user_img_, גם אם הגיעה מהענן/מהמשתמש.
+  if (imageUrl && isRejectedImageUrl(imageUrl)) {
+    throw new Error('התמונה נפסלה בשער האיכות (סימן מים/מקור סטוק)');
+  }
 
   // Check if an identical imageUrl or identical title already exists in repository to merge instead of duplicating
   const normalizedImageUrl = resolveImageUrl(imageUrl);
@@ -673,7 +678,7 @@ export async function approveAndSaveMnemonicImage({
   emoji = '⭐',
   domain = 'associative'
 }) {
-  if (!imageUrl || imageUrl.startsWith('data:image/svg')) return null;
+  if (!imageUrl || imageUrl.startsWith('data:image/svg') || isRejectedImageUrl(imageUrl)) return null; // שער איכות
 
   const cleanTask = String(itemTitle || '').trim();
   const cleanAnchor = String(associationWord || cleanTask || '').trim();
@@ -1654,18 +1659,27 @@ export function findBestUserImagesForTask(taskText = '', limit = 5, options = {}
       score += matchedGroupsCount * 260;
     }
 
-    if (score > 0 && score >= minScore) {
-      // שובר־שוויון איכות (22.12): כל חיבור ענף מפורש מקבל 520, והשוויון
-      // נשבר עד כה לפי סדר המאגר — עיתון ניצח קומקום ל'קפה'. בתוך אותו
-      // ציון בלבד, שורש שכותרתו מכילה את מונח הענף עצמו (ספל קפה, כרטיס
-      // רכבת ל'כרטיסים', מגלשי סקי) קודם למטפורה רחוקה. לא חוצה דרגות ציון.
-      const literalTitle = conceptGroups.some(g => {
+    // עיקרון לירי (2026-12-22): אנחנו חוקקים זיכרון, לא מציגים בתמונה
+    // את הפריט מהרשימה. עוגן מילולי־זהה (כותרתו מכילה את מונח הענף:
+    // ספל קפה ל'קפה', בקבוק מים ל'מים') נענש; אסוציאציה מפתיעה עם
+    // תכונה חזותית קיצונית והסבר חושף מועדפת. העונש לא מוחק את
+    // המילולי מהמועמדים — הוא נשאר גיבוי אחרון, לא בחירה ראשונה.
+    const literalTitle = conceptGroups.some(g => {
         if (g.origLow.length < 3 || !itemTitle) return false;
         // גזע יחיד לרבים: 'כרטיסים' -> 'כרטיס' בכותרת 'כרטיס רכבת'.
         const stem = g.origLow.length > 4 ? g.origLow.replace(/(?:ים|ות)$/, '') : g.origLow;
         return itemTitle.includes(g.origLow) || itemTitle.includes(stem) ||
           hebrewWordMatches(g.origLow, itemTitle);
       }) ? 1 : 0;
+    if (score > 0 && mode !== 'roots') {
+      if (literalTitle) score -= 60;
+      // הסבר חושף שמור לענף = אירוע קידוד מוכן; מעדיף אותו בתוך הדרגה.
+      const explKeys = [...explanationKeys, rawClean, ...conceptGroups.map(g => g.origLow)];
+      const hasStoredExplanation = Boolean(item.contextExplanations &&
+        explKeys.some(k => item.contextExplanations[k] || item.contextExplanations[toCanonicalKey(k)]));
+      if (hasStoredExplanation) score += 40;
+    }
+    if (score > 0 && score >= minScore) {
       // שובר־שוויון שני: ענף מרכזי במילות המפתח (שלוש הראשונות — מזרק:
       // 'חיסון' ראשון, קומקום: 'תה' שני) קודם לחיבור שנוסף בסוף הרשימה
       // (פלסטר, לימון). מעבר לכך המיקום אינו אות איכות, אז לא מדרגים בו.
@@ -1680,7 +1694,8 @@ export function findBestUserImagesForTask(taskText = '', limit = 5, options = {}
 
   scored.sort((a, b) => {
     if (b.score !== a.score) return b.score - a.score;
-    if (b.literalTitle !== a.literalTitle) return b.literalTitle - a.literalTitle;
+    // שוויון: אסוציאטיבי לפני מילולי־זהה (עיקרון לירי, ראה למעלה)
+    if (a.literalTitle !== b.literalTitle) return a.literalTitle - b.literalTitle;
     if (a.keywordIndex !== b.keywordIndex) return a.keywordIndex - b.keywordIndex;
     return (b.item.isUserApproved ? 1 : 0) - (a.item.isUserApproved ? 1 : 0);
   });

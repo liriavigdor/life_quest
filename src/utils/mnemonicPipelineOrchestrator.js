@@ -33,6 +33,7 @@ import {
   getCuratedArchetypeTitles
 } from './userImageRepository.js';
 import { generateDynamicFallbackCard } from './fallbackCard.js';
+import { isRejectedImageUrl, filterGateClean } from '../data/rejectedImages.js';
 import { authorWeaveStory, authorWeaveStoryWithGemini } from './theAuthorStoryEngine.js';
 import { getHebrewSynonyms } from './hebrewSynonymThesaurus.js';
 import { getSafeMorphologicalFamily, extractHebrewWordLemmas } from './hebrewLinguisticsEngine.js';
@@ -694,7 +695,7 @@ ${existingClause}
    - ✔️ עבור "אימון קשה" ➔ "משקולת ברזל" (כי שניהם עוסקים במאמץ פיזי וכוח).
    - ✔️ עבור "משאית" ➔ "אופטימוס פריים" (רובוט שהופך למשאית), "מכולה" (מטען ענק), "ארגזי קרטון" (הובלה).
    - ❌ **איסור מוחלט על שרשורים סביבתיים מקריים ומאולצים** (כגון מתג תאורה לבלגן, או רמזור למשאית!). אם אין מהות משותפת ישירה — אל תציע את העוגן!
-3. **הצגת האובייקט עצמו במילה (Literal):** עדיפות אחרונה בלבד (כשאין עוגן אסוציאטיבי מתאים בעל מהות משותפת).
+3. **עוגן לא מייצג את הפריט עצמו (עיקרון לירי):** אנחנו חוקקים זיכרון, לא מציגים בתמונה את מה שהלקוח מנסה לזכור. עוגן מילולי־זהה לפריט (תמונת בקבוק מים ל"בקבוק מים") הוא הבחירה החלשה ביותר — אין בו הפתעה ואין מה לחקוק. העדף תמיד אסוציאציה מפתיעה עם תכונה חזותית קיצונית והסבר חושף; מילולי רק כשאין שום אסוציאציה בעלת מהות משותפת.
 
 כללי עוגן חזותי נוספים:
 4. **אובייקט חזותי יחיד, מוחשי וצילומי (Single Vivid Focal Subject — אפס מושגים מופשטים!):**
@@ -1045,25 +1046,6 @@ export async function agent1ExtractBranchesAndSearch(taskText = '', options = {}
   const branchCandidates = [];
   const seenUrls = new Set();
 
-  // תיקון חי 21.12: פריט קונקרטי שיש לו תמונת שורש מדויקת במאגר
-  // (משקפי שמש, קרש גיהוץ, צרור מפתחות) מקבל אותה ראשונה. מצב ענפים
-  // פסל את החפץ עצמו ודחף חלופות מוזרות (בקבוק קרם הגנה למשקפי שמש).
-  const exactRootHits = findBestUserImagesForTask(cleanTask, 3, { mode: 'roots', minScore: 300, explanationKeys: [branchKeyword] });
-  for (const hit of exactRootHits) {
-    if (branchCandidates.length >= maxCandidates) break;
-    if (hit && hit.imageUrl && !isPlaceholderImage(hit.imageUrl) && isStrongRootMatch(cleanTask, hit) && !seenUrls.has(hit.imageUrl) && !isAssociationDisliked(cleanTask, hit.imageUrl)) {
-      seenUrls.add(hit.imageUrl);
-      branchCandidates.push({
-        anchorName: hit.title || cleanTask,
-        imageUrl: hit.imageUrl,
-        emoji: hit.emoji || '⭐',
-        explanation: revealingExplanation(hit.title || cleanTask, cleanTask, hit.explanation),
-        fromPool: true,
-        source: 'exact_root'
-      });
-    }
-  }
-
   // סוכן 1 סורק את המאגר לפי ענפים מדויקים בלבד (minScore: 220 מונע זליגת מילים נרדפות חלשות כמו משאית -> רמזור!)
   const userMatchesBranch = findBestUserImagesForTask(branchKeyword, maxCandidates, { mode: 'branches', minScore: 220 });
   const userMatchesFull = branchKeyword !== cleanTask ? findBestUserImagesForTask(cleanTask, maxCandidates, { mode: 'branches', minScore: 220, explanationKeys: [branchKeyword] }) : [];
@@ -1083,6 +1065,28 @@ export async function agent1ExtractBranchesAndSearch(taskText = '', options = {}
           source: 'user_approved'
         });
       }
+    }
+  }
+
+
+  // עיקרון לירי (2026-12-22): עוגן לא אמור לייצג בדיוק את מה שהלקוח
+  // מנסה לזכור — אנחנו חוקקים זיכרון, לא מציגים את הפריט מהרשימה.
+  // תמונת השורש המדויקת (משקפי שמש ל"משקפי שמש") היא גיבוי אחרון
+  // בלבד, אחרי העוגנים האסוציאטיביים מהענפים. היא נכנסת רק אם נשאר
+  // מקום, ולעולם לא ראשונה כשיש אסוציאציה חזקה עם הסבר חושף.
+  const exactRootHits = findBestUserImagesForTask(cleanTask, 3, { mode: 'roots', minScore: 300, explanationKeys: [branchKeyword] });
+  for (const hit of exactRootHits) {
+    if (branchCandidates.length >= maxCandidates) break;
+    if (hit && hit.imageUrl && !isPlaceholderImage(hit.imageUrl) && isStrongRootMatch(cleanTask, hit) && !seenUrls.has(hit.imageUrl) && !isAssociationDisliked(cleanTask, hit.imageUrl)) {
+      seenUrls.add(hit.imageUrl);
+      branchCandidates.push({
+        anchorName: hit.title || cleanTask,
+        imageUrl: hit.imageUrl,
+        emoji: hit.emoji || '⭐',
+        explanation: revealingExplanation(hit.title || cleanTask, cleanTask, hit.explanation),
+        fromPool: true,
+        source: 'exact_root_fallback'
+      });
     }
   }
 
@@ -1127,7 +1131,7 @@ export async function agent1ExtractBranchesAndSearch(taskText = '', options = {}
   if (catalogEntry && Array.isArray(catalogEntry.associations)) {
     for (const assoc of catalogEntry.associations) {
       if (branchCandidates.length >= 5) break;
-      if (assoc.imageUrl && !seenUrls.has(assoc.imageUrl)) {
+      if (assoc.imageUrl && !isRejectedImageUrl(assoc.imageUrl) && !seenUrls.has(assoc.imageUrl)) {
         if (!isAssociationDisliked(cleanTask, assoc.imageUrl)) {
           seenUrls.add(assoc.imageUrl);
           branchCandidates.push({
@@ -1233,12 +1237,14 @@ export async function agent1ExtractBranchesAndSearch(taskText = '', options = {}
     }
   }
 
+  // שער איכות אחרון: מועמד עם תמונה פסולה לא יוצא מסוכן 1, מכל מקור
+  const gateCleanCandidates = filterGateClean(branchCandidates);
   return {
     branchKeyword,
     aiReasoning,
     reserveAssociations,
-    branchCandidates,
-    isComplete: branchCandidates.length >= maxCandidates
+    branchCandidates: gateCleanCandidates,
+    isComplete: gateCleanCandidates.length >= maxCandidates
   };
 }
 
@@ -1252,7 +1258,7 @@ export async function agent2SearchRootAndCompleteFromWeb(agent1Result, rawTaskTe
 
   // אם סוכן 1 כבר מצא 3 תמונות שורש מאומתות מתוך המאגר המקומי — מחזירים מיד באפס השהיה וללא רשת!
   if (candidates.length >= maxCandidates) {
-    return candidates.slice(0, maxCandidates);
+    return filterGateClean(candidates).slice(0, maxCandidates);
   }
 
   // רשימת האסוציאציות שסוכן 1 המציא עבור הפריטים החסרים
@@ -1280,7 +1286,7 @@ export async function agent2SearchRootAndCompleteFromWeb(agent1Result, rawTaskTe
       continue;
     }
 
-    if (assoc.imageUrl && !seenUrls.has(assoc.imageUrl) && !isAssociationDisliked(cleanTask, assoc.imageUrl)) {
+    if (assoc.imageUrl && !isRejectedImageUrl(assoc.imageUrl) && !seenUrls.has(assoc.imageUrl) && !isAssociationDisliked(cleanTask, assoc.imageUrl)) {
       seenUrls.add(assoc.imageUrl);
       candidates.push({
         anchorName: assoc.anchorName,
@@ -1310,7 +1316,7 @@ export async function agent2SearchRootAndCompleteFromWeb(agent1Result, rawTaskTe
         });
       }
     }
-    return candidates.slice(0, maxCandidates);
+    return filterGateClean(candidates).slice(0, maxCandidates);
   }
 
   // שלב ב': סוכן 2 משלים מהרשת אך ורק את הפריטים שעדיין חסרים להשלמת 3 (Multi-Candidate Web Completion + Gemini Vision)
@@ -1337,7 +1343,7 @@ export async function agent2SearchRootAndCompleteFromWeb(agent1Result, rawTaskTe
 
     // עוברים על עד 4 מועמדי צילום ברשת עד שאחד עובר בהצלחה את ביקורת הראייה של Gemini Vision
     for (const webImg of webUrls) {
-      if (!webImg || seenUrls.has(webImg) || isAssociationDisliked(cleanTask, webImg)) continue;
+      if (!webImg || isRejectedImageUrl(webImg) || seenUrls.has(webImg) || isAssociationDisliked(cleanTask, webImg)) continue;
 
       let finalImageUrl = webImg;
       let isApprovedByVision = true;
@@ -1377,7 +1383,7 @@ export async function agent2SearchRootAndCompleteFromWeb(agent1Result, rawTaskTe
         }
       }
 
-      if (isApprovedByVision && !seenUrls.has(finalImageUrl)) {
+      if (isApprovedByVision && !isRejectedImageUrl(finalImageUrl) && !seenUrls.has(finalImageUrl)) {
         seenUrls.add(finalImageUrl);
         candidates.push({
           anchorName: missingAssoc.anchorName,
@@ -1439,7 +1445,7 @@ export async function searchPhotographicCandidates(anchorName = '', englishQuery
   try {
     const urls = await searchPopularWebImages(cleanAnchor, limit, resolvedEn);
     if (Array.isArray(urls) && urls.length > 0) {
-      return urls.filter(Boolean);
+      return urls.filter(u => u && !isRejectedImageUrl(u));
     }
   } catch (err) {
     console.warn('Visual search error:', err);
@@ -1616,7 +1622,7 @@ export async function processTaskListWithSynergy(rawItems = []) {
       hasRepositoryImage: Boolean(primary.imageUrl && !isPlaceholderImage(primary.imageUrl)),
       isDraftAnchor: isPlaceholderImage(primary.imageUrl),
       imageStatus: isPlaceholderImage(primary.imageUrl) ? 'placeholder_spec_only' : 'ready',
-      candidates,
+      candidates: filterGateClean(candidates),
       currentCandidateIndex: chosenIdx,
       weakAnchor: Boolean(assignment && assignment.weak),
       weakAnchorReason: (assignment && assignment.reason) || '',
@@ -1774,8 +1780,8 @@ export async function processTaskListChronologically(rawItems = [], {
         const fullCandidates = await agent2SearchRootAndCompleteFromWeb(fullAgent1, st.title, MAX_CANDIDATES_PER_STATION);
         if (Array.isArray(fullCandidates) && fullCandidates.length > st.candidates.length) {
           const existingUrls = new Set(st.candidates.map(c => c.imageUrl));
-          const newAlts = fullCandidates.filter(c => c.imageUrl && !existingUrls.has(c.imageUrl));
-          st.candidates = [...st.candidates, ...newAlts].slice(0, MAX_CANDIDATES_PER_STATION);
+          const newAlts = fullCandidates.filter(c => c.imageUrl && !isRejectedImageUrl(c.imageUrl) && !existingUrls.has(c.imageUrl));
+          st.candidates = filterGateClean([...st.candidates, ...newAlts]).slice(0, MAX_CANDIDATES_PER_STATION);
           if (typeof onStationReady === 'function') {
             onStationReady(st, idx, [...stations]);
           }
@@ -1797,7 +1803,7 @@ export async function processTaskListChronologically(rawItems = [], {
       const st = stations[i];
       const chosen = assignment && assignment.chosen;
       if (!st || !chosen || !chosen.imageUrl) return;
-      const rest = (st.candidates || []).filter(c => c.imageUrl !== chosen.imageUrl);
+      const rest = (st.candidates || []).filter(c => c.imageUrl !== chosen.imageUrl && !isRejectedImageUrl(c.imageUrl));
       st.candidates = [chosen, ...rest].slice(0, MAX_CANDIDATES_PER_STATION);
       st.currentCandidateIndex = 0;
       st.associationWord = chosen.anchorName || st.associationWord;

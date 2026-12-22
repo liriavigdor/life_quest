@@ -9,6 +9,7 @@ import { findMnemonicAssetByKeyword, calculateMatchScore } from '../data/mnemoni
 import { findUserImageByKeyword, hebrewWordMatches, isAssociationDisliked } from './userImageRepository.js';
 import { generateDynamicFallbackCard } from './fallbackCard.js';
 import { STAGED_IMAGES_POOL } from '../data/stagedImagesPool.js';
+import { isRejectedImageUrl } from '../data/rejectedImages.js';
 import { searchPopularWebImages } from './webImageSearch.js';
 import { ingestImagePermanently } from './geminiVisionAuditor.js';
 import { processTaskListWithSynergy } from './mnemonicPipelineOrchestrator.js';
@@ -483,7 +484,7 @@ export async function regenerateAlternativeMnemonicImage(itemTitle = '', current
 
     // סינון מוחלט של מועמדים שסומנו בדיסלייק כדי שלא יופיעו שוב לעולם!
     let eligibleCandidates = itemObject.candidates.filter(c => 
-      c && c.imageUrl && !c.imageUrl.startsWith('data:image/svg') && !isAssociationDisliked(clean, c.imageUrl) && c.imageUrl !== currentImageUrl
+      c && c.imageUrl && !c.imageUrl.startsWith('data:image/svg') && !isRejectedImageUrl(c.imageUrl) && !isAssociationDisliked(clean, c.imageUrl) && c.imageUrl !== currentImageUrl
     );
 
     // אם המשתמש מיצה או פסל את כל המועמדים הקיימים — מפיקים מיידית גל חלופות חדש ומדויק מ-AI + Vision!
@@ -499,7 +500,7 @@ export async function regenerateAlternativeMnemonicImage(itemTitle = '', current
           const seen = new Set(itemObject.candidates.map(c => c?.imageUrl).filter(Boolean));
           const added = [];
           for (const fw of freshWave) {
-            if (fw?.imageUrl && !seen.has(fw.imageUrl) && !isAssociationDisliked(clean, fw.imageUrl)) {
+            if (fw?.imageUrl && !isRejectedImageUrl(fw.imageUrl) && !seen.has(fw.imageUrl) && !isAssociationDisliked(clean, fw.imageUrl)) {
               seen.add(fw.imageUrl);
               itemObject.candidates.push(fw);
               added.push(fw);
@@ -515,7 +516,7 @@ export async function regenerateAlternativeMnemonicImage(itemTitle = '', current
     }
 
     if (eligibleCandidates.length > 0 || itemObject.candidates.length > 0) {
-      const poolToUse = eligibleCandidates.length > 0 ? eligibleCandidates : itemObject.candidates;
+      const poolToUse = eligibleCandidates.length > 0 ? eligibleCandidates : itemObject.candidates.filter(c => c && !isRejectedImageUrl(c.imageUrl));
       let nextIdx = 0;
       if (eligibleCandidates.length > 0) {
         // בוחרים את החלופה הראשונה הזמינה שלא נצפתה/נפסלה
@@ -536,6 +537,7 @@ export async function regenerateAlternativeMnemonicImage(itemTitle = '', current
         // 1. בדיקת מאגר מקומי מדויק לפי שורש
         const anchorClean = (cand.anchorName || '').trim().toLowerCase();
         const poolMatch = STAGED_IMAGES_POOL.find(p => {
+          if (isRejectedImageUrl(p.imageUrl)) return false; // שער איכות
           if (p.theme === 'fictional_pop' || p.category?.includes('בדיוניות') || p.category?.includes('1. דמויות')) {
             return false;
           }
@@ -550,7 +552,7 @@ export async function regenerateAlternativeMnemonicImage(itemTitle = '', current
         // 2. פנייה לרשת אך ורק אם קיימת שאילתת צילום מאומתת באנגלית!
         if ((!resolvedImg || resolvedImg.startsWith('data:image/svg')) && cand.englishQuery && !/[\u0590-\u05FF]/.test(cand.englishQuery)) {
           const fetched = await searchPopularWebImages(cand.anchorName, 4, cand.englishQuery);
-          for (const candidateUrlRaw of (fetched || [])) {
+          for (const candidateUrlRaw of (fetched || []).filter(u => !isRejectedImageUrl(u))) {
             let candidateUrl = candidateUrlRaw;
             let visionOk = true;
             if (candidateUrl.startsWith('http') && !candidateUrl.includes('/staged_images/pool/')) {

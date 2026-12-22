@@ -23,7 +23,7 @@ import { assignAnchorsToList } from '../src/utils/candidateDiversity.js';
 import {
   authorWeaveStory, isDegenerateStory, validateStoryAnchors, validateStoryBudget,
   countStoryWords, splitStorySentences, storyChunkSizes, hasForbiddenStoryString, hasInvalidStoryPattern, hasEnumerationOnlyStory,
-  shortAnchorForm, simplifyMnemonicTerm,
+  shortAnchorForm, simplifyMnemonicTerm, hasBrokenAnchorName, hasDuplicateAnchorWord,
   STORY_BUDGET,
 } from '../src/utils/theAuthorStoryEngine.js';
 
@@ -57,6 +57,13 @@ selfCheck('tight scene accepted, enumeration rejected',
     ['קופסת שימורים', 'מקרן עם גרף עולה', 'תיק מנהלים', 'פסנתר כנף', 'עץ דקל'])
   && !validateStoryBudget('פתחתי קופסת שימורים, לקחתי מקרן עם גרף עולה, נשאתי תיק מנהלים, ניגנתי בפסנתר כנף ונשענתי על עץ דקל.',
     ['קופסת שימורים', 'מקרן עם גרף עולה', 'תיק מנהלים', 'פסנתר כנף', 'עץ דקל']));
+selfCheck('broken name + duplicate anchor + placed enumeration rejected (לירי live story)',
+  isDegenerateStory('הקרנתי במקרן, הללכת, הסרטן, הרוכסן והמכסחת ליד המקרן.')
+  && hasBrokenAnchorName('הקרנתי במקרן, הללכת, הסרטן, הרוכסן והמכסחת ליד המקרן.')
+  && hasDuplicateAnchorWord('הקרנתי במקרן, ההליכה, הסרטן, הרוכסן והמכסחת ליד המקרן.')
+  && hasEnumerationOnlyStory('הקרנתי במקרן, ההליכה, הסרטן, הרוכסן והמכסחת ליד השולחן.')
+  && !authorWeaveStory(['מקרן', 'סרטן', 'רוכסן', 'מכסחת', 'מקרן']).match(/מקרן.*מקרן/)
+  && !authorWeaveStory(['ללכת', 'סרטן', 'רוכסן', 'מכסחת', 'מקרן']).includes('הללכת'));
 selfCheck('forbidden strings detected',
   hasForbiddenStoryString('קולב קפץ — ומיד נזכרת: משימה.') && hasForbiddenStoryString('הסימן החזותי: רואים אותו.'));
 selfCheck('long list chunks into short sentences',
@@ -164,9 +171,10 @@ for (const file of files) {
       const branch = extractTaskBranchKeyword(task) || task;
       const candidates = []; const seen = new Set();
       const push = (hits) => { for (const h of hits) if (h?.imageUrl && !seen.has(h.imageUrl)) { seen.add(h.imageUrl); candidates.push(h); } };
-      push(findBestUserImagesForTask(task, 3, { mode: 'roots', minScore: 300, explanationKeys: [branch] }).filter(h => isStrongRootMatch(task, h)));
+      // סדר חי: אסוציאטיבי קודם, exact-root מילולי אחרון (לירי 2026-12-22)
       push(findBestUserImagesForTask(branch, 8, { mode: 'branches', minScore: 220 }));
       if (branch !== task) push(findBestUserImagesForTask(task, 8, { mode: 'branches', minScore: 220, explanationKeys: [branch] }));
+      push(findBestUserImagesForTask(task, 3, { mode: 'roots', minScore: 300, explanationKeys: [branch] }).filter(h => isStrongRootMatch(task, h)));
       return { task, branch, candidates };
     });
     const assigned = assignAnchorsToList(sts);

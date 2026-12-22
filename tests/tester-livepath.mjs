@@ -27,15 +27,16 @@ function imageExists(item) {
   return existsSync(new URL('../public/' + rel, import.meta.url));
 }
 
-let tot = 0, clean = 0, weak = 0, missing = 0, brokenImg = 0, collisions = 0, adjFam = 0, withExpl = 0;
+let tot = 0, clean = 0, weak = 0, missing = 0, brokenImg = 0, collisions = 0, adjFam = 0, withExpl = 0, literalChosen = 0;
 const failures = [];
 
 for (const list of data.lists) {
   const stations = list.items.map(task => {
     const branch = extractTaskBranchKeyword(task) || task;
     // Mirror agent1ExtractBranchesAndSearch candidate generation (local pool
-    // part only, no Gemini): exact-root hits, then branch branches-mode,
-    // then full-task branches-mode, deduped by imageUrl.
+    // part only, no Gemini): branch branches-mode first, full-task
+    // branches-mode, exact-root LAST as fallback (לירי 2026-12-22: anchor
+    // must not literally represent the item; associative surprise wins).
     // Exact-root hits pass isStrongRootMatch in the app (title ~= whole
     // task); without that guard the tester overstated substring hijacks
     // (מזג אוויר->מזגן, תיק עבודות->תיק חובש) the live path never picks.
@@ -55,10 +56,10 @@ for (const list of data.lists) {
         if (h?.imageUrl && !seen.has(h.imageUrl)) { seen.add(h.imageUrl); candidates.push(h); }
       }
     };
-    push(findBestUserImagesForTask(task, 3, { mode: 'roots', minScore: 300, explanationKeys: [branch] })
-      .filter(h => isStrongRootMatch(task, h)));
     push(findBestUserImagesForTask(branch, 8, { mode: 'branches', minScore: 220 }));
     if (branch !== task) push(findBestUserImagesForTask(task, 8, { mode: 'branches', minScore: 220, explanationKeys: [branch] }));
+    push(findBestUserImagesForTask(task, 3, { mode: 'roots', minScore: 300, explanationKeys: [branch] })
+      .filter(h => isStrongRootMatch(task, h)));
     return { task, branch, candidates };
   });
   const assigned = assignAnchorsToList(stations);
@@ -80,6 +81,15 @@ for (const list of data.lists) {
     } else clean++;
     if (a.chosen && !imageExists(a.chosen)) { brokenImg++; failures.push(`${list.id} BROKEN-IMG "${stations[i].task}" -> ${a.chosen.title}`); }
     if (a.chosen?.explanation || a.chosen?.contextExplanations?.[stations[i].branch]) withExpl++;
+    // מדד מילולי־זהה (לירי 2026-12-22): כותרת העוגן הנבחר חולקת טוקן
+    // תוכן עם הענף/המשימה — תמונת הפריט עצמו. המדד צריך לרדת, לא לעלות.
+    if (a.chosen?.title) {
+      const stop = new Set(['לקנות','לקחת','לשלוח','להכין','לעשות','ללכת','עם','של','את','על','מחר','היום']);
+      const toks = (x) => String(x || '').split(/[\s,.\-–—!?()"']+/).filter(t => t.length >= 3 && !stop.has(t));
+      const titleToks = toks(a.chosen.title);
+      const taskToks = [...toks(stations[i].branch), ...toks(stations[i].task)];
+      if (titleToks.some(t => taskToks.some(b => t === b || t.includes(b) || b.includes(t)))) literalChosen++;
+    }
     if (process.argv.includes('--dump-chosen')) {
       console.log(JSON.stringify({ task: stations[i].task, branch: stations[i].branch, title: a.chosen?.title || null, hasExpl: Boolean(a.chosen?.explanation || a.chosen?.contextExplanations?.[stations[i].branch]) }));
     }
@@ -90,5 +100,6 @@ for (const list of data.lists) {
 console.log(`\n=== LIVE-PATH TESTER (${listFile}): ${data.lists.length} lists, ${tot} items ===`);
 console.log(`clean(>=3 candidates): ${clean} (${(100 * clean / tot).toFixed(1)}%)  weak(1-2): ${weak}  missing: ${missing}  broken-img chosen: ${brokenImg}`);
 console.log(`lists with root collision: ${collisions}  adjacent silhouette pairs: ${adjFam}  chosen with explanation: ${withExpl}/${tot}`);
+console.log(`literal-identical chosen (anchor title shares task token; lower is better): ${literalChosen}/${tot} (${(100 * literalChosen / tot).toFixed(1)}%)`);
 console.log('\nFailures:');
 failures.forEach(f => console.log(' ', f));

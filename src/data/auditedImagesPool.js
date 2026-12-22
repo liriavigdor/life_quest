@@ -3643,7 +3643,7 @@ export const AUDITED_VERIFIED_POOL = [
     "title": "עקבות בחול הים",
     "category": "🧠 4. קלישאות ויזואליות, רעיונות ומושגים (151–200)",
     "domain": "daily_life",
-    "imageUrl": "/staged_images/pool/item_187_עקבות_רגליים_בחול__מסמלות.jpg",
+    "imageUrl": "/staged_images/pool/commons_moon_bootprint.jpg",
     "branches": [
       "חול",
       "צעדים",
@@ -3981,7 +3981,7 @@ export const AUDITED_VERIFIED_POOL = [
     "title": "ספר פתוח",
     "category": "🧠 4. קלישאות ויזואליות, רעיונות ומושגים (151–200)",
     "domain": "daily_life",
-    "imageUrl": "/staged_images/pool/item_199_ספר_עבה_פתוח_עם_דפים_מצהיבים__מסמל.jpg",
+    "imageUrl": "/staged_images/pool/commons_open_book.jpg",
     "branches": [
       "קריאה",
       "לימודים",
@@ -4476,7 +4476,7 @@ export const AUDITED_VERIFIED_POOL = [
     "title": "ניידת משטרה",
     "category": "🚗 5. כלי תחבורה מכל הזמנים (201–250)",
     "domain": "daily_life",
-    "imageUrl": "/staged_images/pool/item_214_ניידת_משטרה_קלאסית.jpg",
+    "imageUrl": "/staged_images/pool/commons_police_car.jpg",
     "branches": [
       "שוטר",
       "סירנה",
@@ -4510,7 +4510,7 @@ export const AUDITED_VERIFIED_POOL = [
     "title": "כבאית אש",
     "category": "🚗 5. כלי תחבורה מכל הזמנים (201–250)",
     "domain": "daily_life",
-    "imageUrl": "/staged_images/pool/item_215_כבאית_אדומה.jpg",
+    "imageUrl": "/staged_images/pool/commons_fire_engine.jpg",
     "branches": [
       "אש",
       "כבאי",
@@ -8222,7 +8222,7 @@ export const AUDITED_VERIFIED_POOL = [
     "title": "דומינו",
     "category": "⚽ 7. ספורט, משחקים ופנאי (301–350)",
     "domain": "daily_life",
-    "imageUrl": "/staged_images/pool/item_327_לבני_דומינו.jpg",
+    "imageUrl": "/staged_images/pool/commons_domino.jpg",
     "branches": [
       "משחק",
       "קופסה",
@@ -10095,7 +10095,7 @@ export const AUDITED_VERIFIED_POOL = [
     "title": "עיפרון",
     "category": "🛠️ 8. חפצים יומיומיים וכלים (351–400)",
     "domain": "daily_life",
-    "imageUrl": "/staged_images/pool/item_384_עיפרון_צהוב_עם_מחק_אדום.jpg",
+    "imageUrl": "/staged_images/pool/commons_pencil.jpg",
     "branches": [
       "כתיבה",
       "ציור",
@@ -11629,7 +11629,7 @@ export const AUDITED_VERIFIED_POOL = [
     "title": "זכוכית מגדלת",
     "category": "🗂️ קלישאות ויזואליות, חפצים יומיומיים וסטריאוטיפים",
     "domain": "daily_life",
-    "imageUrl": "/staged_images/pool/item_431_זכוכית_מגדלת.jpg",
+    "imageUrl": "/staged_images/pool/commons_magnifying_glass.jpg",
     "branches": [
       "חיפוש",
       "בדיקה",
@@ -11662,7 +11662,7 @@ export const AUDITED_VERIFIED_POOL = [
     "title": "מזרק",
     "category": "🗂️ קלישאות ויזואליות, חפצים יומיומיים וסטריאוטיפים",
     "domain": "daily_life",
-    "imageUrl": "/staged_images/pool/item_432_מזרק_רפואי.jpg",
+    "imageUrl": "/staged_images/pool/commons_syringe.jpg",
     "branches": [
       "חיסון",
       "תרופה",
@@ -13278,7 +13278,7 @@ export const AUDITED_VERIFIED_POOL = [
     "title": "סהר וכוכב",
     "category": "🔱 סמלים דתיים, מיתולוגיים ורוחניים",
     "domain": "daily_life",
-    "imageUrl": "/staged_images/pool/item_482_סהר_וכוכב.jpg",
+    "imageUrl": "/staged_images/pool/commons_crescent_star.png",
     "branches": [
       "ירח",
       "לילה",
@@ -13506,7 +13506,7 @@ export const AUDITED_VERIFIED_POOL = [
     "title": "קוד מחשב",
     "category": "🧪 מדע, טכנולוגיה וחלל",
     "domain": "daily_life",
-    "imageUrl": "/staged_images/pool/item_489_קוד_בינארי__מסכים_של_0_ו_1_ירוקים_זורמים_.jpg",
+    "imageUrl": "/staged_images/pool/commons_binary_code.jpg",
     "branches": [
       "תכנות",
       "הייטק",
@@ -14089,7 +14089,7 @@ export const AUDITED_VERIFIED_POOL = [
     "title": "עז הרים עם קרניים",
     "category": "🌿 6. טבע, בעלי חיים וגיאוגרפיה (251–300)",
     "domain": "animals_nature",
-    "imageUrl": "/staged_images/pool/farm_goat_v2.jpg",
+    "imageUrl": "/staged_images/pool/commons_goat.jpg",
     "branches": [
       "גבינה",
       "זקן",

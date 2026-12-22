@@ -1,6 +1,7 @@
 // Life Quest batch 2 (approved in massive-improvement mandate, 2026-12-21):
 // candidate diversity + in-list collision prevention.
 // Pure functions, no I/O — unit-testable without the app.
+import { isRejectedImageUrl } from '../data/rejectedImages.js';
 
 const FAMILY_PATTERNS = [
   ['bottle', /בקבוק/],
@@ -44,7 +45,7 @@ export function diversifyCandidates(candidates = [], limit = 3) {
   const seenFamilies = new Set();
   const seenUrls = new Set();
   for (const c of candidates) {
-    if (!c) continue;
+    if (!c || isRejectedImageUrl(c.imageUrl)) continue; // שער איכות תמונות
     const key = candidateKey(c);
     const url = c.imageUrl || '';
     if (key && seenKeys.has(key)) continue;
@@ -77,7 +78,7 @@ export function assignAnchorsToList(stations = []) {
   const familyAt = new Array(stations.length).fill('');
 
   for (const { idx } of order) {
-    const candidates = stations[idx].candidates || [];
+    const candidates = (stations[idx].candidates || []).filter(c => c && !isRejectedImageUrl(c.imageUrl)); // שער איכות
     let best = null;
     for (let ci = 0; ci < candidates.length; ci++) {
       const c = candidates[ci];
