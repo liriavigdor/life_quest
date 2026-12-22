@@ -21,7 +21,16 @@
 // בעל־מקצוע, פועל מרמז), מניית־הנחה נדחית כמבנה ראשי.
 // 2026-12-22.5: סיפור מקומי בטרנספורמציה סמכותי מול Gemini, מניית־
 // ליווי נדחית, סיפור AI מוצג רק בחתימת עוגנים תואמת.
-export const ENGINE_VERSION = '2026-12-22.6';
+// 2026-12-22.6: Pass1 עם עונש מילולי, מניית־הנחה אחרי פועל כלי.
+// 2026-12-22.7: קודקס פרומפטים אחד (סוכן 1 יחיד+Batch, למטיזציה
+// למות־בלבד, סופר בתקציב מחושב אחד + דוגמאות סיטואציה, Vision גשר).
+export const ENGINE_VERSION = '2026-12-22.7';
+
+// חתימת מקורות המנוע (orchestrator/theAuthor/candidateDiversity/
+// userImageRepository/seed/rejectedImages). שער מבני
+// (tests/tester-structural.mjs, רץ ב-prebuild) מחשב hash מהקבצים
+// ונכשל אם השתנו בלי bump של ENGINE_VERSION + עדכון החתימה כאן.
+export const ENGINE_SOURCE_HASH = '1a69020e36d9516f5d69f47e26770c69d3959e7d5484cff44be7462d406c97a8';
 
 // גרסת מוצר אחת לכל התצוגות (כותרת, תחתית, מסכים) — לא מספרים קשיחים מפוזרים.
 export const APP_VERSION = '7.0';

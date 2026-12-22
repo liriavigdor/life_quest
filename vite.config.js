@@ -169,17 +169,22 @@ export default defineConfig({
         /**
          * מנגנון "עיני ה-AI" בשרת: ביקורת ראייה על קובץ התמונה לפני אישורו
          */
-        async function serverAuditBufferWithVision({ buffer, mimeType, anchorName, coreConcept, apiKey }) {
+        async function serverAuditBufferWithVision({ buffer, mimeType, anchorName, coreConcept, explanation = '', taskText = '', apiKey }) {
           const key = (apiKey && apiKey.trim().length > 10) ? apiKey.trim() : cachedGeminiKey;
           if (!key) {
             return { approved: true, score: 7, reason: 'ללא ביקורת ראייה (חסר מפתח API)', isRealPhoto: true };
           }
 
           const b64 = buffer.toString('base64');
+          const bridgeContext = [
+            taskText ? `משימת המשתמש המקורית: "${taskText}".` : '',
+            coreConcept && coreConcept !== (anchorName || '') ? `ליבת המשימה (coreConcept): "${coreConcept}".` : '',
+            explanation ? `ההסבר שיוצג מתחת לתמונה: "${explanation}".` : 'לא סופק הסבר — שפוט אם משפט חשיפה אחד יכול לחשוף את הקשר, ונסח אותו ב-revealingExplanation.',
+          ].filter(Boolean).join('\n');
           const prompt = `אתה מבקר איכות צילום קוגניטיבי מחמיר של ארמון הזיכרון (LifeQuest).
 העוגן החזותי המבוקש הוא: "${anchorName || coreConcept}".
-שים לב היטב: זהו ארמון זיכרון מנמוני! התמונה חייבת להתאים במדויק אך ורק לעוגן החזותי "${anchorName || coreConcept}" (למשל: מצלמת פולארויד, כספת, ג'יימס בונד).
-אל תפסול בשום אופן על בסיס חוסר התאמה למשימה המקורית של המשתמש — התמונה צריכה לייצג אך ורק את העוגן החזותי הנ"ל!
+${bridgeContext}
+שים לב היטב: זהו ארמון זיכרון מנמוני! העוגן הוא אסוציאציה מפתיעה, לא הפריט עצמו — אל תפסול תמונה רק כי אינה מציגה את משימת המשתמש. אבל התמונה כן חייבת להתאים במדויק לעוגן החזותי "${anchorName || coreConcept}" (למשל: מצלמת פולארויד, כספת, ג'יימס בונד), וחייב להתקיים גשר בינה לבין המשימה (סעיף 3).
 
 הבט בתמונה המצורפת ובדוק בקפדנות:
 1. **התאמה מדויקת וחד-משמעית לעוגן (isAnchorMatch):**
@@ -188,14 +193,22 @@ export default defineConfig({
 2. **איכות צילום (isRealPhoto):**
    - צילום אמיתי, חד, צבעוני, מואר היטב וקומפוזיציה נקייה (או תמונה רשמית/אייקונית ברורה של דמות מוכרת).
    - פסול מיד: קולאז'ים, תרשימים, דיאגרמות, מפות, סריקות מסמכים/ספרים, שחור-לבן מטושטש, קליפארט/וקטורים זולים, טקסט שיווקי/מודעות, סימני מים או ממים.
+3. **חוק הגשר והסבר חושף — שופטים תמונה+הסבר כיחידה (קודקס לירי):**
+   - העוגן אסוציאטיבי ולא מילולי: תכונה חזותית קיצונית של דמות/חפץ אחר, עם מהות משותפת ישירה לליבת המשימה. תמונה שמציגה מילולית את פריט המשימה עצמו היא החלשה ביותר — סמן isLiteralAnchor: true והורד ציון, אך אל תפסול רק על כך (גיבוי אחרון מותר).
+   - ההסבר מתחת לתמונה הוא חלק מאירוע הקידוד: משפט אחד ש**חושף** את המטאפורה בבת אחת (גשר ל"לחדש קשר עם חברים": "גשר מחבר שתי נקודות — כך גם חידוש קשר") הוא עוגן חזק גם בלי מובנות מיידית. הסבר ש**מתנצל** על קשר מאולץ/שרשור סביבתי מקרי (מתג תאורה לבלגן, רמזור למשאית) או מסביר בטריוויה — פסול.
+   - explanationQuality: "reveals" אם ההסבר (המסופק או זה שניסחת) חושף מטאפורה במשפט אחד; "apologizes" אם הקשר מאולץ וההסבר רק מתנצל; "none" אם אין גשר בכלל.
+   - revealingExplanation: משפט חשיפה חד אחד בעברית (עד 9 מילים) שיחקק את הקשר בין התמונה כפי שהיא נראית בפועל לבין המשימה, או ריק אם אין כזה. ההסבר חייב להתאים למה שרואים בתמונה — לא לטעון על תוכן שאינו בפריים.
 
 החזר אך ורק JSON תקין:
 {
   "approved": boolean,
   "score": number,
-  "reason": "נימוק קצר וחד בעברית מה רואים בתמונה ולמה אושרה או נפסלה ביחס לעוגן",
+  "reason": "נימוק קצר וחד בעברית מה רואים בתמונה ולמה אושרה או נפסלה ביחס לעוגן ולגשר",
   "isRealPhoto": boolean,
-  "isAnchorMatch": boolean
+  "isAnchorMatch": boolean,
+  "isLiteralAnchor": boolean,
+  "explanationQuality": "reveals | apologizes | none",
+  "revealingExplanation": "משפט חשיפה חד אחד, עד 9 מילים, או ריק"
 }`;
 
           const visionModels = ['gemini-3.5-flash', 'gemini-3.5-flash-lite', 'gemini-3.8-flash'];
@@ -228,12 +241,19 @@ export default defineConfig({
                   const isMatch = parsed.isAnchorMatch !== false;
                   const isPhoto = parsed.isRealPhoto !== false;
                   const numScore = Number(parsed.score) || 5;
+                  // חוק הגשר: הסבר־משפט שסופק ומתנצל על קשר מאולץ פוסל.
+                  // כותרת קצרה אינה הסבר־משפט ואינה פוסלת לבדה.
+                  const explanationIsSentence = String(explanation || '').trim().split(/\s+/).filter(Boolean).length >= 4;
+                  const bridgeOk = !(explanationIsSentence && parsed.explanationQuality === 'apologizes');
                   return {
-                    approved: Boolean(parsed.approved && isMatch && isPhoto && numScore >= 7),
+                    approved: Boolean(parsed.approved && isMatch && isPhoto && bridgeOk && numScore >= 7),
                     score: numScore,
                     reason: parsed.reason || '',
                     isRealPhoto: isPhoto,
-                    isAnchorMatch: isMatch
+                    isAnchorMatch: isMatch,
+                    isLiteralAnchor: Boolean(parsed.isLiteralAnchor),
+                    explanationQuality: parsed.explanationQuality || 'none',
+                    revealingExplanation: parsed.revealingExplanation || ''
                   };
                 }
               }
@@ -245,7 +265,7 @@ export default defineConfig({
         /**
          * הורדה והטמעה קבועה של תמונה בשרת המקומי (Zero-CORS, Zero-403)
          */
-        async function serverIngestImageBuffer({ imageUrl, anchorName = '', coreConcept = '', explanation = '', emoji = '⭐', apiKey = '' }) {
+        async function serverIngestImageBuffer({ imageUrl, anchorName = '', coreConcept = '', explanation = '', taskText = '', associatedTask = '', emoji = '⭐', apiKey = '' }) {
           if (!imageUrl || imageUrl.startsWith('data:image/svg')) {
             return { ok: false, error: 'Invalid URL' };
           }
@@ -287,6 +307,8 @@ export default defineConfig({
             mimeType,
             anchorName,
             coreConcept,
+            explanation,
+            taskText: taskText || associatedTask || coreConcept,
             apiKey
           });
 

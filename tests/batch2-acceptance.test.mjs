@@ -82,7 +82,11 @@ for (const [task, , expectTitlePart] of metaphor) {
 // Prompt guards: revealing-explanation rule present in the live Gemini prompts.
 // (בדיקת פרומפט ה-vision auditor הוסרה בניקוי 2026-12-22 — auditImageWithGeminiVision
 // נמחקה כקוד מת; ביקורת הראייה החיה רצה בשרת בתוך /api/ingest-image.)
-check('prompt: explanation-as-revelation in orchestrator', (orch.match(/הסבר כחשיפה/g) || []).length >= 2);
+// חלק ג 2026-12-22: פרומפט יחיד+Batch נבנים מקודקס משותף אחד —
+// ההסבר החושף מופיע פעם אחת ב-AGENT1_CODEX ומגיע לשניהם דרך הבונה.
+check('prompt: explanation-as-revelation in orchestrator',
+  orch.includes('הסבר חושף, משפט אחד') &&
+  (orch.match(/const prompt = buildAgent1Prompt\(/g) || []).length === 2);
 check('prompt: silhouette diversity in orchestrator', orch.includes('גיוון סילואטה'));
 
 console.log(failures ? `\n${failures} FAILURES` : '\nALL BATCH2 CHECKS PASS');
