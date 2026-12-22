@@ -15,6 +15,13 @@
  * עוגנים: פרארי, שמש, רונאלדו, ים, סטיב גובס
  * סיפור: "רונאלדו וסטיב גובס נהגו בפרארי בים השמשי" — 7 מילים.
  *
+ * טרנספורמציה ורמיזה (לירי, 2026-12-22): עוגן הופך לתואר או לחומר
+ * של עוגן אחר ("רחפת מכופתרת", "דקל משומר"), לבעל־מקצוע ("מוכר
+ * החמניות"), או מרומז בפועל בלי להיקרא בשם (פתחתי = צרור מפתחות,
+ * התקשרתי = טלפון, צפיתי בסרט = מקרן). אינטראקציה אבסורדית אחת
+ * עם סיבה/תוצאה, בעברית טבעית של סיפור — לא תחביר של רשימה:
+ * "דמבלדור ניקה לפרה את השיניים מהפופקורן בתיק" (7 מילים).
+ *
  * תקציב קשיח: כ-1.5 מילים לעוגן, עד ~9 מילים ל-5 עוגנים.
  * כל עוגן חייב להופיע בצורה מזוהה (שם מלא או מילתו המובהקת).
  * צירוף מובהק לא מקוצר למילת הראש הגנרית (טלפון חוגה לא "טלפון",
@@ -176,7 +183,7 @@ const ANIMAL_REGEX = /(?:^|\s)(?:תרנגול|צפרדע|דרקון|אריה|נ�
 const MOUNT_REGEX = /סוס|גמל|פיל|דרקון/;
 
 const VEHICLE_AIR_REGEX = /מטוס|מסוק|חללית|טיל|כדור\s*פורח|שאטל/;
-const VEHICLE_SEA_REGEX = /ספינה|אונייה|אוניה|יאכטה|סירה|גונדולה|צוללת|ג'ט\s*סקי/;
+const VEHICLE_SEA_REGEX = /ספינה|אונייה|אוניה|יאכטה|סירה|גונדולה|צוללת|רחפת|ג'ט\s*סקי/;
 const VEHICLE_LAND_REGEX = /פרארי|למבורגיני|פורשה|טסלה|מכונית|רכב|אופנוע|אופניים|רכבת|משאית|ג'יפ|מונית|קורקינט|כרכרה|דחפור|אוטובוס|טרקטור/;
 const VEHICLE_RIDE_REGEX = /אופנוע|אופניים|קורקינט/;
 const VEHICLE_DRIVE_REGEX = /פרארי|למבורגיני|פורשה|טסלה|מכונית|ג'יפ|מונית/;
@@ -203,7 +210,7 @@ const TREE_REGEX = /^(עץ|דקל|אלון|אורן|תמר|ברוש|זית)(\s|$
 const EVENT_REGEX = /^(ישיבה|פגישה|הרצאה|שיעור|כנס|טקס|חתונה|מסיבה|הופעה|קונצרט|אספה|מבחן)(\s|$)/;
 const WEARABLE_REGEX = /משקפי|משקפיים|כובע|חולצה|מעיל|שמלה|מכנס|נעליים|נעל|גרביים|צעיף|כפפות|שעון\s*יד|צמיד|שרשרת|טבעת|עניבה|מדליה|כתר|מגבת/;
 const INSTRUMENT_REGEX = /גיטרה|כינור|פסנתר|חליל|תוף|חצוצרה|מפוחית|אקורדיון/;
-const FOOD_REGEX = /(?:^|\s)(?:לחם|חלה|פיצה|המבורגר|פסטה|ספגטי|שניצל|עוגה|שוקולד|גלידה|תפוח|בננה|דונאט|סלט|גבינה|סטייק|בשר|עגבניות|ביצים|פירות|ירקות)(?:\s|$)/;
+const FOOD_REGEX = /(?:^|\s)(?:לחם|חלה|פיצה|המבורגר|פסטה|ספגטי|שניצל|עוגה|שוקולד|גלידה|תפוח|בננה|דונאט|סלט|גבינה|סטייק|בשר|עגבניות|ביצים|פירות|ירקות|פופקורן|סירופ|דבש|סוכר)(?:\s|$)/;
 const DRINK_REGEX = /(?:^|\s)(?:קפה|אספרסו|מרק|תה|מים|יין|בירה|פחית|קולה|מיץ|שייק)(?:\s|$)/;
 const CONTAINER_REGEX = /^(תיק|מזוודה|תרמיל|ילקוט|קופסת|קופסה|ארגז|צנצנת|שקית|תיקייה|קלסר)(\s|$)/;
 
@@ -327,6 +334,168 @@ function pickVerb(forms, mode) {
   if (mode === 'plural') return forms.plural;
   if (mode === 'fem') return FEMALE_VERB[forms.sing] || `${forms.sing}ה`;
   return forms.sing;
+}
+
+
+// ============================================================================
+// טרנספורמציה ורמיזה (תקן לירי, 2026-12-22)
+// עוגן לא חייב להופיע כפריט ברשימה: הוא יכול להפוך לתואר/חומר של
+// עוגן אחר (כפתור -> רחפת מכופתרת, שימורים -> דקל משומר), לבעל־מקצוע
+// (חמנייה -> מוכר החמניות), או להיות מרומז בפועל (פתחתי = צרור
+// מפתחות, התקשרתי = טלפון, צפיתי בסרט = מקרן, ניקה שיניים = חוט
+// דנטלי). כך חמישה עוגנים נכנסים ל-7-8 מילים של סיפור, לא רשימה.
+// ============================================================================
+// [regex על תווית העוגן, תואר זכר, תואר נקבה]
+const TRANSFORM_ADJECTIVES = [
+  [/כפתור/, 'מכופתר', 'מכופתרת'],
+  [/שימורים|קופסת שימורים/, 'משומר', 'משומרת'],
+  [/שוקולד/, 'שוקולדי', 'שוקולדית'],
+  [/גבינה/, 'גבינתי', 'גבינתית'],
+  [/זהב/, 'זהוב', 'זהובה'],
+  [/כסף/, 'כסוף', 'כסופה'],
+  [/פרח|ורד/, 'פרחוני', 'פרחונית'],
+  [/חול(?!צה)/, 'חולי', 'חולית'],
+  [/בוץ/, 'בוצי', 'בוצית'],
+  [/דבש/, 'מתוק', 'מתוקה'],
+  [/סוכר/, 'מתוק', 'מתוקה'],
+  [/לימון/, 'חמוץ', 'חמוצה'],
+  [/פלפל/, 'חריף', 'חריפה'],
+  [/מלח/, 'מלוח', 'מלוחה'],
+  [/קרח/, 'קפוא', 'קפואה'],
+  [/אש|להבה/, 'בוער', 'בוערת'],
+  [/שמש/, 'שמשי', 'שמשית'],
+  [/גשם/, 'גשום', 'גשומה'],
+  [/שלג/, 'מושלג', 'מושלגת'],
+  [/ענן/, 'מעונן', 'מעוננת'],
+  [/רוח/, 'סוער', 'סוערת'],
+  [/מים/, 'רטוב', 'רטובה'],
+  [/עץ|עץ דקל|דקל/, 'עצי', 'עצית'],
+  [/אבן|סלע/, 'אבני', 'אבנית'],
+  [/זכוכית/, 'זכוכיתי', 'זכוכיתית'],
+  [/פלסטיק/, 'פלסטיקי', 'פלסטיקית'],
+  [/גומי/, 'גמיש', 'גמישה'],
+  [/נוצות|נוצה/, 'מנוצה', 'מנוצה'],
+  [/פרווה/, 'פרוותי', 'פרוותית'],
+  [/קוצים|קוץ/, 'קוצני', 'קוצנית'],
+  [/בלון/, 'מנופח', 'מנופחת'],
+  [/סבון|קצף|שמפו/, 'מקציף', 'מקציפה'],
+  [/צבע|צבעים/, 'צבעוני', 'צבעונית'],
+  [/כוכב/, 'מנצנץ', 'מנצנצת'],
+  [/ירח/, 'מואר', 'מוארת'],
+  [/חשמל|ברק/, 'מחשמל', 'מחשמלת'],
+  [/אבק/, 'מאובק', 'מאובקת'],
+  [/חוט/, 'חוטי', 'חוטית'],
+  [/נייר/, 'ניירי', 'ניירית'],
+  [/בד|חולצה|שמלה/, 'מבד', 'מבד'],
+];
+// בעל־מקצוע מעוגן: [regex, צורת הרבים/המיודע אחרי "מוכר ה"]
+const PROFESSION_FORMS = [
+  [/חמניי|חמניות/, 'חמניות'],
+  [/פרח|ורד/, 'פרחים'],
+  [/גלידה/, 'גלידה'],
+  [/ספר(?!ייה)/, 'ספרים'],
+  [/שעון/, 'שעונים'],
+  [/נעליים|נעל/, 'נעליים'],
+  [/כובע/, 'כובעים'],
+  [/צעצוע|בובה/, 'צעצועים'],
+  [/תכשיט|טבעת|שרשרת/, 'תכשיטים'],
+  [/ירקות|פירות|תפוח|בננה/, 'פירות'],
+  [/לחם|חלה|עוגה/, 'מאפים'],
+  [/קפה/, 'קפה'],
+  [/דג(?!ל)/, 'דגים'],
+  [/ביצים|ביצה/, 'ביצים'],
+  [/גבינה/, 'גבינות'],
+  [/שוקולד/, 'שוקולד'],
+  [/בלון/, 'בלונים'],
+  [/מפתח/, 'מפתחות'],
+  [/משקפי|משקפיים/, 'משקפיים'],
+];
+// פועל שמרמז על עוגן הכלי: [regex, גוף ראשון, יחיד, נקבה, רבים, טוקני כיסוי]
+const IMPLIED_VERBS = [
+  [/צרור|מפתח(?! ברגים)/, 'פתחתי', 'פתח', 'פתחה', 'פתחו', ['פתחתי', 'פתח', 'פתחה', 'פתחו']],
+  [/טלפון|סמארטפון/, 'התקשרתי', 'התקשר', 'התקשרה', 'התקשרו', ['התקשרתי', 'התקשר', 'התקשרה', 'התקשרו', 'צלצלתי', 'צלצל', 'צלצלה']],
+  [/מקרן/, 'צפיתי בסרט', 'צפה בסרט', 'צפתה בסרט', 'צפו בסרט', ['צפיתי', 'צפה', 'צפתה', 'הקרנתי', 'הקרין']],
+  [/חוט דנטלי|מברשת שיניים/, 'ניקיתי שיניים', 'ניקה שיניים', 'ניקתה שיניים', 'ניקו שיניים', ['שיניים']],
+  [/מצלמה/, 'צילמתי', 'צילם', 'צילמה', 'צילמו', ['צילמתי', 'צילם', 'צילמה']],
+  [/מיקרופון/, 'שרתי', 'שר', 'שרה', 'שרו', ['שרתי', 'שר', 'שרה']],
+  [/גיטרה|פסנתר|כינור|חליל/, 'ניגנתי', 'ניגן', 'ניגנה', 'ניגנו', ['ניגנתי', 'ניגן', 'ניגנה']],
+  [/מספריים/, 'גזרתי', 'גזר', 'גזרה', 'גזרו', ['גזרתי', 'גזר', 'גזרה']],
+  [/ספר(?!ייה)|עיתון/, 'קראתי', 'קרא', 'קראה', 'קראו', ['קראתי', 'קרא', 'קראה']],
+  [/מחשב|מקלדת/, 'הקלדתי', 'הקליד', 'הקלידה', 'הקלידו', ['הקלדתי', 'הקליד', 'הקלידה']],
+  [/מברג|מפתח ברגים|פטיש/, 'תיקנתי', 'תיקן', 'תיקנה', 'תיקנו', ['תיקנתי', 'תיקן', 'תיקנה']],
+  [/מכחול|צבע/, 'צבעתי', 'צבע', 'צבעה', 'צבעו', ['צבעתי', 'צבע', 'צבעה']],
+  [/חכה|חכת/, 'דגתי', 'דג', 'דגה', 'דגו', ['דגתי', 'דג', 'דגה']],
+  [/כדור/, 'בעטתי', 'בעט', 'בעטה', 'בעטו', ['בעטתי', 'בעט', 'בעטה']],
+  [/אופניים|אופנוע/, 'רכבתי', 'רכב', 'רכבה', 'רכבו', ['רכבתי', 'רכב', 'רכבה']],
+  [/מטרייה/, 'נרטבתי', 'נרטב', 'נרטבה', 'נרטבו', ['נרטבתי', 'נרטב', 'נרטבה']],
+  [/מגהץ/, 'גיהצתי', 'גיהץ', 'גיהצה', 'גיהצו', ['גיהצתי', 'גיהץ', 'גיהצה']],
+  [/מטאטא/, 'טאטאתי', 'טאטא', 'טאטאו', 'טאטאו', ['טאטאתי', 'טאטא']],
+  [/עט|עיפרון|מחברת/, 'כתבתי', 'כתב', 'כתבה', 'כתבו', ['כתבתי', 'כתב', 'כתבה']],
+  [/מצית|גפרור/, 'הדלקתי', 'הדליק', 'הדליקה', 'הדליקו', ['הדלקתי', 'הדליק', 'הדליקה']],
+];
+
+function transformAdjective(label) {
+  for (const [test, masc, fem] of TRANSFORM_ADJECTIVES) {
+    if (test.test(label)) return { masc, fem };
+  }
+  return null;
+}
+function professionForm(label) {
+  for (const [test, form] of PROFESSION_FORMS) {
+    if (test.test(label)) return form;
+  }
+  return null;
+}
+function impliedVerb(label) {
+  for (const [test, first, sing, fem, plural, tokens] of IMPLIED_VERBS) {
+    if (test.test(label)) return { first, sing, fem, plural, tokens };
+  }
+  return null;
+}
+const FEMININE_NOUNS = /^(רחפת|ספינה|אונייה|אוניה|מכונית|מיטה|אמבטיה|מגלשה|חולצה|שמלה|פרה|ג'ירפה|יונה|תרנגולת|חיפושית|צפרדע|עיר|ארץ|שמש|רוח|אש|יד|רגל|עין|דלת|חלון|כוס|צלחת|קופסה|שקית|מזוודה|תיקייה|מעטפה|מחברת|מנורה|מצלמה|תעודה|עוגה|גלידה|גבינה|ביצה|חמנייה|מטרייה|גיטרה|רכבת|משאית|מונית|כרכרה|סירה|גונדולה|צוללת|חללית|תמונה|מפה|ספה|כורסה|טירה|גינה|בריכה|מאפייה|מסעדה|מרפאה|מספרה|תחנה|חנות|מערה|מנהרה|גבעה|חומה|פירמידה|בובה|טבעת|שרשרת|מדליה|עניבה|מגבת|כרית|שמיכה)$/;
+function isFeminineDisplay(display) {
+  const head = String(display || '').split(/\s+/)[0];
+  return FEMININE_NOUNS.test(head) || /(ה|ת)$/.test(head);
+}
+// "הרחפת המכופתרת" / "דקל משומר": המארח מקבל את העוגן השני כתואר.
+function transformedHost(host, modifier, definiteHost = true) {
+  const adj = transformAdjective(modifier.label);
+  if (!adj) return null;
+  const fem = isFeminineDisplay(host.display);
+  const form = fem ? adj.fem : adj.masc;
+  return definiteHost
+    ? `${definite(host.display)} ה${form}`
+    : `${host.display} ${form}`;
+}
+function professionPhrase(node) {
+  const form = professionForm(node.label);
+  return form ? `מוכר ה${form}` : null;
+}
+function impliedVerbPhrase(node, mode) {
+  const spec = impliedVerb(node.label);
+  if (!spec) return null;
+  return mode === 'first' ? spec.first
+    : mode === 'plural' ? spec.plural
+    : mode === 'fem' ? spec.fem : spec.sing;
+}
+// כמה עוגנים מכוסים בטרנספורמציה/רמיזה (תואר, בעל־מקצוע, פועל מרמז)
+// ולא רק בשמם — מדד התקן של לירי בטסטר.
+export function countStoryTransformations(story = '', labels = []) {
+  const text = String(story || '');
+  const tokens = new Set(text.replace(/[.,!?;:()"]/g, ' ').split(/\s+/).filter(Boolean)
+    .flatMap(t => [t, t.replace(/^ו/, ''), t.replace(/^ה/, ''), t.replace(/^וה/, '')]));
+  let count = 0;
+  for (const label of dedupeAnchorLabels(labels)) {
+    const adj = transformAdjective(label);
+    const prof = professionForm(label);
+    const implied = impliedVerb(label);
+    const viaAdjective = adj && (tokens.has(adj.masc) || tokens.has(adj.fem)
+      || tokens.has(`ה${adj.masc}`) || tokens.has(`ה${adj.fem}`));
+    const viaProfession = prof && text.includes(`מוכר ה${prof}`);
+    const viaVerb = implied && implied.tokens.some(t => tokens.has(t));
+    if (viaAdjective || viaProfession || viaVerb) count++;
+  }
+  return count;
 }
 
 // הפועל העיקרי של הסצנה ומילת היחס למושא שלו, לפי תפקיד העוגן הראשי.
@@ -551,6 +720,17 @@ export function hasEnumerationOnlyStory(story = '') {
   // שמסתיימת ב"ליד" בלבד ("הקרנתי במקרן, ההליכה, הסרטן, הרוכסן
   // והמכסחת ליד השולחן") — העוגנים מונחים ברשימה. הנחה בתוך/על במה
   // ("התעודה, הקופה והקוד בתיק המנהלים") היא סיטואציה תקינה.
+  // מניית־הנחה כמבנה ראשי: פועל הנחה + רשימת חפצים מתואמת היא
+  // רשימה, לא סיטואציה — גם כשהחפצים בתוך/על במה. הנחה של חפץ
+  // יחיד או הוצאה ממיכל עם אינטראקציה נוספת אינה מנייה.
+  const placementEnumeration = splitStorySentences(story).some(sentence => {
+    const m = sentence.match(/(?:^|\s)(?:הנחתי|הניח|הניחה|הניחו)\s+(.+)/);
+    if (!m) return false;
+    const tail = m[1];
+    return tail.includes(',') || /\S+\s+ו\S+\s+(?:ב|על|ליד|עם)/.test(tail)
+      || /^\S+\s+ו\S+/.test(tail);
+  });
+  if (placementEnumeration) return true;
   const placedList = splitStorySentences(story).some(sentence => {
     const commaAt = sentence.indexOf(',');
     if (commaAt === -1 || !/\sליד\s/.test(sentence)) return false;
@@ -623,6 +803,119 @@ function enrichNode(node) {
   return { ...node, role, display, min, mount: false };
 }
 
+
+// סצנת טרנספורמציה: אינטראקציה אבסורדית אחת עם סיבה/תוצאה, שבה
+// עוגנים הופכים לתואר/בעל־מקצוע/פועל מרמז במקום להופיע כפריטים.
+// מחזירה סיפור רק כשהתבנית מכסה את כל עוגני הצ'אנק בתקציב; אחרת
+// null והמנוע נופל לסצנת התפקידים הרגילה.
+function buildTransformedScene(nodes) {
+  if (nodes.length < 4 || nodes.length > 7) return null;
+  const used = new Set();
+  const take = (node) => { if (node) used.add(node); return node; };
+  const find = (test, exclude = used) => nodes.find(n => !exclude.has(n) && test(n));
+  const actors = nodes.filter(n => n.role === 'actor');
+  const animals = nodes.filter(n => n.role === 'animal');
+  const mode = actors.length > 1 ? 'plural'
+    : actors.length === 1 && FEMALE_ACTOR_REGEX.test(actors[0].label) ? 'fem'
+    : actors.length === 1 ? 'sing' : 'first';
+  const subject = actors.length ? joinSubjects(actors.map(n => n.display)) : '';
+  const finish = (story) => {
+    if (used.size !== nodes.length) return null;
+    const text = `${story.replace(/\s+/g, ' ').trim()}.`;
+    return countStoryWords(text) <= storyWordBudget(nodes.map(n => n.label)) ? text : null;
+  };
+
+  // 1. דמות מנקה לחיה את השיניים: חוט דנטלי מרומז בפעולה, האוכל הוא
+  //    הסיבה, המיכל הוא המקום. "דמבלדור ניקה לפרה את השיניים
+  //    מהפופקורן בתיק" — 7 מילים, חמישה עוגנים, אף אחד לא ברשימה.
+  {
+    const dental = find(n => /חוט דנטלי|מברשת שיניים/.test(n.label));
+    const animal = animals[0];
+    if (actors.length && animal && dental) {
+      const food = find(n => n.role === 'food' && n !== dental);
+      const container = find(n => CONTAINER_REGEX.test(n.label));
+      if (food && nodes.length === actors.length + 3 + (container ? 1 : 0)) {
+        actors.forEach(take); take(animal); take(dental); take(food); take(container);
+        const verb = mode === 'plural' ? 'ניקו' : mode === 'fem' ? 'ניקתה' : 'ניקה';
+        const animalName = animal.min;
+        const parts = [subject, verb, `ל${animalName}`, 'את השיניים',
+          `מה${food.min}`];
+        if (container) parts.push(renderPrep('ב', container.min));
+        return finish(parts.join(' '));
+      }
+    }
+  }
+
+  // 2. פתיחה/נהיגה בכלי שהפך לתואר, ושיחה לבעל־מקצוע:
+  //    "פתחתי את הרחפת המכופתרת, והתקשרתי למוכר החמניות" —
+  //    צרור המפתחות מרומז ב"פתחתי", הטלפון ב"התקשרתי", הכפתור
+  //    הוא תואר הרחפת, החמנייה היא בעל־המקצוע.
+  {
+    const host = find(n => n.role === 'vehicle'
+      || /^(רחפת|ספינה|מכונית|אופניים|רכבת|משאית|מונית|סירה|מטוס|מסוק)$/.test(n.min));
+    const modifier = host && find(n => n !== host && transformAdjective(n.label)
+      && !impliedVerb(n.label));
+    const profession = find(n => n !== host && n !== modifier && professionForm(n.label) && !impliedVerb(n.label));
+    const opener = find(n => n !== host && n !== modifier && n !== profession
+      && /צרור|מפתח(?! ברגים)/.test(n.label));
+    const phone = find(n => n !== host && n !== modifier && n !== profession
+      && n !== opener && /טלפון|סמארטפון/.test(n.label));
+    if (host && modifier && profession && opener && phone
+      && nodes.length === 5 + actors.length) {
+      actors.forEach(take); [host, modifier, profession, opener, phone].forEach(take);
+      const openVerb = impliedVerbPhrase(opener, mode);
+      const callVerb = impliedVerbPhrase(phone, mode);
+      const lead = subject ? `${subject} ${openVerb}` : openVerb;
+      return finish(`${lead} את ${transformedHost(host, modifier)}, ו${callVerb} ל${professionPhrase(profession)}`);
+    }
+  }
+
+  // 3. הוצאה ממיכל + צפייה: "הוצאתי מהתיק דקל משומר וצפיתי בסרט
+  //    על פסנתר" — השימורים תואר הדקל, המקרן מרומז ב"צפיתי בסרט".
+  {
+    const container = nodes.filter(n => CONTAINER_REGEX.test(n.label))
+      .sort((a, b) => (/^(תיק|מזוודה|תרמיל|ילקוט)/.test(b.label) ? 1 : 0)
+        - (/^(תיק|מזוודה|תרמיל|ילקוט)/.test(a.label) ? 1 : 0))[0] || null;
+    const modifier = container && find(n => n !== container && transformAdjective(n.label));
+    const host = container && modifier && (find(n => n !== container && n !== modifier
+      && (n.role === 'place' || n.role === 'location'))
+      || find(n => n !== container && n !== modifier
+        && ['animal', 'object'].includes(n.role) && !impliedVerb(n.label)));
+    const projector = find(n => /מקרן/.test(n.label));
+    const surface = find(n => n !== container && n !== modifier && n !== host
+      && n !== projector && (n.role === 'instrument' || FIXED_OBJECT_REGEX.test(n.label)
+        || n.role === 'location' || n.role === 'place'));
+    if (container && modifier && host && projector && surface
+      && nodes.length === 5 + actors.length) {
+      actors.forEach(take); [container, modifier, host, projector, surface].forEach(take);
+      const outVerb = mode === 'first' ? 'הוצאתי' : mode === 'plural' ? 'הוציאו'
+        : mode === 'fem' ? 'הוציאה' : 'הוציא';
+      const watchVerb = impliedVerbPhrase(projector, mode);
+      const lead = subject ? `${subject} ${outVerb}` : outVerb;
+      return finish(`${lead} מה${container.min} ${transformedHost(host, modifier, false)} ו${watchVerb} על ${surface.min}`);
+    }
+  }
+
+  // 4. כללי: דמות פועלת על חיה/חפץ באבסורד, אוכל כסיבה, מיכל/מקום כבמה.
+  {
+    const animal = animals[0];
+    const food = find(n => n.role === 'food');
+    const stage = find(n => n !== food && (CONTAINER_REGEX.test(n.label)
+      || n.role === 'location' || n.role === 'place'));
+    const tool = find(n => n !== food && n !== stage && impliedVerb(n.label));
+    if (actors.length && animal && food && stage && tool
+      && nodes.length === actors.length + 4) {
+      actors.forEach(take); [animal, food, stage, tool].forEach(take);
+      const verb = impliedVerbPhrase(tool, mode);
+      const stagePhrase = CONTAINER_REGEX.test(stage.label)
+        ? renderPrep('ב', stage.min) : renderPrep('ב', stage.display);
+      return finish(`${subject} ${verb} ל${animal.min} את ה${food.min} ${stagePhrase}`);
+    }
+  }
+
+  return null;
+}
+
 // objectForm: צורת רשימת המושא של פועל הנחה — 'definite' עם "את"
 // או 'indefinite' בלי יידוע. buildChunkSentence בוחר לפי תקציב.
 function buildScene(nodes, objectForm = 'definite') {
@@ -678,8 +971,9 @@ function buildScene(nodes, objectForm = 'definite') {
     if (insidePool.length >= 1 && loose.length >= 2) {
       const inside = insidePool.slice(0, 2);
       const beside = loose.filter(n => !inside.includes(n));
-      const parts = ['הנחתי', renderObjectList(inside.map(n => n.display), objectForm)];
-      parts.push(renderPrep('ב', container.display));
+      // הוצאה מהמיכל, לא מניית־הנחה לתוכו (לירי, 2026-12-22).
+      const parts = ['הוצאתי', `מה${container.min}`,
+        renderObjectList(inside.map(n => n.display), objectForm)];
       const tailItems = beside.map(n => ({
         prep: n.role === 'wearable' ? 'ב' : 'ליד',
         display: n.display,
@@ -754,16 +1048,15 @@ function buildScene(nodes, objectForm = 'definite') {
         const spec = primaryVerb(action, mode);
         // פועל החזקה/לקיחה גנרי אינו אינטראקציה — מניחים על הבמה.
         if (/^(החזקתי|החזיק|לקחתי|לקח|נשאתי|נשא)/.test(spec.verb) && stage) {
-          placementVerb = true;
-          verbPhrase = pickVerb({ first: 'הנחתי', sing: 'הניח', plural: 'הניחו' }, mode);
+          // לא מניית־הנחה: משחקים בעוגן, השאר על/בתוך הבמה.
+          verbPhrase = `${pickVerb({ first: 'שיחקתי', sing: 'שיחק', plural: 'שיחקו' }, mode)} ${renderPrep('ב', action.display)}`;
         } else if (/^(החזקתי|החזיק|לקחתי|לקח|נשאתי|נשא)/.test(spec.verb)) {
           verbPhrase = `${pickVerb({ first: 'שיחקתי', sing: 'שיחק', plural: 'שיחקו' }, mode)} ${renderPrep('ב', action.display)}`;
         } else {
           verbPhrase = `${spec.verb} ${renderPrep(spec.prep, action.display)}`;
         }
       } else {
-        placementVerb = true;
-        verbPhrase = pickVerb({ first: 'הנחתי', sing: 'הניח', plural: 'הניחו' }, mode);
+        verbPhrase = `${pickVerb({ first: 'שיחקתי', sing: 'שיחק', plural: 'שיחקו' }, mode)} ${renderPrep('ב', action.display)}`;
       }
       const mainParts = [];
       if (subjects.length) mainParts.push(joinSubjects(subjects.map(n => n.display)));
@@ -912,6 +1205,8 @@ function buildChunkSentence(rawNodes) {
     const spec = primaryVerb(node, 'first');
     return `${spec.verb} ${renderPrep(spec.prep, node.display)}.`;
   }
+  const transformed = buildTransformedScene(nodes);
+  if (transformed) return transformed;
   const ceiling = storyWordBudget(nodes.map(n => n.label));
   const budget = Math.max(4, ceiling - 1); // שואפים מתחת לתקרה
   const fullDisplays = nodes.map(n => n.display);
@@ -1024,6 +1319,16 @@ export function validateStoryAnchors(story = '', labels = []) {
       if (w.endsWith('ה')) candidates.add(`${w.slice(0, -1)}ת`);
     });
     candidates.add(clean.split(/\s+/)[0]);
+    // כיסוי בטרנספורמציה/רמיזה (לירי, 2026-12-22): עוגן מכוסה גם
+    // כשהוא תואר של עוגן אחר (מכופתרת), בעל־מקצוע (מוכר החמניות),
+    // או מרומז בפועל (פתחתי = צרור, התקשרתי = טלפון, צפיתי בסרט =
+    // מקרן, שיניים = חוט דנטלי) — לא חובה לנקוב בו בשם.
+    const adj = transformAdjective(clean);
+    if (adj) { candidates.add(adj.masc); candidates.add(adj.fem); }
+    const prof = professionForm(clean);
+    if (prof) candidates.add(prof);
+    const implied = impliedVerb(clean);
+    if (implied) implied.tokens.forEach(t => candidates.add(t));
     const head = clean.split(/\s+/)[0];
     if (NATURE_ADJECTIVES[head]) NATURE_ADJECTIVES[head].forEach(adj => candidates.add(adj));
     const commonPrefix = (a, b) => {
@@ -1124,13 +1429,19 @@ ${labels.map((label, i) => `${i + 1}. ${label}`).join('\n')}
 חוקי ברזל:
 1. **${sentenceRule}** כ-1.5 מילים לעוגן. סה"כ עד ${totalBudget} מילים. קצר בהרבה ממניית פריט-פריט.
 2. **סיטואציה משולבת אחת, לא מנייה**: העוגנים פועלים זה עם זה וזה על זה בתוך סצנה אחת — לפחות אינטראקציה אחת אמיתית בין עוגנים (אדם נוהג ברכב, חיה אוכלת, דמות מצלצלת בטלפון, חפצים בתוך בקבוק או על שולחן). אחד את העוגנים לתפקידים וסדר אותם מחדש לטובת הסיטואציה — אנשים יחד כנושא, רכב ככלי, מקום כרקע, טבע כתואר (ים+שמש -> "בים השמשי"), חפץ כמושא או אביזר. **אסור** "החזקתי X, Y, Z" כמבנה יחיד — זו מניית חפצים, לא סיטואציה. שאר העוגנים נכנסים לתוך הסיטואציה (בתוך, על, ליד, עם) כחלק ממנה, לא כרשימה.
-3. כל עוגן מופיע פעם אחת בלבד בצורה מזוהה — אסור לחזור על אותו עוגן פעמיים במשפט (לא "הקרנתי במקרן, ... ליד המקרן"), ואסור שם שבור כמו יידוע של מקור ("הללכת"; נכון: "הליכה"): שם מלא, או המילה המובהקת של שם ארוך ("קופסת שימורים" -> "שימורים"). צירוף מובהק לא מקוצר למילת הראש הגנרית: "טלפון חוגה" לא "טלפון", "שעון חול" לא "שעון".
+3. כל עוגן מכוסה פעם אחת בלבד בצורה מזוהה, בשם או בטרנספורמציה/רמיזה (סעיף 7) — אסור לחזור על אותו עוגן פעמיים במשפט (לא "הקרנתי במקרן, ... ליד המקרן"), ואסור שם שבור כמו יידוע של מקור ("הללכת"; נכון: "הליכה"): שם מלא, או המילה המובהקת של שם ארוך ("קופסת שימורים" -> "שימורים"). צירוף מובהק לא מקוצר למילת הראש הגנרית: "טלפון חוגה" לא "טלפון", "שעון חול" לא "שעון".
 4. **עברית תקינה וסיטואציה הגיונית**: פועל מחבר שמתאים לנושא ולמושא (נהגו בפרארי, צלצלתי בטלפון חוגה, אכלה סטייק, הקרנתי במקרן), מילות יחס נכונות לפי סוג העוגן, בלי שרשור "ב־X וב־Y וב־Z" של חפצים לא קשורים. מושא מיודע מקבל "את" ("הניחה את החוט, המדחן והפופקורן"); אם "את" חורג מהתקציב, הרשימה נשארת לא־מיודעת ("הניחה חוט, מדחן ופופקורן על שעון החול") — אסור מושא מיודע בלי "את" ("הניחה החוט"). שלושה חפצים ניידים ומעלה: אחד מוביל בפועל מחבר, השאר בתוך/על עוגן־במה (למשל "צלצלתי בטלפון חוגה במשקפי שמש, הצרור והכפתור בבקבוק המים").
 5. **בלי הסברים**: אסור להסביר למה עוגן קשור לפריט, אסור "ומיד נזכרת", אסור רשימת מכולת.
 6. אסור להמציא דמות או חפץ שלא ברשימה. עברית תקינה, אותיות עבריות בלבד, בלי אימוג'ים.
 
+7. **טרנספורמציה ורמיזה**: עוגן יכול להפוך לתואר/חומר של עוגן אחר ("רחפת מכופתרת", "דקל משומר"), לבעל־מקצוע ("מוכר החמניות"), או להיות מרומז בפועל בלי להיקרא בשם (פתחתי = צרור מפתחות, התקשרתי = טלפון, צפיתי בסרט = מקרן, ניקה שיניים = חוט דנטלי). אינטראקציה אבסורדית אחת עם סיבה/תוצאה — דמות פועלת על דמות/חפץ, לא מניחה חפצים; מניית־הנחה ("הניחה את X, Y ו-Z") אסורה כמבנה ראשי. עברית טבעית של סיפור, 7-8 מילים לחמישה עוגנים.
+
 תקן הזהב — עוגנים: פרארי, שמש, רונאלדו, ים, סטיב גובס.
 סיפור: "רונאלדו וסטיב גובס נהגו בפרארי בים השמשי" (7 מילים, כל חמשת העוגנים, סצנה אחת).
+דוגמאות טרנספורמציה של לירי:
+- פרה הולנדית/חוט דנטלי/תיק מנהלים/פופקורן/דמבלדור -> "דמבלדור ניקה לפרה את השיניים מהפופקורן בתיק" (7)
+- צרור מפתחות/כפתור/רחפת/חמנייה/שפופרת טלפון -> "פתחתי את הרחפת המכופתרת, והתקשרתי למוכר החמניות" (7)
+- קופסת שימורים/מקרן/תיק מנהלים/פסנתר כנף/עץ דקל -> "הוצאתי מהתיק דקל משומר וצפיתי בסרט על פסנתר" (8)
 
 החזר אך ורק JSON תקין:
 {

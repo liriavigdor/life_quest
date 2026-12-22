@@ -16,6 +16,13 @@
 // ופופקורן על שעון החול", 9 words) — never "הניחה החוט". Distinctive
 // compounds are never shortened to the generic head: טלפון חוגה is
 // not "טלפון", שעון חול is not "שעון".
+// Transformation standard (לירי, 2026-12-22): an anchor may become an
+// adjective/material of another anchor (רחפת מכופתרת, דקל משומר), a
+// profession (מוכר החמניות), or be implied by the verb (פתחתי = צרור
+// מפתחות, התקשרתי = טלפון, צפיתי בסרט = מקרן) instead of appearing
+// as a listed item. One absurd interaction with cause/result, natural
+// story Hebrew, 7-8 words for 5 anchors. Placement enumeration
+// (הניחה את X, Y ו-Z) as the main structure is rejected.
 // Usage: node tests/tester-story.mjs [--samples N]
 import { readFileSync } from 'node:fs';
 import { initUserImageRepository, findBestUserImagesForTask, toCanonicalKey } from '../src/utils/userImageRepository.js';
@@ -23,7 +30,7 @@ import { assignAnchorsToList } from '../src/utils/candidateDiversity.js';
 import {
   authorWeaveStory, isDegenerateStory, validateStoryAnchors, validateStoryBudget,
   countStoryWords, splitStorySentences, storyChunkSizes, hasForbiddenStoryString, hasInvalidStoryPattern, hasEnumerationOnlyStory,
-  shortAnchorForm, simplifyMnemonicTerm, hasBrokenAnchorName, hasDuplicateAnchorWord,
+  shortAnchorForm, simplifyMnemonicTerm, hasBrokenAnchorName, hasDuplicateAnchorWord, countStoryTransformations,
   STORY_BUDGET,
 } from '../src/utils/theAuthorStoryEngine.js';
 
@@ -89,7 +96,7 @@ const semanticCases = [
   [['חשמלאי', 'מברג', 'סולם', 'מנורה', 'בית'], 'חשמלאי השתמש במברג עם המנורה ליד הסולם בבית.'],
   [['ים', 'ספינה', 'דולפין', 'שמש', 'כובע'], 'הפלגתי בכובע בספינה עם הדולפין בים השמשי.'],
   // Instrument leads the scene; the container does not pre-empt it.
-  [['קופסת שימורים', 'מקרן עם גרף עולה', 'תיק מנהלים', 'פסנתר כנף', 'עץ דקל'], 'ניגנתי בפסנתר עם השימורים, המקרן והתיק ליד הדקל.'],
+  [['קופסת שימורים', 'מקרן עם גרף עולה', 'תיק מנהלים', 'פסנתר כנף', 'עץ דקל'], 'הוצאתי מהתיק דקל משומר וצפיתי בסרט על פסנתר.'],
   [['ישיבה', 'מקרן', 'כיסא', 'קפה', 'מחברת'], 'הקרנתי במקרן, הקפה והמחברת על הכיסא בישיבה.'],
   [['פרה הולנדית', 'ביצים', 'מצנם', 'עגבניות', 'סטייק'], 'פרה הולנדית אכלה ביצים, העגבניות והסטייק על המצנם.'],
   [['דונלד דאק', 'איטריות', 'לימון', 'קומקום', 'שוקולד שבור'], 'דונלד דאק אכל לימון, האיטריות והשוקולד בקומקום.'],
@@ -106,10 +113,10 @@ const semanticCases = [
   // it fits; the cow case keeps full anchor names within 9 words by
   // leaving the placed list indefinite instead of dropping הולנדית
   // or shortening שעון חול to "שעון".
-  [['פרה הולנדית', 'חוט', 'מדחן', 'פופקורן', 'שעון חול'], 'פרה הולנדית הניחה חוט, מדחן ופופקורן על שעון החול.'],
-  [['פרה', 'חוט', 'מדחן', 'פופקורן', 'שולחן'], 'פרה הניחה את החוט, המדחן והפופקורן על השולחן.'],
-  [['מריו', 'חוט', 'מדחן', 'פופקורן', 'שולחן'], 'מריו הניח את החוט, המדחן והפופקורן על השולחן.'],
-  [['חוט', 'מדחן', 'פופקורן', 'שולחן', 'כובע'], 'הנחתי בכובע את החוט, המדחן והפופקורן על השולחן.'],
+  [['פרה הולנדית', 'חוט', 'מדחן', 'פופקורן', 'שעון חול'], 'פרה הולנדית אכלה פופקורן, החוט והמדחן על שעון החול.'],
+  [['פרה', 'חוט', 'מדחן', 'פופקורן', 'שולחן'], 'פרה אכלה פופקורן, החוט והמדחן על השולחן.'],
+  [['מריו', 'חוט', 'מדחן', 'פופקורן', 'שולחן'], 'מריו אכל פופקורן, החוט והמדחן על השולחן.'],
+  [['חוט', 'מדחן', 'פופקורן', 'שולחן', 'כובע'], 'אכלתי פופקורן בכובע, החוט והמדחן על השולחן.'],
   [['פרה', 'טלפון חוגה', 'חוט', 'כפתור', 'שולחן'], 'פרה צלצלה בטלפון חוגה, החוט והכפתור על השולחן.'],
   [['כלב', 'גלידה', 'טלפון חוגה', 'חוט', 'שולחן'], 'כלב אכל גלידה, טלפון החוגה והחוט על השולחן.'],
   [['כלב', 'גלידה', 'שעון חול', 'חוט', 'שולחן'], 'כלב אכל גלידה, החוט והשולחן על שעון החול.'],
@@ -137,9 +144,41 @@ selfCheck('distinctive compounds never shortened to generic head',
 selfCheck('enumeration-only rejected, integrated situation accepted',
   hasEnumerationOnlyStory('החזקתי צרור, כפתור, בקבוק מים וטלפון במשקפי שמש.')
   && hasEnumerationOnlyStory('פרה הולנדית החזיקה ביצים, מצנם, עגבניות וסטייק.')
+  && hasEnumerationOnlyStory('פרה הניחה את החוט, המדחן והפופקורן על השולחן.')
+  && hasEnumerationOnlyStory('הנחתי שימורים ומקרן בתיק ליד פסנתר הכנף והדקל.')
   && !hasEnumerationOnlyStory('צלצלתי בטלפון חוגה במשקפי שמש, הצרור והכפתור בבקבוק המים.')
-  && !hasEnumerationOnlyStory('הנחתי שימורים ומקרן בתיק ליד פסנתר הכנף והדקל.')
+  && !hasEnumerationOnlyStory('הוצאתי מהתיק דקל משומר וצפיתי בסרט על פסנתר.')
   && !hasEnumerationOnlyStory('רונאלדו וסטיב גובס נהגו בפרארי בים השמשי.'));
+
+// לירי's own stories (2026-12-22) — the transformation gold standard.
+// The engine must produce them exactly; anchors covered by adjective /
+// profession / implied verb count as identifiable.
+const liriCases = [
+  [['פרה הולנדית', 'חוט דנטלי', 'תיק מנהלים', 'פופקורן', 'דמבלדור'],
+    'דמבלדור ניקה לפרה את השיניים מהפופקורן בתיק.'],
+  [['צרור מפתחות', 'כפתור', 'רחפת', 'חמנייה', 'שפופרת טלפון'],
+    'פתחתי את הרחפת המכופתרת, והתקשרתי למוכר החמניות.'],
+  [['קופסת שימורים', 'מקרן עם גרף עולה', 'תיק מנהלים', 'פסנתר כנף', 'עץ דקל'],
+    'הוצאתי מהתיק דקל משומר וצפיתי בסרט על פסנתר.'],
+  // לירי approved this one as good.
+  [['שרלוק הולמס', 'פיקאצ\'ו', 'מרי פופינס', 'כובע', 'חוט דנטלי'],
+    null],
+];
+for (const [anchors, expected] of liriCases) {
+  const story = authorWeaveStory(anchors);
+  console.log(`liri (${countStoryWords(story)} words, ${countStoryTransformations(story, anchors)} transformations): ${story}`);
+  selfCheck(`liri transformation story: ${anchors.join('/')} -> ${story}`,
+    (expected === null || story === expected)
+    && countStoryWords(story) <= 9
+    && validateStoryAnchors(story, anchors)
+    && !hasEnumerationOnlyStory(story) && !isDegenerateStory(story));
+}
+selfCheck('implied/transformation coverage counts as identifiable',
+  validateStoryAnchors('פתחתי את הרחפת המכופתרת, והתקשרתי למוכר החמניות.',
+    ['צרור מפתחות', 'כפתור', 'רחפת', 'חמנייה', 'שפופרת טלפון'])
+  && countStoryTransformations('פתחתי את הרחפת המכופתרת, והתקשרתי למוכר החמניות.',
+    ['צרור מפתחות', 'כפתור', 'רחפת', 'חמנייה', 'שפופרת טלפון']) >= 4
+  && !validateStoryAnchors('פתחתי את הרחפת.', ['צרור מפתחות', 'כפתור', 'רחפת', 'חמנייה', 'שפופרת טלפון']));
 
 await initUserImageRepository();
 const files = ['./tester-lists-2026-12-21.json', './tester-heldout-2026-12-22.json',
@@ -160,7 +199,7 @@ const isStrongRootMatch = (target, item) => {
 
 let lists = 0, stations = 0, anchorsPresent = 0, withinBudget = 0, sentenceCountOk = 0;
 let forbiddenLists = 0, degenerate = 0, invalidPatternLists = 0, enumerationLists = 0, enumerationSentences = 0, words = 0, maxWordsPerItem = 0, maxSentenceWords = 0;
-let truncatedLists = 0, detWithinBudget = 0;
+let truncatedLists = 0, detWithinBudget = 0, transformations = 0, transformedLists = 0;
 const failures = [];
 const samples = [];
 
@@ -204,6 +243,9 @@ for (const file of files) {
     if (degen) degenerate++;
     const invalidPattern = hasInvalidStoryPattern(story);
     if (invalidPattern) invalidPatternLists++;
+    const storyTransformations = countStoryTransformations(story, labels);
+    transformations += storyTransformations;
+    if (storyTransformations > 0) transformedLists++;
     const enumeration = hasEnumerationOnlyStory(story);
     if (enumeration) {
       enumerationLists++;
@@ -227,6 +269,7 @@ console.log(`within word budget: ${withinBudget}/${lists} lists (${(withinBudget
 console.log(`sentence count as required: ${sentenceCountOk}/${lists} lists`);
 console.log(`forbidden strings: ${forbiddenLists} lists  degenerate: ${degenerate}  invalid prep-chain pattern: ${invalidPatternLists} lists`);
 console.log(`enumeration-only stories (held-objects list, no interaction): ${enumerationLists} lists, ${enumerationSentences} sentences`);
+console.log(`transformations (adjective/profession/implied-verb anchors): ${transformations} across ${transformedLists}/${lists} lists, avg ${(transformations / lists).toFixed(2)}/list`);
 console.log(`avg words/story: ${(words / lists).toFixed(1)}  avg words/item: ${(words / stations).toFixed(2)}  max words/item: ${maxWordsPerItem.toFixed(2)}  max sentence words: ${maxSentenceWords}`);
 samples.forEach(s => console.log('\n' + s));
 if (failures.length) {
