@@ -21,6 +21,7 @@ import { getAssociativeLeapBridges } from './associativeLeapGraph.js';
 import { getHebrewSynonyms } from './hebrewSynonymThesaurus.js';
 import { areHebrewWordsLinguisticallyLinked } from './hebrewLinguisticsEngine.js';
 import { diversifyCandidates } from './candidateDiversity.js';
+import { resolveImageUrl } from './imageUrl.js';
 
 const CURATED_SEED_BY_ID = new Map(
   (Array.isArray(CURATED_USER_REPOSITORY_SEED) ? CURATED_USER_REPOSITORY_SEED : []).map(item => [item.id, item])
@@ -87,8 +88,9 @@ export function sanitizeUserRecord(record) {
   // אם הרשומה שייכת למאגר המתויק (433 תמונות מאומתות), ודא שהתמונה והכותרת מסונכרנות למאגר העדכני ואל תדרוס בתת-מחרוזות
   const seedMatch = CURATED_SEED_BY_ID.get(record.id);
   if (seedMatch) {
-    if (seedMatch.imageUrl && record.imageUrl !== seedMatch.imageUrl) {
-      record.imageUrl = seedMatch.imageUrl;
+    const seedImageUrl = resolveImageUrl(seedMatch.imageUrl);
+    if (seedImageUrl && record.imageUrl !== seedImageUrl) {
+      record.imageUrl = seedImageUrl;
       changed = true;
     }
     if (seedMatch.title && record.title !== seedMatch.title) {
@@ -185,7 +187,14 @@ function mergeCuratedSeedIntoList(existingList = []) {
       continue;
     }
     const copy = { ...item };
-    if (sanitizeUserRecord(copy)) {
+    const sanitized = sanitizeUserRecord(copy);
+    // תיקון נתיב תמונה שמור: "/staged_images/..." -> "./staged_images/..."
+    // (האתר תחת /life_quest/; ראה resolveImageUrl). כך הרשומה המתוקנת
+    // נכתבת חזרה ל-IndexedDB ומסונכרנת לענן במקום הצורה השבורה.
+    const resolvedImageUrl = resolveImageUrl(copy.imageUrl);
+    const imageUrlFixed = Boolean(resolvedImageUrl && resolvedImageUrl !== copy.imageUrl);
+    if (imageUrlFixed) copy.imageUrl = resolvedImageUrl;
+    if (sanitized || imageUrlFixed) {
       changed = true;
       toSyncToCloud.push(copy);
     }
@@ -199,6 +208,7 @@ function mergeCuratedSeedIntoList(existingList = []) {
       if (!existing) {
         const record = {
           ...seed,
+          imageUrl: resolveImageUrl(seed.imageUrl),
           type: 'user_uploaded',
           source: 'curated_seed',
           isUserApproved: true,
@@ -212,8 +222,9 @@ function mergeCuratedSeedIntoList(existingList = []) {
         changed = true;
       } else {
         let itemUpdated = false;
-        if (seed.imageUrl && existing.imageUrl !== seed.imageUrl) {
-          existing.imageUrl = seed.imageUrl;
+        const seedImageUrl = resolveImageUrl(seed.imageUrl);
+        if (seedImageUrl && existing.imageUrl !== seedImageUrl) {
+          existing.imageUrl = seedImageUrl;
           itemUpdated = true;
         }
         if (seed.title && existing.title !== seed.title) {
@@ -364,7 +375,7 @@ export async function optimizeImage(dataUrlOrFile, maxWidth = 800, maxHeight = 8
       resolve(typeof dataUrlOrFile === 'string' ? dataUrlOrFile : '');
     };
 
-    img.src = srcUrl;
+    img.src = resolveImageUrl(srcUrl);
   });
 }
 
@@ -565,9 +576,10 @@ export async function saveUserImage({
   }
 
   // Check if an identical imageUrl or identical title already exists in repository to merge instead of duplicating
-  const existingMatch = cachedUserImages.find(i => 
+  const normalizedImageUrl = resolveImageUrl(imageUrl);
+  const existingMatch = cachedUserImages.find(i =>
     (id && i.id === id) ||
-    (imageUrl && i.imageUrl === imageUrl && !imageUrl.startsWith('data:image/svg')) ||
+    (normalizedImageUrl && resolveImageUrl(i.imageUrl) === normalizedImageUrl && !normalizedImageUrl.startsWith('data:image/svg')) ||
     (cleanTitle && i.title && toCanonicalKey(i.title) === toCanonicalKey(cleanTitle))
   );
 
@@ -610,7 +622,7 @@ export async function saveUserImage({
   parsedKeywords = cleanList.slice(0, maxWords);
 
   // Optimize image if it's a huge base64 or blob (target lean ~800px / 80% quality)
-  let finalImageUrl = imageUrl || existingMatch?.imageUrl || '';
+  let finalImageUrl = normalizedImageUrl || existingMatch?.imageUrl || '';
   if (finalImageUrl && finalImageUrl.startsWith('data:image') && finalImageUrl.length > 300000) {
     try {
       finalImageUrl = await optimizeImage(finalImageUrl, 800, 800, 0.80);

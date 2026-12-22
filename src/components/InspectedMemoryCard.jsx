@@ -19,6 +19,7 @@ import {
 } from 'lucide-react';
 import { BUILD_CATALOG } from '../data/catalog';
 import { sounds } from '../utils/sound';
+import { resolveImageUrl } from '../utils/imageUrl.js';
 
 const QUICK_EMOJIS = [
   '🍭', '⏳', '🪥', '🔑', '💡', '🧭', '🎯', '📚', 
@@ -113,7 +114,7 @@ export function InspectedMemoryCard({
         <div className="memory-card-title-group">
           <div className="memory-card-emoji-badge">
             {object.iconUrl ? (
-              <img src={object.iconUrl} alt="icon" style={{ width: '24px', height: '24px' }} />
+              <img src={resolveImageUrl(object.iconUrl)} alt="icon" style={{ width: '24px', height: '24px' }} />
             ) : (
               <span>{displayEmoji}</span>
             )}

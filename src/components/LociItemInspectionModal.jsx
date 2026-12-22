@@ -7,6 +7,7 @@ import { recordMnemonicFeedback, regenerateAlternativeMnemonicImage } from '../u
 import { getMnemonicConnectionExplanation } from '../utils/mnemonicConnectionExplainer';
 import { logSessionEvent } from '../utils/sessionLogger';
 import { MnemonicRepositoryPickerModal } from './MnemonicRepositoryPickerModal';
+import { resolveImageUrl } from '../utils/imageUrl.js';
 
 export function LociItemInspectionModal({
   isOpen,
@@ -538,7 +539,7 @@ export function LociItemInspectionModal({
             )}
 
             <img 
-              src={currentImg} 
+              src={resolveImageUrl(currentImg)} 
               alt={item.title}
               referrerPolicy="no-referrer"
               style={{
@@ -551,7 +552,7 @@ export function LociItemInspectionModal({
               onError={(e) => {
                 e.target.onerror = null;
                 const localBackup = item?.candidates?.find(c => c.imageUrl && c.imageUrl.includes('/staged_images/pool/') && c.imageUrl !== e.target.src)?.imageUrl;
-                e.target.src = localBackup || generateDynamicFallbackCard(item.title);
+                e.target.src = resolveImageUrl(localBackup) || generateDynamicFallbackCard(item.title);
               }}
             />
 

@@ -19,6 +19,7 @@ import {
 import { parseUserStory, searchOnlineIconAssets } from '../utils/storyParser';
 import { drawStoryDiorama } from '../utils/storyDioramaRenderer';
 import { sounds } from '../utils/sound';
+import { resolveImageUrl } from '../utils/imageUrl.js';
 
 const QUICK_INSPIRATIONS = [
   'הצלתי חתלתול קטן מהגשם השוטף ואימצתי אותו 🐱🌧️',
@@ -93,7 +94,7 @@ export function StoryToMonumentModal({
 
     const img = new Image();
     img.crossOrigin = 'anonymous';
-    img.src = parsedData.aiImageUrl;
+    img.src = resolveImageUrl(parsedData.aiImageUrl);
     img.onload = () => {
       setIsGeneratingAi(false);
       setAiImageLoaded(true);

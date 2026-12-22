@@ -2,6 +2,8 @@
 // Composes terrain, environmental weather, primary subjects, companion props, and AI illustrations
 // into a unified, rich isometric scene.
 
+import { resolveImageUrl } from './imageUrl.js';
+
 const imageCache = new Map();
 
 export function getOrCreateCachedImage(url) {
@@ -12,7 +14,7 @@ export function getOrCreateCachedImage(url) {
 
   const img = new Image();
   img.crossOrigin = 'anonymous';
-  img.src = url;
+  img.src = resolveImageUrl(url);
   imageCache.set(url, img);
   return img;
 }

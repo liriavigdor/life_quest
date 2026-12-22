@@ -12,6 +12,7 @@ import {
   RotateCcw,
   Sliders
 } from 'lucide-react';
+import { resolveImageUrl } from '../utils/imageUrl.js';
 
 export const EXPERIMENTS_SUITE = [
   {
@@ -314,7 +315,7 @@ export function VisualSearchExperimentDesk() {
                     {/* Image Area */}
                     <div style={{ height: '170px', width: '100%', backgroundColor: '#000', position: 'relative', overflow: 'hidden' }}>
                       <img 
-                        src={opt.imgUrl} 
+                        src={resolveImageUrl(opt.imgUrl)} 
                         alt={opt.styleTitle}
                         style={{
                           width: '100%',

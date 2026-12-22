@@ -8,6 +8,7 @@ import {
 } from '../utils/userImageRepository';
 import { THEMATIC_DOMAINS } from '../data/mnemonicAssociativeCatalog';
 import { sounds } from '../utils/sound';
+import { resolveImageUrl } from '../utils/imageUrl.js';
 
 export function MnemonicRepositoryPickerModal({
   isOpen,
@@ -401,7 +402,7 @@ export function MnemonicRepositoryPickerModal({
                     overflow: 'hidden'
                   }}>
                     <img
-                      src={img.imageUrl}
+                      src={resolveImageUrl(img.imageUrl)}
                       alt={img.title}
                       style={{
                         width: '100%',

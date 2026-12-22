@@ -67,6 +67,7 @@ import {
   buildRoute,
   computeCamera
 } from '../utils/complexNavigation';
+import { resolveImageUrl } from '../utils/imageUrl.js';
 
 // Helper to detect if coordinates are resting on a thick woven Area Rug
 const isOnAreaRug = (x, y) => {
@@ -83,6 +84,25 @@ const ROOM_SEQUENCE = [
 ];
 
 const DEFAULT_STATION_ANCHORS = ['משקפי שמש', 'טלפון', 'חולצה להחלפה', 'בקבוק מים', 'מפתחות לאוטו'];
+
+// מיגרציית נתיבי תמונה בתחנות שמורות: "/staged_images/..." (מוחלט מהשורש,
+// 404 תחת /life_quest/) -> "./staged_images/..." יחסי. מיושם בטעינה
+// מ-localStorage ובבניית תחנות, כדי שהנתונים הקיימים ייטענו ויישמרו מתוקנים.
+function normalizeStationImageUrls(stations) {
+  if (!Array.isArray(stations)) return stations;
+  const fix = (url) => (url ? resolveImageUrl(url) : url);
+  return stations.map((st) => {
+    if (!st || typeof st !== 'object') return st;
+    return {
+      ...st,
+      imageUrl: fix(st.imageUrl),
+      celebrationImage: fix(st.celebrationImage),
+      candidates: Array.isArray(st.candidates)
+        ? st.candidates.map((c) => (c && typeof c === 'object' ? { ...c, imageUrl: fix(c.imageUrl) } : c))
+        : st.candidates
+    };
+  });
+}
 
 function buildCustomPracticeStations(input = DEFAULT_STATION_ANCHORS, forcedStory = null) {
   let storyResult = null;
@@ -126,7 +146,7 @@ function buildCustomPracticeStations(input = DEFAULT_STATION_ANCHORS, forcedStor
     .filter(Boolean)
     .join(' | ');
 
-  return storyResult.stations.map((st, idx) => {
+  return normalizeStationImageUrls(storyResult.stations.map((st, idx) => {
     const room = ROOM_SEQUENCE[idx] || ROOM_SEQUENCE[ROOM_SEQUENCE.length - 1];
     const isLastIndex = idx === storyResult.stations.length - 1;
     const finalGrand = customGrandStory || storyResult.grandFinaleStory;
@@ -187,7 +207,7 @@ function buildCustomPracticeStations(input = DEFAULT_STATION_ANCHORS, forcedStor
       celebrationImage: finalImageUrl,
       quote: isLastIndex ? finalGrand : (finalStory || st.roomQuote)
     };
-  });
+  }));
 }
 
 export function StardewInstitutionComplex({
@@ -356,7 +376,8 @@ export function StardewInstitutionComplex({
       const version = localStorage.getItem('lifequest_practice_stations_version');
       const saved = localStorage.getItem('lifequest_active_practice_stations');
       if (saved && version === 'v12_synergy_curated') {
-        const parsed = JSON.parse(saved);
+        const parsedRaw = JSON.parse(saved);
+        const parsed = normalizeStationImageUrls(parsedRaw);
         if (Array.isArray(parsed) && parsed.length > 0) {
           const hasFallback = parsed.some(p => 
             !p.imageUrl || 
@@ -365,7 +386,14 @@ export function StardewInstitutionComplex({
             !p.candidates || 
             p.candidates.length === 0
           );
-          if (!hasFallback) return parsed;
+          if (!hasFallback) {
+            if (JSON.stringify(parsed) !== JSON.stringify(parsedRaw)) {
+              try {
+                localStorage.setItem('lifequest_active_practice_stations', JSON.stringify(parsed));
+              } catch (_) {}
+            }
+            return parsed;
+          }
           const upgraded = buildCustomPracticeStations(parsed);
           try {
             localStorage.setItem('lifequest_active_practice_stations', JSON.stringify(upgraded));
@@ -375,7 +403,7 @@ export function StardewInstitutionComplex({
       } else if (saved) {
         // Upgrade legacy cache to new curated version v12
         try {
-          const parsed = JSON.parse(saved);
+          const parsed = normalizeStationImageUrls(JSON.parse(saved));
           if (Array.isArray(parsed) && parsed.length > 0) {
             const upgraded = buildCustomPracticeStations(parsed);
             localStorage.setItem('lifequest_practice_stations_version', 'v12_synergy_curated');
@@ -657,7 +685,7 @@ export function StardewInstitutionComplex({
     setActivePracticeStations((prev) => {
       const updated = prev.map((st, i) => {
         if (i !== idx && st.order !== resolvedStation.order) return st;
-        const img = resolvedStation.imageUrl || st.imageUrl;
+        const img = resolveImageUrl(resolvedStation.imageUrl || st.imageUrl);
         const assoc = resolvedStation.associationWord || st.associationWord;
         const exp = resolvedStation.explanation || resolvedStation.story || '';
         return {
@@ -719,8 +747,9 @@ export function StardewInstitutionComplex({
   }, [nearObjectId, activePracticeStations, storedDeposits, discoveredPhotoRooms]);
 
   // Update station image when client uploads custom image or AI regenerates
-  const handleUpdateStationImage = (targetItem, newImageUrl, newAssociationWord = null) => {
-    if (!targetItem || !newImageUrl) return;
+  const handleUpdateStationImage = (targetItem, rawNewImageUrl, newAssociationWord = null) => {
+    if (!targetItem || !rawNewImageUrl) return;
+    const newImageUrl = resolveImageUrl(rawNewImageUrl);
     setActivePracticeStations((prev) => {
       const updated = prev.map((st) => {
         if (st.id === targetItem.id || st.title === targetItem.title || st.order === targetItem.order) {
@@ -1598,11 +1627,11 @@ export function StardewInstitutionComplex({
                   ? `תמונת ארמון הזיכרון: ${activeItem?.order ? `${activeItem.order}. ` : ''}${activeItem?.title} ${activeItem?.emoji || ''} ${srsBadge?.label ? `[${srsBadge.label}]` : ''} — לחץ לצפייה מוגדלת ולמידה`
                   : `תמונה מוסתרת — התקרב עם הדמות כדי לחשוף את העוגן! ❓`}
             >
-              {/* Authentic 2.5D Wooden Beveled Picture Frame (Enlarged & Focused Display) */}
+              {/* Authentic 2.5D Wooden Beveled Picture Frame (original 84x60 — לירי: הגודל היה טוב) */}
               <div
                 style={{
-                  width: '176px',
-                  height: '132px',
+                  width: '84px',
+                  height: '60px',
                   backgroundColor: isDiscovered ? '#3b1c09' : '#27272a',
                   border: isNear 
                     ? '2.5px solid #fbbf24' 
@@ -1660,16 +1689,16 @@ export function StardewInstitutionComplex({
                     <div style={{
                       width: '100%', height: '100%', backgroundColor: '#451a03',
                       display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center',
-                      gap: '4px', color: '#fef3c7', userSelect: 'none', padding: '8px', textAlign: 'center'
+                      gap: '2px', color: '#fef3c7', userSelect: 'none', padding: '3px', textAlign: 'center'
                     }}>
-                      <span style={{ fontSize: '2.6rem', lineHeight: 1 }}>{activeItem?.emoji || '📌'}</span>
-                      <span style={{ fontSize: '1rem', fontWeight: 900 }}>{activeItem?.associationWord || activeItem?.title}</span>
-                      <span style={{ fontSize: '0.72rem', fontWeight: 800, color: '#fbbf24', border: '1px solid #f59e0b', borderRadius: '8px', padding: '2px 8px' }}>טיוטה — תמונה ממתינה לאישור</span>
+                      <span style={{ fontSize: '1.1rem', lineHeight: 1 }}>{activeItem?.emoji || '📌'}</span>
+                      <span style={{ fontSize: '0.62rem', fontWeight: 900, lineHeight: 1.15 }}>{activeItem?.associationWord || activeItem?.title}</span>
+                      <span style={{ fontSize: '0.5rem', fontWeight: 800, color: '#fbbf24', border: '1px solid #f59e0b', borderRadius: '6px', padding: '1px 4px' }}>טיוטה — תמונה ממתינה</span>
                     </div>
                   ) : isDiscovered ? (
                     <>
                       <img
-                        src={stationImageUrl}
+                        src={resolveImageUrl(stationImageUrl)}
                         alt={activeItem?.title}
                         referrerPolicy="no-referrer"
                         loading="eager"
@@ -1708,23 +1737,23 @@ export function StardewInstitutionComplex({
                       color: '#a1a1aa',
                       userSelect: 'none'
                     }}>
-                      <span style={{ fontSize: '1.4rem', fontWeight: 900, color: '#e4e4e7', textShadow: '0 2px 4px rgba(0,0,0,0.6)' }}>❓</span>
-                      <span style={{ fontSize: '0.62rem', fontWeight: 700, color: '#a1a1aa', marginTop: '-2px' }}>לחץ לגילוי</span>
+                      <span style={{ fontSize: '1.1rem', fontWeight: 900, color: '#e4e4e7', textShadow: '0 2px 4px rgba(0,0,0,0.6)' }}>❓</span>
+                      <span style={{ fontSize: '0.55rem', fontWeight: 700, color: '#a1a1aa', marginTop: '-2px' }}>לחץ לגילוי</span>
                     </div>
                   )}
                 </div>
               </div>
               {isDiscovered && activeItem && (
                 <div style={{
-                  marginTop: '4px', width: '176px', backgroundColor: 'rgba(15,23,42,0.94)',
-                  border: '1.5px solid #d97706', borderRadius: '8px', padding: '4px 8px',
+                  marginTop: '3px', width: '84px', backgroundColor: 'rgba(15,23,42,0.94)',
+                  border: '1.5px solid #d97706', borderRadius: '6px', padding: '2px 3px',
                   color: '#fef3c7', textAlign: 'center', boxShadow: '0 3px 10px rgba(0,0,0,0.6)'
                 }}>
-                  <div style={{ fontSize: '0.85rem', fontWeight: 900, lineHeight: 1.25 }}>
+                  <div style={{ fontSize: '0.62rem', fontWeight: 900, lineHeight: 1.2, overflowWrap: 'break-word' }}>
                     {activeItem.order ? `${activeItem.order}. ` : ''}{activeItem.title}
                   </div>
                   {activeItem.associationWord && activeItem.associationWord !== activeItem.title && (
-                    <div style={{ fontSize: '0.75rem', fontWeight: 700, color: '#fde047', lineHeight: 1.25 }}>
+                    <div style={{ fontSize: '0.58rem', fontWeight: 700, color: '#fde047', lineHeight: 1.2, overflowWrap: 'break-word' }}>
                       עוגן: {activeItem.associationWord}
                     </div>
                   )}

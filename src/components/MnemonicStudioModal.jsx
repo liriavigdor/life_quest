@@ -48,6 +48,7 @@ import { STAGED_IMAGES_POOL } from '../data/stagedImagesPool';
 import { AuditedMnemonicPoolView } from './AuditedMnemonicPoolView';
 import { AUDITED_VERIFIED_POOL, AUDITED_REJECTED_POOL } from '../data/auditedImagesPool';
 import { VisualSearchExperimentDesk } from './VisualSearchExperimentDesk';
+import { resolveImageUrl } from '../utils/imageUrl.js';
 
 export function MnemonicStudioModal({ isOpen, onClose }) {
   // Navigation tabs: 'grid' | 'filing' | 'gallery' | 'upload' | 'sandbox' | 'audited' | 'rejected'
@@ -718,7 +719,7 @@ export function MnemonicStudioModal({ isOpen, onClose }) {
                           }}
                         >
                           <img 
-                            src={sandboxMatch.imageUrl} 
+                            src={resolveImageUrl(sandboxMatch.imageUrl)} 
                             alt={sandboxMatch.title}
                             style={{ width: '100%', height: '100%', objectFit: 'cover' }}
                           />
@@ -856,7 +857,7 @@ export function MnemonicStudioModal({ isOpen, onClose }) {
 
               <div style={{ display: 'flex', gap: '14px', marginBottom: '16px', alignItems: 'center' }}>
                 <img 
-                  src={editingItem.imageUrl} 
+                  src={resolveImageUrl(editingItem.imageUrl)} 
                   alt={editingItem.title}
                   style={{ width: '80px', height: '65px', borderRadius: '8px', objectFit: 'cover' }}
                 />

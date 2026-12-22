@@ -15,6 +15,7 @@ import {
 import confetti from 'canvas-confetti';
 import { sounds } from '../utils/sound';
 import { LOCI_WORK_PRACTICE_ITEMS, LOCI_DOOR_STAGES } from '../data/lociPracticeData';
+import { resolveImageUrl } from '../utils/imageUrl.js';
 
 export function LociCumulativeQuizModal({
   isOpen,
@@ -338,12 +339,12 @@ export function LociCumulativeQuizModal({
                           border: '1.5px solid #4ade80'
                         }}>
                           <img 
-                            src={filledItem.celebrationImage || filledItem.imageUrl} 
+                            src={resolveImageUrl(filledItem.celebrationImage || filledItem.imageUrl)} 
                             alt={filledItem.title} 
                             style={{ width: '100%', height: '100%', objectFit: 'cover' }} 
                             onError={(e) => {
                               if (filledItem.imageUrl && e.target.src !== filledItem.imageUrl) {
-                                e.target.src = filledItem.imageUrl;
+                                e.target.src = resolveImageUrl(filledItem.imageUrl);
                               }
                             }}
                           />
@@ -516,12 +517,12 @@ export function LociCumulativeQuizModal({
                       border: '1.5px solid rgba(255, 255, 255, 0.15)'
                     }}>
                       <img 
-                        src={item.celebrationImage || item.imageUrl} 
+                        src={resolveImageUrl(item.celebrationImage || item.imageUrl)} 
                         alt={item.title} 
                         style={{ width: '100%', height: '100%', objectFit: 'cover' }} 
                         onError={(e) => {
                           if (item.imageUrl && e.target.src !== item.imageUrl) {
-                            e.target.src = item.imageUrl;
+                            e.target.src = resolveImageUrl(item.imageUrl);
                           }
                         }}
                       />

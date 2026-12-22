@@ -13,6 +13,7 @@ import {
   ArrowRight
 } from 'lucide-react';
 import { AUDITED_VERIFIED_POOL, AUDITED_REJECTED_POOL } from '../data/auditedImagesPool';
+import { resolveImageUrl } from '../utils/imageUrl.js';
 
 export function AuditedMnemonicPoolView({ 
   mode = 'verified', // 'verified' | 'rejected'
@@ -224,7 +225,7 @@ export function AuditedMnemonicPoolView({
                   }}
                 >
                   <img 
-                    src={item.imageUrl} 
+                    src={resolveImageUrl(item.imageUrl)} 
                     alt={item.name || item.originalName}
                     style={{
                       width: '100%',

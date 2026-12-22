@@ -16,6 +16,7 @@ import {
 } from 'lucide-react';
 import { VILLAGE_PRESETS } from '../data/villages';
 import { sounds } from '../utils/sound';
+import { resolveImageUrl } from '../utils/imageUrl.js';
 
 export function WorldRealmMapModal({
   isOpen,
@@ -91,7 +92,7 @@ export function WorldRealmMapModal({
           {/* Main Visual Map (Photorealistic/Painted Fantasy Map with Interactive SVG Overlays) */}
           <div className="realistic-map-wrapper">
             <img 
-              src="/realm_island_map.jpg" 
+              src={resolveImageUrl('/realm_island_map.jpg')} 
               alt="מפת ארץ הזכרונות" 
               className="realistic-map-base-img" 
             />

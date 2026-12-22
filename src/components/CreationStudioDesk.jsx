@@ -18,6 +18,7 @@ import {
 } from 'lucide-react';
 import { INITIAL_CREATION_DRAFT_ROOTS } from '../data/creationDraftRoots';
 import { saveUserImage, optimizeImage } from '../utils/userImageRepository';
+import { resolveImageUrl } from '../utils/imageUrl.js';
 
 const DRAFTS_STORAGE_KEY = 'lifequest_creation_drafts_v7';
 const COMPLETED_DRAFTS_STORAGE_KEY = 'lifequest_creation_completed_ids_v5';
@@ -444,7 +445,7 @@ export function CreationStudioDesk({ onSwitchTab, onImageAdded }) {
 
           <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap' }}>
             <button
-              onClick={() => window.open('/creation_contact_sheet.html', '_blank')}
+              onClick={() => window.open(resolveImageUrl('/creation_contact_sheet.html'), '_blank')}
               style={{
                 backgroundColor: '#0284c7',
                 color: '#ffffff',
@@ -720,7 +721,7 @@ export function CreationStudioDesk({ onSwitchTab, onImageAdded }) {
                   {preview ? (
                     <>
                       <img 
-                        src={preview} 
+                        src={resolveImageUrl(preview)} 
                         alt={item.title} 
                         style={{
                           width: '100%',

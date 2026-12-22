@@ -28,6 +28,7 @@ import { STAGED_IMAGES_POOL } from '../data/stagedImagesPool';
 import { STAGED_TRIPLET_POOL } from '../data/stagedTripletPool';
 import { saveUserImage, deleteUserImage, getDiscardedStagedSet } from '../utils/userImageRepository';
 import { getEverydaySuggestionsForItem } from '../data/everydayMnemonicSuggestions';
+import { resolveImageUrl } from '../utils/imageUrl.js';
 
 /**
  * BulkImageCurationDesk
@@ -971,7 +972,7 @@ export function BulkImageCurationDesk({
                       item.imageUrl 
                         ? (item.imageUrl.startsWith('data:') || item.imageUrl.startsWith('blob:')
                             ? item.imageUrl 
-                            : `${item.imageUrl}${item.imageUrl.includes('?') ? '&' : '?'}v=clean_v3`)
+                            : `${resolveImageUrl(item.imageUrl)}${item.imageUrl.includes('?') ? '&' : '?'}v=clean_v3`)
                         : ''
                     } 
                     alt={item.title}

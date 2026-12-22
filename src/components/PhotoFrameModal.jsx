@@ -3,6 +3,7 @@ import { X, Upload, Trash2, Camera, Sparkles, Check, Image as ImageIcon } from '
 import confetti from 'canvas-confetti';
 import { sounds } from '../utils/sound';
 import { saveDeposit, deleteDeposit } from '../utils/keyMethodStorage';
+import { resolveImageUrl } from '../utils/imageUrl.js';
 
 export function PhotoFrameModal({
   isOpen,
@@ -254,7 +255,7 @@ export function PhotoFrameModal({
                   }}
                 >
                   <img 
-                    src={existingPhoto.imageUrl} 
+                    src={resolveImageUrl(existingPhoto.imageUrl)} 
                     alt={existingPhoto.title}
                     style={{
                       width: '100%',
@@ -371,7 +372,7 @@ export function PhotoFrameModal({
                 {photoDataUrl ? (
                   <div>
                     <img 
-                      src={photoDataUrl} 
+                      src={resolveImageUrl(photoDataUrl)} 
                       alt="תצוגה מקדימה"
                       style={{
                         maxHeight: '160px',

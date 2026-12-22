@@ -7,6 +7,7 @@ import { recordMnemonicFeedback, regenerateAlternativeMnemonicImage } from '../u
 import { getMnemonicConnectionExplanation } from '../utils/mnemonicConnectionExplainer';
 import { MnemonicRepositoryPickerModal } from './MnemonicRepositoryPickerModal';
 import { AnimatedPalaceStoryBook } from './AnimatedPalaceStoryBook';
+import { resolveImageUrl } from '../utils/imageUrl.js';
 
 export function LociSurpriseCelebrationModal({
   isOpen,
@@ -401,7 +402,7 @@ export function LociSurpriseCelebrationModal({
                 justifyContent: 'center'
               }}>
                 <img 
-                  src={currentImg || data.celebrationImage || data.imageUrl} 
+                  src={resolveImageUrl(currentImg || data.celebrationImage || data.imageUrl)} 
                   alt={data.celebrationTitle}
                   referrerPolicy="no-referrer"
                   style={{
@@ -412,7 +413,7 @@ export function LociSurpriseCelebrationModal({
                   }}
                   onError={(e) => {
                     if (data.imageUrl && e.target.src !== data.imageUrl) {
-                      e.target.src = data.imageUrl;
+                      e.target.src = resolveImageUrl(data.imageUrl);
                     }
                   }}
                 />

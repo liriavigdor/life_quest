@@ -1,0 +1,90 @@
+// Acceptance test: לירי's exact 5 tasks from his 2026-12-22 live screenshots.
+// Every task must get an anchor, a relative image URL that resolves under
+// the GitHub Pages base /life_quest/ (root-absolute = live 404), and the
+// story must be ONE concise sentence within budget.
+// Usage: node tests/tester-liri-acceptance.mjs [--live]  (--live: HEAD each
+// image URL on the deployed site; run after publish)
+import { readFileSync, existsSync } from 'node:fs';
+import { initUserImageRepository, findBestUserImagesForTask, toCanonicalKey } from '../src/utils/userImageRepository.js';
+import { assignAnchorsToList } from '../src/utils/candidateDiversity.js';
+import { resolveImageUrl } from '../src/utils/imageUrl.js';
+import {
+  authorWeaveStory, validateStoryBudget, validateStoryOrder,
+  splitStorySentences, hasForbiddenStoryString, countStoryWords,
+} from '../src/utils/theAuthorStoryEngine.js';
+
+const orch = readFileSync(new URL('../src/utils/mnemonicPipelineOrchestrator.js', import.meta.url), 'utf8');
+const fnStart = orch.indexOf('export function extractTaskBranchKeyword');
+const fnEnd = orch.indexOf('\n// ============================================================================\n// עובד 1: מנוע AI', fnStart);
+const extractTaskBranchKeyword = eval('(' + orch.slice(fnStart, fnEnd).replace('export function', 'function') + ')');
+
+const TASKS = [
+  'לקחת קופסת אוכל',
+  'לסיים עם ישיבת המפקדים',
+  'ליצור חללי עבודה שונים',
+  'להרים שירה לשני',
+  'להעביר חופשות ואילוצים',
+];
+
+await initUserImageRepository();
+
+const isStrongRootMatch = (target, item) => {
+  const rawTarget = String(target || '').trim();
+  const rawRepo = String(item?.title || item?.name || '').trim();
+  const tNorm = toCanonicalKey(rawTarget), rNorm = toCanonicalKey(rawRepo);
+  if (!tNorm || !rNorm) return false;
+  if (tNorm === rNorm) return true;
+  if (rawTarget.includes(' ') && !rawRepo.includes(' ')) return false;
+  return tNorm.length >= 4 && rNorm.length >= 4 && rNorm.includes(tNorm) && Math.abs(rNorm.length - tNorm.length) <= 4;
+};
+
+const stations = TASKS.map(task => {
+  const branch = extractTaskBranchKeyword(task) || task;
+  const candidates = [];
+  const seen = new Set();
+  const push = (hits) => {
+    for (const h of hits) {
+      if (h?.imageUrl && !seen.has(h.imageUrl)) { seen.add(h.imageUrl); candidates.push(h); }
+    }
+  };
+  push(findBestUserImagesForTask(task, 3, { mode: 'roots', minScore: 300, explanationKeys: [branch] })
+    .filter(h => isStrongRootMatch(task, h)));
+  push(findBestUserImagesForTask(branch, 8, { mode: 'branches', minScore: 220 }));
+  if (branch !== task) push(findBestUserImagesForTask(task, 8, { mode: 'branches', minScore: 220, explanationKeys: [branch] }));
+  return { task, branch, candidates };
+});
+const assigned = assignAnchorsToList(stations);
+
+let failures = 0;
+const fail = (msg) => { failures++; console.log('FAIL:', msg); };
+
+const labels = [];
+for (let i = 0; i < TASKS.length; i++) {
+  const { task, branch } = stations[i];
+  const chosen = assigned[i]?.chosen;
+  if (!chosen) { fail(`"${task}" branch="${branch}" got NO anchor`); continue; }
+  labels.push(chosen.title);
+  const url = resolveImageUrl(chosen.imageUrl);
+  if (url.startsWith('/')) fail(`"${task}" -> ${chosen.title}: root-absolute URL 404s under /life_quest/: ${url}`);
+  const rel = url.replace(/^\.\//, '');
+  if (!/^(https?:|data:|blob:)/.test(url) && !existsSync(new URL('../public/' + rel, import.meta.url))) {
+    fail(`"${task}" -> ${chosen.title}: image file missing in public/: ${rel}`);
+  }
+  console.log(`${task}  [ענף: ${branch}]  ->  ${chosen.title}  ${url}`);
+  if (process.argv.includes('--live') && !/^(https?:|data:|blob:)/.test(url)) {
+    const liveUrl = 'https://liriavigdor.github.io/life_quest/' + rel;
+    const res = await fetch(liveUrl, { method: 'HEAD' });
+    console.log(`  live HEAD ${res.status} ${liveUrl}`);
+    if (res.status !== 200) fail(`live image not 200: ${liveUrl} (${res.status})`);
+  }
+}
+
+const story = authorWeaveStory(labels);
+console.log(`\nסיפור (${countStoryWords(story)} מילים, ${splitStorySentences(story).length} משפט): ${story}`);
+if (splitStorySentences(story).length !== 1) fail('story is not exactly one sentence');
+if (!validateStoryBudget(story, labels)) fail('story over word budget');
+if (!validateStoryOrder(story, labels)) fail('anchors not in station order in story');
+if (hasForbiddenStoryString(story)) fail('story contains forbidden string');
+
+console.log(failures ? `\nLIRI ACCEPTANCE: ${failures} FAILURES` : '\nLIRI ACCEPTANCE: ALL PASS (5/5 anchors, relative image URLs, one-sentence story)');
+process.exit(failures ? 1 : 0);

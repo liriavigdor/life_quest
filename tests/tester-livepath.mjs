@@ -17,7 +17,14 @@ const data = JSON.parse(readFileSync(new URL(listFile, import.meta.url), 'utf8')
 
 function imageExists(item) {
   if (!item?.imageUrl) return false;
-  return existsSync(new URL('../public' + item.imageUrl, import.meta.url));
+  if (/^(https?:|data:|blob:)/.test(item.imageUrl)) return true;
+  // imageUrl is stored relative to the app page (./staged_images/...) so it
+  // resolves under the GitHub Pages base /life_quest/. A root-absolute URL
+  // (/staged_images/...) 404s live even though the file exists in public/ —
+  // that exact bug shipped. Fail it here.
+  if (item.imageUrl.startsWith('/')) return false;
+  const rel = item.imageUrl.replace(/^\.\//, '');
+  return existsSync(new URL('../public/' + rel, import.meta.url));
 }
 
 let tot = 0, clean = 0, weak = 0, missing = 0, brokenImg = 0, collisions = 0, adjFam = 0, withExpl = 0;

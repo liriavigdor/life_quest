@@ -29,6 +29,7 @@ import { STAGED_TRIPLET_POOL } from '../data/stagedTripletPool';
 import { THEMATIC_DOMAINS } from '../data/mnemonicAssociativeCatalog';
 import { checkDuplicateAssociations } from '../utils/userImageRepository';
 import { getEverydaySuggestionsForItem, EVERYDAY_COMMON_CATEGORIES } from '../data/everydayMnemonicSuggestions';
+import { resolveImageUrl } from '../utils/imageUrl.js';
 
 export function RapidFilingDesk({ userImages = [], onSaveImage, uploaderName = '' }) {
   // Topic filter: 'basic' (default - core all-stars) | 'gaming' | 'cinema' | 'sports' | 'supercars_brands' | 'science' | 'history_myth' | 'nature' | 'filed' | 'all' | 'bad' | 'trash'
@@ -799,7 +800,7 @@ export function RapidFilingDesk({ userImages = [], onSaveImage, uploaderName = '
               }}
             >
               <img 
-                src={selectedOptionUrl || activeItem.imageUrl}
+                src={resolveImageUrl(selectedOptionUrl || activeItem.imageUrl)}
                 alt={activeItem.suggestedName}
                 style={{
                   width: '100%',
@@ -973,7 +974,7 @@ export function RapidFilingDesk({ userImages = [], onSaveImage, uploaderName = '
                         }}
                       >
                         <img 
-                          src={optUrl} 
+                          src={resolveImageUrl(optUrl)} 
                           alt={`אופציה ${optIdx + 1}`} 
                           style={{ width: '100%', height: '100%', objectFit: 'cover' }} 
                           loading="lazy"
@@ -1602,7 +1603,7 @@ export function RapidFilingDesk({ userImages = [], onSaveImage, uploaderName = '
                 title={`${item.suggestedName} ${item.isFiled ? '(תויק ✔️)' : item.isFlaggedBad ? '(סומן כגרוע ⚠️)' : '(ממתין ⏳)'}`}
               >
                 <img 
-                  src={item.imageUrl}
+                  src={resolveImageUrl(item.imageUrl)}
                   alt={item.suggestedName}
                   style={{ width: '100%', height: '100%', objectFit: 'cover' }}
                   loading="lazy"
