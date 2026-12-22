@@ -6,13 +6,16 @@
 // every anchor identifiable, no woven explanation, no "ומיד נזכרת".
 // Golden: פרארי/שמש/רונאלדו/ים/סטיב גובס ->
 // "רונאלדו וסטיב גובס נהגו בפרארי בים השמשי" (7 words).
+// Situation rule (לירי, 2026-12-22): anchors must act on each other
+// in one integrated situation — "החזקתי X, Y, Z" enumeration is not
+// a situation and must measure 0 across all sets.
 // Usage: node tests/tester-story.mjs [--samples N]
 import { readFileSync } from 'node:fs';
 import { initUserImageRepository, findBestUserImagesForTask, toCanonicalKey } from '../src/utils/userImageRepository.js';
 import { assignAnchorsToList } from '../src/utils/candidateDiversity.js';
 import {
   authorWeaveStory, isDegenerateStory, validateStoryAnchors, validateStoryBudget,
-  countStoryWords, splitStorySentences, storyChunkSizes, hasForbiddenStoryString, hasInvalidStoryPattern,
+  countStoryWords, splitStorySentences, storyChunkSizes, hasForbiddenStoryString, hasInvalidStoryPattern, hasEnumerationOnlyStory,
   STORY_BUDGET,
 } from '../src/utils/theAuthorStoryEngine.js';
 import { weaveDeterministicStory } from '../src/utils/deterministicStoryEngine.js';
@@ -52,13 +55,16 @@ selfCheck('long list chunks into short sentences',
   splitStorySentences(authorWeaveStory(Array.from({ length: 14 }, (_, i) => `חפץ${i}`))).length === 3);
 
 
-// Semantic acceptance (2026-12-22, לירי live failure): budget alone is not
-// tightness — the scene must be grammatical Hebrew with sensible roles.
-// "שתיתי מים בצרור ובמשקפי ובטלפון חוגה עם הכפתור" (8 words) is rejected.
+// Semantic acceptance (2026-12-22, לירי live failures): budget alone is
+// not tightness, and a held-objects list is not a situation. The scene
+// must be grammatical Hebrew where anchors interact: one action anchor
+// leads with a connecting verb, the rest sit inside/on a stage anchor.
+// "שתיתי מים בצרור ובמשקפי ובטלפון חוגה עם הכפתור" and
+// "החזקתי צרור, כפתור, בקבוק מים וטלפון במשקפי שמש" are both rejected.
 const semanticCases = [
   [['פרארי', 'שמש', 'רונאלדו', 'ים', 'סטיב גובס'], 'רונאלדו וסטיב גובס נהגו בפרארי בים השמשי.'],
-  [['צרור מפתחות', 'כפתור', 'בקבוק מים מינרליים', 'משקפי שמש', 'טלפון חוגה'], 'החזקתי צרור, כפתור, בקבוק מים וטלפון במשקפי שמש.'],
-  [['ספר', 'קפה', 'כובע', 'מפתח', 'טלפון'], 'החזקתי ספר, קפה, מפתח וטלפון בכובע.'],
+  [['צרור מפתחות', 'כפתור', 'בקבוק מים מינרליים', 'משקפי שמש', 'טלפון חוגה'], 'צלצלתי בטלפון במשקפי שמש, הצרור והכפתור בבקבוק המים.'],
+  [['ספר', 'קפה', 'כובע', 'מפתח', 'טלפון'], 'צלצלתי בטלפון בכובע, הקפה והמפתח על הספר.'],
   [['כלב', 'כדור', 'פארק', 'שמש', 'גלידה'], 'כלב אכל גלידה עם הכדור בפארק השמשי.'],
   [['מריו', 'פיצה', 'אופניים', 'יער', 'כובע'], 'מריו רכב בכובע על האופניים עם הפיצה ביער.'],
   [['ברבי', 'שמלה', 'טירה', 'גשם', 'מטרייה'], 'ברבי לבשה שמלה עם המטרייה בטירה הגשומה.'],
@@ -68,17 +74,35 @@ const semanticCases = [
   [['חשמלאי', 'מברג', 'סולם', 'מנורה', 'בית'], 'חשמלאי השתמש במברג עם המנורה ליד הסולם בבית.'],
   [['ים', 'ספינה', 'דולפין', 'שמש', 'כובע'], 'הפלגתי בכובע בספינה עם הדולפין בים השמשי.'],
   [['קופסת שימורים', 'מקרן עם גרף עולה', 'תיק מנהלים', 'פסנתר כנף', 'עץ דקל'], 'הנחתי שימורים והמקרן בתיק ליד הפסנתר כנף והדקל.'],
-  [['ישיבה', 'מקרן', 'כיסא', 'קפה', 'מחברת'], 'החזקתי מקרן, קפה ומחברת ליד הכיסא בישיבה.'],
+  [['ישיבה', 'מקרן', 'כיסא', 'קפה', 'מחברת'], 'הקרנתי במקרן, הקפה והמחברת על הכיסא בישיבה.'],
+  [['פרה הולנדית', 'ביצים', 'מצנם', 'עגבניות', 'סטייק'], 'פרה הולנדית אכלה ביצים, העגבניות והסטייק על המצנם.'],
+  [['דונלד דאק', 'איטריות', 'לימון', 'קומקום', 'שוקולד שבור'], 'דונלד דאק אכל לימון, האיטריות והשוקולד בקומקום.'],
+  [['מרי פופינס', 'מעטפה', 'קוד', 'קלסר', 'נחש'], 'מרי פופינס שלחה מעטפה, הקוד בקלסר עם הנחש.'],
+  [['מזרק', 'לחץ', 'סטטוסקופ', 'בקבוק מים', 'משקפי שמש'], 'נבדקתי במזרק במשקפי שמש, הלחץ והסטטוסקופ בבקבוק המים.'],
+  [['לוח', 'מעטפה', 'מקרן', 'עט', 'ענן'], 'הקרנתי במקרן, המעטפה והעט על הלוח בענן.'],
+  [['ארנב', 'מצית', 'בודהה', 'רצועה', 'מגלשה מים'], 'ארנב הדליק מצית, הבודהה והרצועה על המגלשה.'],
+  [['גבינה', 'ספל קפה', 'שוקולד', 'בקבוק שמפו', 'אמבטיה'], 'התקלחתי עם השמפו, הגבינה, הקפה והשוקולד באמבטיה.'],
+  [['ירקות', 'פירות', 'חכת דיג', 'ביצים', 'כובע'], 'דגתי בחכה בכובע, הירקות, הפירות והביצים ליד החכה.'],
+  [['מזרן', 'משקולת יד', 'עגבניות', 'נעליים', 'מיטה'], 'נרדמתי במיטה בנעליים, המשקולת והעגבניות על המזרן.'],
+  [['דרקולה', 'חוט', 'בקבוק סירופ', 'מד חום', 'טבליות'], 'דרקולה נבדק במד חום, החוט והטבליות בבקבוק הסירופ.'],
+  [['מדפסת', 'מעטפה', 'מסמכים', 'מחשב נייד', 'כרטיס קולנוע'], 'עבדתי על המחשב, המעטפה, המסמכים והכרטיס על המדפסת.'],
 ];
 for (const [anchors, expected] of semanticCases) {
   const story = authorWeaveStory(anchors);
   selfCheck(`semantic scene: ${anchors.join('/')} -> ${story}`,
     story === expected && countStoryWords(story) <= 9
-    && validateStoryAnchors(story, anchors) && !hasInvalidStoryPattern(story));
+    && validateStoryAnchors(story, anchors) && !hasInvalidStoryPattern(story)
+    && !hasEnumerationOnlyStory(story));
 }
 selfCheck('prep-chain pattern rejected',
   hasInvalidStoryPattern('שתיתי מים בצרור ובמשקפי ובטלפון חוגה עם הכפתור.')
   && hasInvalidStoryPattern('הנחתי שימורים בתיק ליד הפסנתר ליד הדקל.'));
+selfCheck('enumeration-only rejected, integrated situation accepted',
+  hasEnumerationOnlyStory('החזקתי צרור, כפתור, בקבוק מים וטלפון במשקפי שמש.')
+  && hasEnumerationOnlyStory('פרה הולנדית החזיקה ביצים, מצנם, עגבניות וסטייק.')
+  && !hasEnumerationOnlyStory('צלצלתי בטלפון במשקפי שמש, הצרור והכפתור בבקבוק המים.')
+  && !hasEnumerationOnlyStory('הנחתי שימורים והמקרן בתיק ליד הפסנתר כנף והדקל.')
+  && !hasEnumerationOnlyStory('רונאלדו וסטיב גובס נהגו בפרארי בים השמשי.'));
 
 await initUserImageRepository();
 const files = ['./tester-lists-2026-12-21.json', './tester-heldout-2026-12-22.json',
@@ -98,7 +122,7 @@ const isStrongRootMatch = (target, item) => {
 };
 
 let lists = 0, stations = 0, anchorsPresent = 0, withinBudget = 0, sentenceCountOk = 0;
-let forbiddenLists = 0, degenerate = 0, invalidPatternLists = 0, words = 0, maxWordsPerItem = 0, maxSentenceWords = 0;
+let forbiddenLists = 0, degenerate = 0, invalidPatternLists = 0, enumerationLists = 0, enumerationSentences = 0, words = 0, maxWordsPerItem = 0, maxSentenceWords = 0;
 let truncatedLists = 0, detWithinBudget = 0;
 const failures = [];
 const samples = [];
@@ -142,8 +166,13 @@ for (const file of files) {
     if (degen) degenerate++;
     const invalidPattern = hasInvalidStoryPattern(story);
     if (invalidPattern) invalidPatternLists++;
-    if (!ordered || !budgetOk || !sentencesOk || forbidden || degen || invalidPattern) {
-      failures.push(`${list.id}: anchors=${ordered} budget=${budgetOk} sentences=${sentencesOk} forbidden=${forbidden} degenerate=${degen} invalidPattern=${invalidPattern}\n  ${story}`);
+    const enumeration = hasEnumerationOnlyStory(story);
+    if (enumeration) {
+      enumerationLists++;
+      enumerationSentences += splitStorySentences(story).filter(hasEnumerationOnlyStory).length;
+    }
+    if (!ordered || !budgetOk || !sentencesOk || forbidden || degen || invalidPattern || enumeration) {
+      failures.push(`${list.id}: anchors=${ordered} budget=${budgetOk} sentences=${sentencesOk} forbidden=${forbidden} degenerate=${degen} invalidPattern=${invalidPattern} enumerationOnly=${enumeration}\n  ${story}`);
     }
 
     const det = weaveDeterministicStory(storyStations);
@@ -162,6 +191,7 @@ console.log(`all anchors identifiable: ${anchorsPresent}/${lists} lists (${(anch
 console.log(`within word budget: ${withinBudget}/${lists} lists (${(withinBudget / lists * 100).toFixed(1)}%)`);
 console.log(`sentence count as required: ${sentenceCountOk}/${lists} lists`);
 console.log(`forbidden strings: ${forbiddenLists} lists  degenerate: ${degenerate}  invalid prep-chain pattern: ${invalidPatternLists} lists`);
+console.log(`enumeration-only stories (held-objects list, no interaction): ${enumerationLists} lists, ${enumerationSentences} sentences`);
 console.log(`avg words/story: ${(words / lists).toFixed(1)}  avg words/item: ${(words / stations).toFixed(2)}  max words/item: ${maxWordsPerItem.toFixed(2)}  max sentence words: ${maxSentenceWords}`);
 console.log(`weaveDeterministicStory: truncated lists: ${truncatedLists}/${lists}  grandFinaleStory within budget: ${detWithinBudget}/${lists}`);
 samples.forEach(s => console.log('\n' + s));
