@@ -38,7 +38,7 @@ const isStrongRootMatch = (target, item) => {
   return tNorm.length >= 4 && rNorm.length >= 4 && rNorm.includes(tNorm) && Math.abs(rNorm.length - tNorm.length) <= 4;
 };
 
-const stations = TASKS.map(task => {
+const buildStations = (tasks) => tasks.map(task => {
   const branch = extractTaskBranchKeyword(task) || task;
   const candidates = [];
   const seen = new Set();
@@ -47,12 +47,17 @@ const stations = TASKS.map(task => {
       if (h?.imageUrl && !seen.has(h.imageUrl)) { seen.add(h.imageUrl); candidates.push(h); }
     }
   };
-  push(findBestUserImagesForTask(task, 3, { mode: 'roots', minScore: 300, explanationKeys: [branch] })
-    .filter(h => isStrongRootMatch(task, h)));
+  // Mirror the live path (tester-livepath): associative branches first,
+  // exact-root LAST — anchor must not literally depict the item (לירי
+  // 2026-12-22). Roots-first here chose literal משקפי שמש while live
+  // chose חמנייה, so this test was not measuring the product.
   push(findBestUserImagesForTask(branch, 8, { mode: 'branches', minScore: 220 }));
   if (branch !== task) push(findBestUserImagesForTask(task, 8, { mode: 'branches', minScore: 220, explanationKeys: [branch] }));
+  push(findBestUserImagesForTask(task, 3, { mode: 'roots', minScore: 300, explanationKeys: [branch] })
+    .filter(h => isStrongRootMatch(task, h)));
   return { task, branch, candidates };
 });
+const stations = buildStations(TASKS);
 const assigned = assignAnchorsToList(stations);
 
 let failures = 0;
@@ -92,6 +97,20 @@ console.log(`golden (${countStoryWords(goldenStory)} מילים): ${goldenStory}
 if (countStoryWords(goldenStory) > 9) fail(`golden story over 9 words: ${countStoryWords(goldenStory)}`);
 if (!validateStoryAnchors(goldenStory, goldenAnchors)) fail('golden story missing an anchor');
 if (hasForbiddenStoryString(story)) fail('story contains forbidden string');
+
+// Second לירי list (live test 2026-12-22): every chosen anchor must carry a
+// revealing explanation under the image — כפתור/חולצה and חמנייה/משקפי שמש
+// shipped with "התמונה עדיין לא הוסברה" because their branch had no stored
+// explanation. Explanation presence is part of the encoding, not optional.
+const TASKS2 = ['מפתחות לאוטו', 'חולצה להחלפה', 'בקבוק מים', 'משקפי שמש', 'טלפון'];
+const stations2 = buildStations(TASKS2);
+const assigned2 = assignAnchorsToList(stations2);
+for (let i = 0; i < TASKS2.length; i++) {
+  const chosen = assigned2[i]?.chosen;
+  if (!chosen) { fail(`list2 "${TASKS2[i]}" got NO anchor`); continue; }
+  console.log(`list2 ${TASKS2[i]}  [ענף: ${stations2[i].branch}]  ->  ${chosen.title}  הסבר: ${chosen.explanation || '(חסר!)'}`);
+  if (!chosen.explanation) fail(`list2 "${TASKS2[i]}" -> ${chosen.title}: no revealing explanation`);
+}
 
 console.log(failures ? `\nLIRI ACCEPTANCE: ${failures} FAILURES` : '\nLIRI ACCEPTANCE: ALL PASS (5/5 anchors, relative image URLs, one-sentence story)');
 process.exit(failures ? 1 : 0);
