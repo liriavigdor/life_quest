@@ -25,7 +25,7 @@
 //   A. stored: every contextExplanations entry in the live bank
 //      (seed minus DISCARDED_STAGED_IDS).
 //   B. live-chosen: the 960 (branch,title,explanation) pairs actually
-//      chosen for the 6 tester sets (original + heldout1-5), same
+//      chosen for the 8 tester sets (original + heldout1-7), same
 //      assignment machinery as tests/tester-livepath.mjs. Distinct pairs
 //      are reported alongside station counts.
 //
@@ -196,7 +196,8 @@ const extractTaskBranchKeyword = eval('(' + orch.slice(fnStart, fnEnd).replace('
 await initUserImageRepository();
 const files = ['./tester-lists-2026-12-21.json', './tester-heldout-2026-12-22.json',
   './tester-heldout2-2026-12-22.json', './tester-heldout3-2026-12-22.json',
-  './tester-heldout4-2026-12-22.json', './tester-heldout5-2026-12-22.json'];
+  './tester-heldout4-2026-12-22.json', './tester-heldout5-2026-12-22.json',
+  './tester-heldout6-2026-12-22.json', './tester-heldout7-2026-12-22.json'];
 const isStrongRootMatch = (target, item) => {
   const rawTarget = String(target || '').trim();
   const rawRepo = String(item?.title || item?.name || '').trim();
@@ -232,7 +233,7 @@ for (const file of files) {
     });
   }
 }
-summarize('LIVE-CHOSEN stations (6 sets)', chosenRows, examplesWanted);
+summarize('LIVE-CHOSEN stations (8 sets)', chosenRows, examplesWanted);
 
 const distinct = new Map();
 for (const r of chosenRows) {
