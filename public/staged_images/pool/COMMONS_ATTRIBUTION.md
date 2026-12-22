@@ -26,3 +26,26 @@ telegraph keyboard for piano (wrong object), film projector for presentation
 watermarked tomato pile, plated tenderloin (ambiguous), salad-like pizza,
 generic envelope icon (weaker than winged-envelope direction),
 recording equipment for backup (wrong concept).
+
+## Image QC replacements (2026-12-22)
+
+Replaced watermarked/mismatched/weak images and live seed images whose
+file metadata carried stock-agency marks (dreamstime/getty/istock) with
+freely licensed Wikimedia Commons images, each judged by eye (subject
+clear and centred, no watermark). Rejected files are listed in
+`src/data/rejectedImages.js` and blocked from live selection.
+
+| Local file | Commons source | License | Artist |
+|---|---|---|---|
+| commons_holstein_cow_v3.jpg | File:Black&WhiteCowLosKokos.jpg | CC BY-SA 4.0 | Cvmontuy |
+| commons_wooden_hourglass.jpg | File:Wooden hourglass edit.jpg | CC BY-SA 3.0 | — |
+| commons_rotary_phone_full.jpg | File:Telefon BW 2012-02-18 13-44-32.JPG | CC BY-SA 3.0 | Berthold Werner |
+| commons_shirt_button.jpg | File:Shirt button (8467152217).jpg | CC BY-SA 2.0 | James Petts from London, England |
+| commons_great_sphinx.jpg | File:Great Sphinx of Giza (2).jpg | CC BY-SA 4.0 | Hamerani |
+| commons_great_wall.jpg | File:Great Wall of China July 2006.JPG | CC0 | Velatrix |
+| commons_safety_pin.jpg | File:Safety Pin.jpg | CC BY-SA 3.0 | Haragayato |
+| commons_money_suitcase.jpg | File:A suitcase full of fabric money at The Gladstone Hotel (4128788416).jpg | CC BY 2.0 | James Cridland |
+| commons_dartboard.jpg | File:Tikkataulu.JPG | CC BY-SA 3.0 | kallerna |
+| commons_quill_inkwell.jpg | File:Bird Feather Feather Paper pen Bird feather made into dipping pen, inkwell, paper, handwritten letter, inkblots, etc. 2505306 Edited 2020.jpg | CC BY 2.0 | Tool Dude8mm |
+
+Source pages: https://commons.wikimedia.org/wiki/<File name above, spaces as underscores>

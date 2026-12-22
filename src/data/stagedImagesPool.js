@@ -140,7 +140,7 @@ export const STAGED_IMAGES_POOL = [
     "category": "☎️ תקשורת",
     "theme": "communication",
     "theme_he": "תקשורת",
-    "imageUrl": "/staged_images/pool/vintage_ringing_phone.jpg",
+    "imageUrl": "/staged_images/pool/commons_rotary_phone_full.jpg",
     "associations": [
       "שיחה",
       "צלצול",
@@ -2254,7 +2254,7 @@ export const STAGED_IMAGES_POOL = [
     "category": "🏢 2. מבנים, אתרים וציוני דרך (51–100)",
     "theme": "landmarks",
     "theme_he": "מבנים, אתרים וציוני דרך",
-    "imageUrl": "/staged_images/pool/sphinx_giza_sand.jpg",
+    "imageUrl": "/staged_images/pool/commons_great_sphinx.jpg",
     "associations": [
       "אבן",
       "אריה",
@@ -2350,7 +2350,7 @@ export const STAGED_IMAGES_POOL = [
     "category": "🏢 2. מבנים, אתרים וציוני דרך (51–100)",
     "theme": "landmarks",
     "theme_he": "מבנים, אתרים וציוני דרך",
-    "imageUrl": "/staged_images/pool/great_wall_of_china_mutianyu.jpg",
+    "imageUrl": "/staged_images/pool/commons_great_wall.jpg",
     "associations": [
       "סין",
       "הגנה",
@@ -13431,7 +13431,7 @@ export const STAGED_IMAGES_POOL = [
     "category": "🛠️ 8. חפצים יומיומיים וכלים (351–400)",
     "theme": "tools_objects",
     "theme_he": "חפצים יומיומיים וכלים",
-    "imageUrl": "/staged_images/pool/item_354_סיכת_ביטחון.jpg",
+    "imageUrl": "/staged_images/pool/commons_safety_pin.jpg",
     "associations": [
       "תפירה",
       "בגדים",
@@ -14463,7 +14463,7 @@ export const STAGED_IMAGES_POOL = [
     "category": "🛠️ 8. חפצים יומיומיים וכלים (351–400)",
     "theme": "tools_objects",
     "theme_he": "חפצים יומיומיים וכלים",
-    "imageUrl": "/staged_images/pool/item_379_כפתור_בגדים.jpg",
+    "imageUrl": "/staged_images/pool/commons_shirt_button.jpg",
     "associations": [
       "חולצה",
       "בגדים",
@@ -16024,7 +16024,7 @@ export const STAGED_IMAGES_POOL = [
     "category": "🗂️ קלישאות ויזואליות, חפצים יומיומיים וסטריאוטיפים",
     "theme": "concepts_cliches",
     "theme_he": "קלישאות ויזואליות ומושגים",
-    "imageUrl": "/staged_images/pool/item_417_מזוודת_כסף.jpg",
+    "imageUrl": "/staged_images/pool/commons_money_suitcase.jpg",
     "associations": [
       "מזומן",
       "בנק",
@@ -18164,7 +18164,7 @@ export const STAGED_IMAGES_POOL = [
     "category": "⚽ ספורט, משחקים ואישים",
     "theme": "sports_games",
     "theme_he": "ספורט, משחקים ופנאי",
-    "imageUrl": "/staged_images/pool/item_471_לוח_מטרה_וחיצי_דארטס.jpg",
+    "imageUrl": "/staged_images/pool/commons_dartboard.jpg",
     "associations": [
       "מטרה",
       "קליעה",
@@ -19500,7 +19500,7 @@ export const STAGED_IMAGES_POOL = [
     "category": "🌿 6. טבע, בעלי חיים וגיאוגרפיה (251–300)",
     "theme": "nature_animals",
     "theme_he": "טבע, בעלי חיים וגיאוגרפיה",
-    "imageUrl": "/staged_images/pool/farm_cow_v2.jpg",
+    "imageUrl": "/staged_images/pool/commons_holstein_cow_v3.jpg",
     "branches": [
       "חלב",
       "שוקו",

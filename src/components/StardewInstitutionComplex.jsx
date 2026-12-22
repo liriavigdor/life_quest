@@ -40,7 +40,7 @@ import { subscribeToUserImages, findUserImageByKeyword } from '../utils/userImag
 import { generateDynamicFallbackCard } from '../utils/fallbackCard';
 import { authorWeaveStory } from '../utils/theAuthorStoryEngine';
 import { processTaskListChronologically } from '../utils/mnemonicPipelineOrchestrator';
-import { ENGINE_VERSION, loadPracticeStations, savePracticeStations, stripDerivedStationFields } from '../utils/engineVersion.js';
+import { APP_VERSION, ENGINE_VERSION, loadPracticeStations, savePracticeStations, stripDerivedStationFields } from '../utils/engineVersion.js';
 import { drawLociCharacterMetamorphosis, lociParticles } from '../utils/lociCharacterTransformation';
 import { LOCI_DOOR_STAGES, LOCI_WORK_PRACTICE_ITEMS } from '../data/lociPracticeData';
 import { DepositModal } from './DepositModal';
@@ -1460,7 +1460,7 @@ export function StardewInstitutionComplex({
             }}
           >
             <span style={{ color: '#000000' }}>גרסה:</span>
-            <strong style={{ color: '#000000', fontSize: '0.92rem' }}>5.5</strong>
+            <strong style={{ color: '#000000', fontSize: '0.92rem' }}>{APP_VERSION}</strong>
           </div>
 
           <button
@@ -2326,7 +2326,7 @@ export function StardewInstitutionComplex({
             pointerEvents: 'none'
           }}
         >
-          גרסה: 7.0
+          גרסה: {APP_VERSION}
         </div>
 
         {/* 🌟 Mnemonic Image & Association Studio Quick-Launcher Button */}

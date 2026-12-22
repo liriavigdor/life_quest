@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { APP_VERSION } from './utils/engineVersion.js';
 import { BUILD_CATALOG, BUILD_CATEGORIES, INITIAL_INTENTIONS, WARM_AFFIRMATIONS } from './data/catalog';
 import { OUTFITS, ACTIVITIES, VILLAGER_THOUGHTS, DEFAULT_VILLAGER_LOOK } from './data/wardrobe';
 import { WardrobeModal } from './components/WardrobeModal';
@@ -10079,7 +10080,7 @@ export default function App() {
           pointerEvents: 'none'
         }}
       >
-        גרסה: 7.0
+        גרסה: {APP_VERSION}
       </div>
     </div>
   );

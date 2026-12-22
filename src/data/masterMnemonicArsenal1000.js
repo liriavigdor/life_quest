@@ -1079,7 +1079,7 @@ export const MASTER_MNEMONIC_ARSENAL = [
       "מוזיאון",
       "תיירות"
     ],
-    "imageUrl": "/staged_images/pool/sphinx_giza_sand.jpg"
+    "imageUrl": "/staged_images/pool/commons_great_sphinx.jpg"
   },
   {
     "num": 55,
@@ -1139,7 +1139,7 @@ export const MASTER_MNEMONIC_ARSENAL = [
       "סין",
       "מדרגות"
     ],
-    "imageUrl": "/staged_images/pool/great_wall_of_china_mutianyu.jpg"
+    "imageUrl": "/staged_images/pool/commons_great_wall.jpg"
   },
   {
     "num": 58,
@@ -7080,7 +7080,7 @@ export const MASTER_MNEMONIC_ARSENAL = [
       "בגד",
       "סיכה"
     ],
-    "imageUrl": "/staged_images/pool/item_354_סיכת_ביטחון.jpg"
+    "imageUrl": "/staged_images/pool/commons_safety_pin.jpg"
   },
   {
     "num": 355,
@@ -7580,7 +7580,7 @@ export const MASTER_MNEMONIC_ARSENAL = [
       "חייט",
       "סגירה"
     ],
-    "imageUrl": "/staged_images/pool/item_379_כפתור_בגדים.jpg"
+    "imageUrl": "/staged_images/pool/commons_shirt_button.jpg"
   },
   {
     "num": 380,
@@ -8340,7 +8340,7 @@ export const MASTER_MNEMONIC_ARSENAL = [
       "מזומן",
       "שוחד"
     ],
-    "imageUrl": "/staged_images/pool/item_417_מזוודת_כסף.jpg"
+    "imageUrl": "/staged_images/pool/commons_money_suitcase.jpg"
   },
   {
     "num": 418,
@@ -9419,7 +9419,7 @@ export const MASTER_MNEMONIC_ARSENAL = [
       "דיוק",
       "פגיעה"
     ],
-    "imageUrl": "/staged_images/pool/item_471_לוח_מטרה_וחיצי_דארטס.jpg"
+    "imageUrl": "/staged_images/pool/commons_dartboard.jpg"
   },
   {
     "num": 472,

@@ -15,7 +15,10 @@
  *
  * חובה להעלות גרסה בכל שינוי בחילוץ, בשליפה, במאגר או בסיפור.
  */
-export const ENGINE_VERSION = '2026-12-22.1';
+export const ENGINE_VERSION = '2026-12-22.2';
+
+// גרסת מוצר אחת לכל התצוגות (כותרת, תחתית, מסכים) — לא מספרים קשיחים מפוזרים.
+export const APP_VERSION = '7.0';
 
 export const STATIONS_KEY = 'lifequest_active_practice_stations';
 export const STATIONS_VERSION_KEY = 'lifequest_practice_stations_version';

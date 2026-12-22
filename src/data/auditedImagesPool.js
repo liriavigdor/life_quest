@@ -1,4 +1,8 @@
-export const AUDITED_REJECTED_POOL = [];
+// רשימת הדחייה הנאכפת חיה ב-rejectedImages.js (שער איכות 2026-12-22);
+// מיוצאת כאן מחדש לתאימות עם צרכנים קיימים. אין להחזיר אותה לריקה:
+// סקריפטי בנייה שכותבים קובץ זה חייבים לשמר את הייצוא הזה.
+import { AUDITED_REJECTED_POOL } from './rejectedImages.js';
+export { AUDITED_REJECTED_POOL };
 
 export const AUDITED_REPLACED_LOG = [];
 
@@ -69,7 +73,7 @@ export const AUDITED_VERIFIED_POOL = [
     "title": "טלפון חוגה",
     "category": "☎️ תקשורת",
     "domain": "daily_life",
-    "imageUrl": "/staged_images/pool/vintage_ringing_phone.jpg",
+    "imageUrl": "/staged_images/pool/commons_rotary_phone_full.jpg",
     "branches": [
       "שיחה",
       "צלצול",
@@ -1617,7 +1621,7 @@ export const AUDITED_VERIFIED_POOL = [
     "title": "הספינקס",
     "category": "🏢 2. מבנים, אתרים וציוני דרך (51–100)",
     "domain": "daily_life",
-    "imageUrl": "/staged_images/pool/sphinx_giza_sand.jpg",
+    "imageUrl": "/staged_images/pool/commons_great_sphinx.jpg",
     "branches": [
       "אבן",
       "אריה",
@@ -1644,7 +1648,7 @@ export const AUDITED_VERIFIED_POOL = [
     "title": "החומה הגדולה",
     "category": "🏢 2. מבנים, אתרים וציוני דרך (51–100)",
     "domain": "daily_life",
-    "imageUrl": "/staged_images/pool/great_wall_of_china_mutianyu.jpg",
+    "imageUrl": "/staged_images/pool/commons_great_wall.jpg",
     "branches": [
       "חומה",
       "סין",
@@ -9107,7 +9111,7 @@ export const AUDITED_VERIFIED_POOL = [
     "title": "סיכת ביטחון",
     "category": "🛠️ 8. חפצים יומיומיים וכלים (351–400)",
     "domain": "daily_life",
-    "imageUrl": "/staged_images/pool/item_354_סיכת_ביטחון.jpg",
+    "imageUrl": "/staged_images/pool/commons_safety_pin.jpg",
     "branches": [
       "תפירה",
       "בגדים",
@@ -9926,7 +9930,7 @@ export const AUDITED_VERIFIED_POOL = [
     "title": "כפתור",
     "category": "🛠️ 8. חפצים יומיומיים וכלים (351–400)",
     "domain": "daily_life",
-    "imageUrl": "/staged_images/pool/item_379_כפתור_בגדים.jpg",
+    "imageUrl": "/staged_images/pool/commons_shirt_button.jpg",
     "branches": [
       "חולצה",
       "בגדים",
@@ -11171,7 +11175,7 @@ export const AUDITED_VERIFIED_POOL = [
     "title": "מזוודת כסף",
     "category": "🗂️ קלישאות ויזואליות, חפצים יומיומיים וסטריאוטיפים",
     "domain": "daily_life",
-    "imageUrl": "/staged_images/pool/item_417_מזוודת_כסף.jpg",
+    "imageUrl": "/staged_images/pool/commons_money_suitcase.jpg",
     "branches": [
       "מזומן",
       "בנק",
@@ -12914,7 +12918,7 @@ export const AUDITED_VERIFIED_POOL = [
     "title": "חצי דארטס",
     "category": "⚽ ספורט, משחקים ואישים",
     "domain": "daily_life",
-    "imageUrl": "/staged_images/pool/item_471_לוח_מטרה_וחיצי_דארטס.jpg",
+    "imageUrl": "/staged_images/pool/commons_dartboard.jpg",
     "branches": [
       "מטרה",
       "קליעה",
@@ -13961,7 +13965,7 @@ export const AUDITED_VERIFIED_POOL = [
     "title": "פרה הולנדית",
     "category": "🌿 6. טבע, בעלי חיים וגיאוגרפיה (251–300)",
     "domain": "animals_nature",
-    "imageUrl": "/staged_images/pool/farm_cow_v2.jpg",
+    "imageUrl": "/staged_images/pool/commons_holstein_cow_v3.jpg",
     "branches": [
       "חלב",
       "שוקו",

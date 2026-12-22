@@ -521,7 +521,7 @@ export const CURATED_USER_REPOSITORY_SEED = [
     "id": "vintage_ringing_phone",
     "name": "טלפון חוגה",
     "title": "טלפון חוגה",
-    "imageUrl": "/staged_images/pool/vintage_ringing_phone.jpg",
+    "imageUrl": "/staged_images/pool/commons_rotary_phone_full.jpg",
     "keywords": [
       "שיחה",
       "צלצול",
@@ -1713,7 +1713,7 @@ export const CURATED_USER_REPOSITORY_SEED = [
     "id": "great_sphinx_giza",
     "name": "הספינקס",
     "title": "הספינקס",
-    "imageUrl": "/staged_images/pool/sphinx_giza_sand.jpg",
+    "imageUrl": "/staged_images/pool/commons_great_sphinx.jpg",
     "keywords": [
       "אבן",
       "אריה",
@@ -1731,7 +1731,7 @@ export const CURATED_USER_REPOSITORY_SEED = [
     "id": "great_wall_china",
     "name": "החומה הגדולה",
     "title": "החומה הגדולה",
-    "imageUrl": "/staged_images/pool/great_wall_of_china_mutianyu.jpg",
+    "imageUrl": "/staged_images/pool/commons_great_wall.jpg",
     "keywords": [
       "הגנה",
       "אבנים",
@@ -8120,7 +8120,7 @@ export const CURATED_USER_REPOSITORY_SEED = [
     "id": "item_354_סיכת_ביטחון",
     "name": "סיכת ביטחון",
     "title": "סיכת ביטחון",
-    "imageUrl": "/staged_images/pool/item_354_סיכת_ביטחון.jpg",
+    "imageUrl": "/staged_images/pool/commons_safety_pin.jpg",
     "keywords": [
       "תפירה",
       "בגדים",
@@ -8892,7 +8892,7 @@ export const CURATED_USER_REPOSITORY_SEED = [
     "id": "item_379_כפתור_בגדים",
     "name": "כפתור",
     "title": "כפתור",
-    "imageUrl": "/staged_images/pool/item_379_כפתור_בגדים.jpg",
+    "imageUrl": "/staged_images/pool/commons_shirt_button.jpg",
     "keywords": [
       "חולצה",
       "בגדים",
@@ -9932,7 +9932,7 @@ export const CURATED_USER_REPOSITORY_SEED = [
     "id": "item_417_מזוודת_כסף",
     "name": "מזוודת כסף",
     "title": "מזוודת כסף",
-    "imageUrl": "/staged_images/pool/item_417_מזוודת_כסף.jpg",
+    "imageUrl": "/staged_images/pool/commons_money_suitcase.jpg",
     "keywords": [
       "מזומן",
       "בנק",
@@ -11364,7 +11364,7 @@ export const CURATED_USER_REPOSITORY_SEED = [
     "id": "item_471_לוח_מטרה_וחיצי_דארטס",
     "name": "חצי דארטס",
     "title": "חצי דארטס",
-    "imageUrl": "/staged_images/pool/item_471_לוח_מטרה_וחיצי_דארטס.jpg",
+    "imageUrl": "/staged_images/pool/commons_dartboard.jpg",
     "keywords": [
       "מטרה",
       "קליעה",
@@ -12234,7 +12234,7 @@ export const CURATED_USER_REPOSITORY_SEED = [
     "id": "farm_cow",
     "name": "פרה הולנדית",
     "title": "פרה הולנדית",
-    "imageUrl": "/staged_images/pool/farm_cow_v2.jpg",
+    "imageUrl": "/staged_images/pool/commons_holstein_cow_v3.jpg",
     "keywords": [
       "חלב",
       "שוקו",
@@ -14272,7 +14272,6 @@ export const CURATED_USER_REPOSITORY_SEED = [
     "title": "מדחן חניה",
     "imageUrl": "/staged_images/pool/new_055_parking_meter.jpg",
     "keywords": [
-      "דוח",
       "תשלום",
       "רכב",
       "כביש",
@@ -17165,7 +17164,10 @@ export const CURATED_USER_REPOSITORY_SEED = [
       "חסות",
       "רואה חשבון",
       "יועץ מס",
-      "סוכן ביטוח"
+      "סוכן ביטוח",
+      "דוח",
+      "מפקד",
+      "דיווח"
     ],
     "association": "עבודה, פגישה, עסקים, משרד, משפט",
     "domain": "daily_life",
@@ -17871,7 +17873,7 @@ export const CURATED_USER_REPOSITORY_SEED = [
     "id": "feather_quill_inkwell_curated",
     "name": "עט נוצה ודיו",
     "title": "עט נוצה ודיו",
-    "imageUrl": "/staged_images/pool/feather_quill_inkwell.jpg",
+    "imageUrl": "/staged_images/pool/commons_quill_inkwell.jpg",
     "keywords": [
       "חוזה",
       "שכירות",
@@ -18091,7 +18093,7 @@ export const CURATED_USER_REPOSITORY_SEED = [
     "id": "batch1_exam_hourglass",
     "name": "שעון חול על דף מבחן",
     "title": "שעון חול על דף מבחן",
-    "imageUrl": "/staged_images/pool/commons_exam_handwriting.jpg",
+    "imageUrl": "/staged_images/pool/commons_wooden_hourglass.jpg",
     "keywords": [
       "מבחן",
       "בחינה",

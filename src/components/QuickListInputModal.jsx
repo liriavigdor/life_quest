@@ -3,6 +3,7 @@ import { Sparkles, X, ListPlus, Loader2, Key, Check, ExternalLink, ShieldCheck, 
 import confetti from 'canvas-confetti';
 import { sounds } from '../utils/sound';
 import { processTaskListChronologically } from '../utils/mnemonicPipelineOrchestrator';
+import { parseTaskList } from '../utils/parseTaskList.js';
 import { startSessionLog } from '../utils/sessionLogger';
 import { curateListWithAi } from '../utils/aiMnemonicCurator';
 import { 
@@ -23,7 +24,7 @@ export function QuickListInputModal({
   const [isCurating, setIsCurating] = useState(false);
   const [curationStatus, setCurationStatus] = useState('');
   const [formError, setFormError] = useState('');
-  const itemCount = textInput.split('\n').map((l) => l.trim()).filter(Boolean).length;
+  const itemCount = parseTaskList(textInput).length;
   const canSubmit = itemCount >= 2 && !isCurating;
   
 
@@ -33,10 +34,7 @@ export function QuickListInputModal({
     e.preventDefault();
     if (isCurating) return;
 
-    const parsedItems = textInput
-      .split('\n')
-      .map((line) => line.trim())
-      .filter((line) => line.length > 0);
+    const parsedItems = parseTaskList(textInput);
 
     if (parsedItems.length < 2) {
       setFormError('צריך לפחות 2 פריטים כדי לבנות מסע — פריט אחד בכל שורה.');
@@ -179,6 +177,18 @@ export function QuickListInputModal({
               value={textInput}
               disabled={isCurating}
               onChange={(e) => { setTextInput(e.target.value); if (formError) setFormError(''); }}
+              onPaste={(e) => {
+                const pasted = e.clipboardData?.getData('text/plain');
+                if (pasted && /[\r\n\u2028\u2029;•·|]/.test(pasted)) {
+                  e.preventDefault();
+                  const el = e.target;
+                  const start = el.selectionStart ?? textInput.length;
+                  const end = el.selectionEnd ?? textInput.length;
+                  const normalized = pasted.replace(/[\u2028\u2029\r]+/g, '\n');
+                  setTextInput(textInput.slice(0, start) + normalized + textInput.slice(end));
+                  if (formError) setFormError('');
+                }
+              }}
               onKeyDown={(e) => { if ((e.ctrlKey || e.metaKey) && e.key === 'Enter' && canSubmit) handleSubmit(e); }}
               placeholder="הקלד פריט בכל שורה...&#10;למשל:&#10;לסדר את החדר&#10;לקנות שוקולית&#10;שיעור נהיגה מחר ב10"
               className="w-full p-3.5 rounded-xl bg-black/60 border border-amber-700/60 text-amber-100 placeholder-stone-500 text-sm font-bold focus:outline-none focus:border-amber-400 leading-relaxed font-sans"

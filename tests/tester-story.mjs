@@ -9,6 +9,13 @@
 // Situation rule (לירי, 2026-12-22): anchors must act on each other
 // in one integrated situation — "החזקתי X, Y, Z" enumeration is not
 // a situation and must measure 0 across all sets.
+// Definite-object rule (2026-12-22): a definite direct object takes
+// "את" ("הניחה את החוט, המדחן והפופקורן"); when "את" would break
+// the budget or displace a distinctive anchor name, the list stays
+// indefinite and grammatical ("פרה הולנדית הניחה חוט, מדחן
+// ופופקורן על שעון החול", 9 words) — never "הניחה החוט". Distinctive
+// compounds are never shortened to the generic head: טלפון חוגה is
+// not "טלפון", שעון חול is not "שעון".
 // Usage: node tests/tester-story.mjs [--samples N]
 import { readFileSync } from 'node:fs';
 import { initUserImageRepository, findBestUserImagesForTask, toCanonicalKey } from '../src/utils/userImageRepository.js';
@@ -16,6 +23,7 @@ import { assignAnchorsToList } from '../src/utils/candidateDiversity.js';
 import {
   authorWeaveStory, isDegenerateStory, validateStoryAnchors, validateStoryBudget,
   countStoryWords, splitStorySentences, storyChunkSizes, hasForbiddenStoryString, hasInvalidStoryPattern, hasEnumerationOnlyStory,
+  shortAnchorForm, simplifyMnemonicTerm,
   STORY_BUDGET,
 } from '../src/utils/theAuthorStoryEngine.js';
 
@@ -33,8 +41,9 @@ selfCheck('chunk sizes 5/7/10/14/20',
 const goldenAnchors = ['פרארי', 'שמש', 'רונאלדו', 'ים', 'סטיב גובס'];
 const goldenStory = authorWeaveStory(goldenAnchors);
 console.log(`golden (${countStoryWords(goldenStory)} words): ${goldenStory}`);
-selfCheck('golden example <=9 words, all anchors identifiable',
-  countStoryWords(goldenStory) <= 9 && validateStoryAnchors(goldenStory, goldenAnchors)
+selfCheck('golden example exact, <=9 words, all anchors identifiable',
+  goldenStory === 'רונאלדו וסטיב גובס נהגו בפרארי בים השמשי.'
+  && countStoryWords(goldenStory) <= 9 && validateStoryAnchors(goldenStory, goldenAnchors)
   && splitStorySentences(goldenStory).length === 1);
 selfCheck('reordered scene accepted, missing anchor rejected',
   validateStoryAnchors('רונאלדו וסטיב גובס נהגו בפרארי בים השמשי.', goldenAnchors)
@@ -44,7 +53,7 @@ selfCheck('over-budget story rejected',
 selfCheck('two sentences for 5 items rejected',
   !validateStoryBudget('לקחתי קולב. הנחתי מספריים.', ['קולב', 'מספריים', 'מפתח', 'בלון', 'ספר']));
 selfCheck('tight scene accepted, enumeration rejected',
-  validateStoryBudget('הנחתי שימורים והמקרן בתיק ליד הפסנתר ליד הדקל.',
+  validateStoryBudget('הנחתי שימורים ומקרן בתיק ליד הפסנתר ליד הדקל.',
     ['קופסת שימורים', 'מקרן עם גרף עולה', 'תיק מנהלים', 'פסנתר כנף', 'עץ דקל'])
   && !validateStoryBudget('פתחתי קופסת שימורים, לקחתי מקרן עם גרף עולה, נשאתי תיק מנהלים, ניגנתי בפסנתר כנף ונשענתי על עץ דקל.',
     ['קופסת שימורים', 'מקרן עם גרף עולה', 'תיק מנהלים', 'פסנתר כנף', 'עץ דקל']));
@@ -62,7 +71,7 @@ selfCheck('long list chunks into short sentences',
 // "החזקתי צרור, כפתור, בקבוק מים וטלפון במשקפי שמש" are both rejected.
 const semanticCases = [
   [['פרארי', 'שמש', 'רונאלדו', 'ים', 'סטיב גובס'], 'רונאלדו וסטיב גובס נהגו בפרארי בים השמשי.'],
-  [['צרור מפתחות', 'כפתור', 'בקבוק מים מינרליים', 'משקפי שמש', 'טלפון חוגה'], 'צלצלתי בטלפון במשקפי שמש, הצרור והכפתור בבקבוק המים.'],
+  [['צרור מפתחות', 'כפתור', 'בקבוק מים מינרליים', 'משקפי שמש', 'טלפון חוגה'], 'צלצלתי בטלפון חוגה במשקפי שמש, הצרור והכפתור בבקבוק המים.'],
   [['ספר', 'קפה', 'כובע', 'מפתח', 'טלפון'], 'צלצלתי בטלפון בכובע, הקפה והמפתח על הספר.'],
   [['כלב', 'כדור', 'פארק', 'שמש', 'גלידה'], 'כלב אכל גלידה עם הכדור בפארק השמשי.'],
   [['מריו', 'פיצה', 'אופניים', 'יער', 'כובע'], 'מריו רכב בכובע על האופניים עם הפיצה ביער.'],
@@ -72,7 +81,8 @@ const semanticCases = [
   [['אריה', 'מדבר', 'שמש', 'עץ דקל', 'בקבוק מים'], 'אריה שתה מים במדבר השמשי ליד הדקל.'],
   [['חשמלאי', 'מברג', 'סולם', 'מנורה', 'בית'], 'חשמלאי השתמש במברג עם המנורה ליד הסולם בבית.'],
   [['ים', 'ספינה', 'דולפין', 'שמש', 'כובע'], 'הפלגתי בכובע בספינה עם הדולפין בים השמשי.'],
-  [['קופסת שימורים', 'מקרן עם גרף עולה', 'תיק מנהלים', 'פסנתר כנף', 'עץ דקל'], 'הנחתי שימורים והמקרן בתיק ליד הפסנתר כנף והדקל.'],
+  // Instrument leads the scene; the container does not pre-empt it.
+  [['קופסת שימורים', 'מקרן עם גרף עולה', 'תיק מנהלים', 'פסנתר כנף', 'עץ דקל'], 'ניגנתי בפסנתר עם השימורים, המקרן והתיק ליד הדקל.'],
   [['ישיבה', 'מקרן', 'כיסא', 'קפה', 'מחברת'], 'הקרנתי במקרן, הקפה והמחברת על הכיסא בישיבה.'],
   [['פרה הולנדית', 'ביצים', 'מצנם', 'עגבניות', 'סטייק'], 'פרה הולנדית אכלה ביצים, העגבניות והסטייק על המצנם.'],
   [['דונלד דאק', 'איטריות', 'לימון', 'קומקום', 'שוקולד שבור'], 'דונלד דאק אכל לימון, האיטריות והשוקולד בקומקום.'],
@@ -81,10 +91,21 @@ const semanticCases = [
   [['לוח', 'מעטפה', 'מקרן', 'עט', 'ענן'], 'הקרנתי במקרן, המעטפה והעט על הלוח בענן.'],
   [['ארנב', 'מצית', 'בודהה', 'רצועה', 'מגלשה מים'], 'ארנב הדליק מצית, הבודהה והרצועה על המגלשה.'],
   [['גבינה', 'ספל קפה', 'שוקולד', 'בקבוק שמפו', 'אמבטיה'], 'התקלחתי עם השמפו, הגבינה, הקפה והשוקולד באמבטיה.'],
-  [['ירקות', 'פירות', 'חכת דיג', 'ביצים', 'כובע'], 'דגתי בחכה בכובע, הירקות, הפירות והביצים ליד החכה.'],
+  [['ירקות', 'פירות', 'חכת דיג', 'ביצים', 'כובע'], 'דגתי בחכת דיג בכובע, עם הירקות, הפירות והביצים.'],
   [['מזרן', 'משקולת יד', 'עגבניות', 'נעליים', 'מיטה'], 'נרדמתי במיטה בנעליים, המשקולת והעגבניות על המזרן.'],
   [['דרקולה', 'חוט', 'בקבוק סירופ', 'מד חום', 'טבליות'], 'דרקולה נבדק במד חום, החוט והטבליות בבקבוק הסירופ.'],
   [['מדפסת', 'מעטפה', 'מסמכים', 'מחשב נייד', 'כרטיס קולנוע'], 'עבדתי על המחשב, המעטפה, המסמכים והכרטיס על המדפסת.'],
+  // Definite object (2026-12-22): "את" governs the definite list when
+  // it fits; the cow case keeps full anchor names within 9 words by
+  // leaving the placed list indefinite instead of dropping הולנדית
+  // or shortening שעון חול to "שעון".
+  [['פרה הולנדית', 'חוט', 'מדחן', 'פופקורן', 'שעון חול'], 'פרה הולנדית הניחה חוט, מדחן ופופקורן על שעון החול.'],
+  [['פרה', 'חוט', 'מדחן', 'פופקורן', 'שולחן'], 'פרה הניחה את החוט, המדחן והפופקורן על השולחן.'],
+  [['מריו', 'חוט', 'מדחן', 'פופקורן', 'שולחן'], 'מריו הניח את החוט, המדחן והפופקורן על השולחן.'],
+  [['חוט', 'מדחן', 'פופקורן', 'שולחן', 'כובע'], 'הנחתי בכובע את החוט, המדחן והפופקורן על השולחן.'],
+  [['פרה', 'טלפון חוגה', 'חוט', 'כפתור', 'שולחן'], 'פרה צלצלה בטלפון חוגה, החוט והכפתור על השולחן.'],
+  [['כלב', 'גלידה', 'טלפון חוגה', 'חוט', 'שולחן'], 'כלב אכל גלידה, טלפון החוגה והחוט על השולחן.'],
+  [['כלב', 'גלידה', 'שעון חול', 'חוט', 'שולחן'], 'כלב אכל גלידה, החוט והשולחן על שעון החול.'],
 ];
 for (const [anchors, expected] of semanticCases) {
   const story = authorWeaveStory(anchors);
@@ -96,11 +117,21 @@ for (const [anchors, expected] of semanticCases) {
 selfCheck('prep-chain pattern rejected',
   hasInvalidStoryPattern('שתיתי מים בצרור ובמשקפי ובטלפון חוגה עם הכפתור.')
   && hasInvalidStoryPattern('הנחתי שימורים בתיק ליד הפסנתר ליד הדקל.'));
+selfCheck('definite object without את rejected, with את / indefinite accepted',
+  hasInvalidStoryPattern('פרה הולנדית הניחה החוט, המדחן והפופקורן על השעון.')
+  && hasInvalidStoryPattern('הנחתי שימורים והמקרן בתיק.')
+  && !hasInvalidStoryPattern('פרה הניחה את החוט, המדחן והפופקורן על השולחן.')
+  && !hasInvalidStoryPattern('פרה הולנדית הניחה חוט, מדחן ופופקורן על שעון החול.'));
+selfCheck('distinctive compounds never shortened to generic head',
+  shortAnchorForm('טלפון חוגה', 'object') === 'טלפון חוגה'
+  && shortAnchorForm('שעון חול', 'object') === 'שעון חול'
+  && simplifyMnemonicTerm('טלפון חוגה') === 'טלפון חוגה'
+  && simplifyMnemonicTerm('שעון חול על דף מבחן') === 'שעון חול');
 selfCheck('enumeration-only rejected, integrated situation accepted',
   hasEnumerationOnlyStory('החזקתי צרור, כפתור, בקבוק מים וטלפון במשקפי שמש.')
   && hasEnumerationOnlyStory('פרה הולנדית החזיקה ביצים, מצנם, עגבניות וסטייק.')
-  && !hasEnumerationOnlyStory('צלצלתי בטלפון במשקפי שמש, הצרור והכפתור בבקבוק המים.')
-  && !hasEnumerationOnlyStory('הנחתי שימורים והמקרן בתיק ליד הפסנתר כנף והדקל.')
+  && !hasEnumerationOnlyStory('צלצלתי בטלפון חוגה במשקפי שמש, הצרור והכפתור בבקבוק המים.')
+  && !hasEnumerationOnlyStory('הנחתי שימורים ומקרן בתיק ליד פסנתר הכנף והדקל.')
   && !hasEnumerationOnlyStory('רונאלדו וסטיב גובס נהגו בפרארי בים השמשי.'));
 
 await initUserImageRepository();

@@ -202,7 +202,7 @@ export const MNEMONIC_ANCHOR_CATALOG = {
         englishQuery: 'dairy cow green pasture fresh milk authentic photography',
         emoji: '🐄',
         explanation: 'פרה שמחה רועה באחו ירוק ומניבה חלב טרי!',
-        imageUrl: '/staged_images/pool/farm_cow_v2.jpg'
+        imageUrl: '/staged_images/pool/commons_holstein_cow_v3.jpg'
       }
     ]
   },
@@ -1041,7 +1041,7 @@ export const MNEMONIC_ANCHOR_CATALOG = {
         englishQuery: 'vintage feather quill pen inkwell antique parchment paper photography',
         emoji: '🪶',
         explanation: 'נוצת דיו מעוצבת וקסת זכוכית עתיקה על מגילת קלף — תמונה מובהקת שמזכירה מיד לכתוב את ההודעה!',
-        imageUrl: '/staged_images/pool/feather_quill_inkwell.jpg'
+        imageUrl: '/staged_images/pool/commons_quill_inkwell.jpg'
       },
       {
         anchorName: 'מכונת כתיבה רמינגטון וינטג\' מתקתקת ⌨️📄',

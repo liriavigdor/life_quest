@@ -14,6 +14,7 @@ import {
   deleteDoc, 
 } from 'firebase/firestore';
 import { CURATED_USER_REPOSITORY_SEED, DISCARDED_STAGED_IDS } from '../data/curatedUserRepositorySeed.js';
+import { isRejectedImageUrl } from '../data/rejectedImages.js';
 import { getAssociativeLeapBridges } from './associativeLeapGraph.js';
 import { getHebrewSynonyms } from './hebrewSynonymThesaurus.js';
 import { areHebrewWordsLinguisticallyLinked } from './hebrewLinguisticsEngine.js';
@@ -150,7 +151,12 @@ function mergeCuratedSeedIntoList(existingList = []) {
     if (!item || !item.id) continue;
     // הסרת פריטים שנמחקו ע"י המשתמש או כפילויות ישנות שלא קיימות ב-433 המאושרים (אלא אם זו העלאה ידנית חדשה)
     const isCustomUserUpload = item.id.startsWith('user_img_') || item.id.startsWith('approved_');
-    if (discardedSet.has(item.id) || (!CURATED_SEED_BY_ID.has(item.id) && !isCustomUserUpload)) {
+    // שער איכות: רשומה שמורה (IndexedDB/ענן) עם תמונה פסולה לא חוזרת למאגר,
+    // אלא אם ה-seed כבר מצביע על חלופה — אז sanitizeUserRecord יסנכרן אותה.
+    const seedForItem = CURATED_SEED_BY_ID.get(item.id);
+    const rejectedStaleImage = isRejectedImageUrl(item.imageUrl) &&
+      !(seedForItem && !isRejectedImageUrl(seedForItem.imageUrl));
+    if (rejectedStaleImage || discardedSet.has(item.id) || (!CURATED_SEED_BY_ID.has(item.id) && !isCustomUserUpload)) {
       changed = true;
       toDeleteFromCloud.push(item.id);
       continue;
@@ -172,7 +178,8 @@ function mergeCuratedSeedIntoList(existingList = []) {
 
   if (Array.isArray(CURATED_USER_REPOSITORY_SEED)) {
     for (const seed of CURATED_USER_REPOSITORY_SEED) {
-      if (!seed || !seed.id || discardedSet.has(seed.id)) continue;
+      // שער איכות: seed שמצביע על תמונה פסולה לא נכנס למאגר החי
+      if (!seed || !seed.id || discardedSet.has(seed.id) || isRejectedImageUrl(seed.imageUrl)) continue;
       const existing = byId.get(seed.id);
       if (!existing) {
         const record = {
@@ -1540,7 +1547,8 @@ export function findBestUserImagesForTask(taskText = '', limit = 5, options = {}
   const scored = [];
 
   for (const item of cachedUserImages) {
-    if (!item || !item.imageUrl || item.imageUrl.startsWith('data:image/svg')) continue;
+    // שער איכות (הגנה כפולה): תמונה פסולה לא נבחרת גם אם הגיעה ל-cache
+    if (!item || !item.imageUrl || item.imageUrl.startsWith('data:image/svg') || isRejectedImageUrl(item.imageUrl)) continue;
     const prepared = preparedItemFields(item);
     const itemTitle = prepared.title;
     const itemKeywords = prepared.keywords;
