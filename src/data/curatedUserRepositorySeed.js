@@ -215,7 +215,8 @@ export const CURATED_USER_REPOSITORY_SEED = [
       "יום הולדת",
       "הפתעה",
       "אירוע",
-      "חגיגה"
+      "חגיגה",
+      "מתנות"
     ],
     "association": "מתנה, יום הולדת, הפתעה, אירוע, חגיגה",
     "domain": "daily_life",
@@ -225,7 +226,8 @@ export const CURATED_USER_REPOSITORY_SEED = [
     "createdAt": 1795116581804,
     "contextExplanations": {
       "אירוע": "קופסת מתנה לאירוע חגיגי",
-      "יום הולדת": "קופסת מתנה עם סרט ליום הולדת"
+      "יום הולדת": "קופסת מתנה עם סרט ליום הולדת",
+      "מתנות": "קופסת מתנה עטופה בסרט"
     }
   },
   {
@@ -320,7 +322,8 @@ export const CURATED_USER_REPOSITORY_SEED = [
       "זהירות",
       "עבודה",
       "מצבר",
-      "תמרורים"
+      "תמרורים",
+      "קסדה"
     ],
     "association": "טסט, רכב, בטיחות, בדיקה",
     "domain": "daily_life",
@@ -333,7 +336,8 @@ export const CURATED_USER_REPOSITORY_SEED = [
       "רכב": "אפוד זוהר בתא המטען — חובה בכל רכב",
       "בלמים": "אפוד זוהר כשעוצרים בצד לבדוק בלמים",
       "מצבר": "אפוד זוהר ליד מכסה מנוע פתוח ומצבר מת",
-      "תמרורים": "אפוד זוהר ליד תמרור דרכים"
+      "תמרורים": "אפוד זוהר ליד תמרור דרכים",
+      "קסדה": "קסדה ואפוד זוהר לרוכב"
     }
   },
   {
@@ -349,7 +353,10 @@ export const CURATED_USER_REPOSITORY_SEED = [
       "ילדים",
       "בלונים",
       "גן",
-      "גננת"
+      "גננת",
+      "מתנות",
+      "הזמנה",
+      "התנדבות"
     ],
     "association": "יום הולדת, חגיגה, מתנה, מסיבה",
     "domain": "daily_life",
@@ -363,7 +370,10 @@ export const CURATED_USER_REPOSITORY_SEED = [
       "מסיבה": "בלון מרחף מעל המסיבה ומסמן חגיגה",
       "גן": "בלון צבעוני מעל שער הגן",
       "גננת": "הגננת מחלקת בלונים בסוף היום",
-      "מתנה": "הבלון מרחף כמו מתנה למסיבה"
+      "מתנה": "הבלון מרחף כמו מתנה למסיבה",
+      "מתנות": "בלון קשור למתנה",
+      "הזמנה": "הזמנה למסיבה עם בלון",
+      "התנדבות": "בלון שמחה של מתנדבים"
     }
   },
   {
@@ -427,7 +437,8 @@ export const CURATED_USER_REPOSITORY_SEED = [
       "תקשורת",
       "הודעה",
       "טלפון",
-      "סים"
+      "סים",
+      "פודקאסט"
     ],
     "association": "שיחה, צלצול, תקשורת, הודעה",
     "domain": "daily_life",
@@ -438,7 +449,8 @@ export const CURATED_USER_REPOSITORY_SEED = [
     "createdAt": 1794400000002,
     "contextExplanations": {
       "שיחה": "מסובבים את החוגה ומתחילה שיחה",
-      "סים": "טלפון ישן בלי סים בכלל"
+      "סים": "טלפון ישן בלי סים בכלל",
+      "פודקאסט": "טלפון ישן שומע פודקאסט חדש"
     }
   },
   {
@@ -692,7 +704,10 @@ export const CURATED_USER_REPOSITORY_SEED = [
     "uploaderName": "חן (ידני)",
     "isUserApproved": true,
     "isCuratedSeed": true,
-    "createdAt": 1794400000014
+    "createdAt": 1794400000014,
+    "contextExplanations": {
+      "ספה": "הומר על הספה המפורסמת"
+    }
   },
   {
     "id": "shrek",
@@ -1031,7 +1046,8 @@ export const CURATED_USER_REPOSITORY_SEED = [
       "נעל",
       "שמלה",
       "מסיבה",
-      "ארמון"
+      "ארמון",
+      "שמלת כלה"
     ],
     "association": "נעל, שמלה, מסיבה, ארמון",
     "domain": "daily_life",
@@ -1039,7 +1055,10 @@ export const CURATED_USER_REPOSITORY_SEED = [
     "uploaderName": "חן + AI",
     "isUserApproved": true,
     "isCuratedSeed": true,
-    "createdAt": 1794400000031
+    "createdAt": 1794400000031,
+    "contextExplanations": {
+      "שמלת כלה": "סינדרלה בשמלת נשף לבנה"
+    }
   },
   {
     "id": "harry_potter",
@@ -1387,7 +1406,8 @@ export const CURATED_USER_REPOSITORY_SEED = [
       "טיסה",
       "שפה",
       "מפה",
-      "מזכרות"
+      "מזכרות",
+      "תרגום"
     ],
     "association": "פריז, צרפת, חופשה, טיסה",
     "domain": "daily_life",
@@ -1400,7 +1420,8 @@ export const CURATED_USER_REPOSITORY_SEED = [
       "חופשה": "מגדל אייפל בפריז — חופשה חלומית",
       "שפה": "מגדל אייפל מדבר צרפתית — שפה חדשה",
       "מפה": "מגדל אייפל מסומן על המפה",
-      "מזכרות": "מגדל אייפל קטן למזכרת"
+      "מזכרות": "מגדל אייפל קטן למזכרת",
+      "תרגום": "מגדל אייפל מתורגם לפריז"
     }
   },
   {
@@ -1539,7 +1560,8 @@ export const CURATED_USER_REPOSITORY_SEED = [
       "שעה",
       "זמן",
       "אנגלית",
-      "שפה"
+      "שפה",
+      "תרגום"
     ],
     "association": "שעון, לונדון, שעה, זמן",
     "domain": "daily_life",
@@ -1551,7 +1573,8 @@ export const CURATED_USER_REPOSITORY_SEED = [
     "contextExplanations": {
       "זמן": "מחוגי ביג בן מראים את הזמן לכל לונדון",
       "אנגלית": "ביג בן בלונדון — שם מדברים אנגלית",
-      "שפה": "ביג בן מצלצל בלונדון — שפה חדשה"
+      "שפה": "ביג בן מצלצל בלונדון — שפה חדשה",
+      "תרגום": "ביג בן מתורגם ללונדון"
     }
   },
   {
@@ -1641,7 +1664,8 @@ export const CURATED_USER_REPOSITORY_SEED = [
       "משולש",
       "קניון",
       "רכבת",
-      "תצפית"
+      "תצפית",
+      "ארנונה"
     ],
     "association": "משולש, קניון, רכבת, תצפית",
     "domain": "daily_life",
@@ -1651,7 +1675,8 @@ export const CURATED_USER_REPOSITORY_SEED = [
     "isCuratedSeed": true,
     "createdAt": 1794400000058,
     "contextExplanations": {
-      "רכבת": "תחנת הרכבת של השלום למרגלות מגדלי עזריאלי"
+      "רכבת": "תחנת הרכבת של השלום למרגלות מגדלי עזריאלי",
+      "ארנונה": "ארנונה על דירה מול מגדלי עזריאלי"
     }
   },
   {
@@ -1772,7 +1797,8 @@ export const CURATED_USER_REPOSITORY_SEED = [
       "כפפות",
       "הקפאה",
       "מעיל",
-      "קירור"
+      "קירור",
+      "סקי"
     ],
     "association": "קרח, קוטב, שלג, כפור",
     "domain": "daily_life",
@@ -1786,7 +1812,9 @@ export const CURATED_USER_REPOSITORY_SEED = [
       "כפפות": "בקור של איגלו חייבים כפפות",
       "הקפאה": "איגלו קפוא מבחוץ, חם מבפנים",
       "מעיל": "בקור האיגלו לובשים מעיל עבה",
-      "קירור": "איגלו — קירור מושלם בלי חשמל"
+      "קירור": "איגלו — קירור מושלם בלי חשמל",
+      "שלג": "איגלו בנוי משלג",
+      "סקי": "איגלו ליד מסלול סקי"
     }
   },
   {
@@ -2148,7 +2176,8 @@ export const CURATED_USER_REPOSITORY_SEED = [
       "חלום",
       "פיגמה",
       "מיטה",
-      "עריסה"
+      "עריסה",
+      "שקט"
     ],
     "association": "שינה, נוצות, רוגע, מנוחה",
     "domain": "daily_life",
@@ -2161,7 +2190,8 @@ export const CURATED_USER_REPOSITORY_SEED = [
       "פיגמה": "לוכד חלומות מעל המיטה — פיג׳מה ולילה טוב",
       "שינה": "לוכד חלומות לוכד חלומות רעים בשינה",
       "מיטה": "לוכד חלומות מעל המיטה שומר על השינה",
-      "עריסה": "לוכד חלומות מעל העריסה"
+      "עריסה": "לוכד חלומות מעל העריסה",
+      "שקט": "לוכד חלומות שומר על שקט"
     }
   },
   {
@@ -2173,7 +2203,8 @@ export const CURATED_USER_REPOSITORY_SEED = [
       "פרש",
       "לוח",
       "טקטיקה",
-      "אסטרטגיה"
+      "אסטרטגיה",
+      "שחמט"
     ],
     "association": "פרש, לוח, טקטיקה, אסטרטגיה",
     "domain": "daily_life",
@@ -2181,7 +2212,10 @@ export const CURATED_USER_REPOSITORY_SEED = [
     "uploaderName": "חן (ידני)",
     "isUserApproved": true,
     "isCuratedSeed": true,
-    "createdAt": 1794400000081
+    "createdAt": 1794400000081,
+    "contextExplanations": {
+      "שחמט": "חייל שחמט בודד על הלוח"
+    }
   },
   {
     "id": "golden_menorah_seven",
@@ -2343,7 +2377,8 @@ export const CURATED_USER_REPOSITORY_SEED = [
       "ריכוז",
       "מדידה",
       "עדשה",
-      "מצלמה"
+      "מצלמה",
+      "מילון"
     ],
     "association": "חיפוש, בדיקה, חקירה, בלש",
     "domain": "daily_life",
@@ -2358,7 +2393,8 @@ export const CURATED_USER_REPOSITORY_SEED = [
       "מפה": "זכוכית מגדלת מעל המפה מחפשת את הדרך",
       "מדידה": "מודדים פעמיים, חותכים פעם — בזכוכית מגדלת",
       "עדשה": "זכוכית מגדלת היא עדשה אחת גדולה",
-      "מצלמה": "עדשת מצלמה כמו זכוכית מגדלת"
+      "מצלמה": "עדשת מצלמה כמו זכוכית מגדלת",
+      "מילון": "זכוכית מגדלת על ערך במילון"
     }
   },
   {
@@ -2477,7 +2513,9 @@ export const CURATED_USER_REPOSITORY_SEED = [
       "הגדרות",
       "הנדסה",
       "מנוע",
-      "תקלה"
+      "תקלה",
+      "שרשרת",
+      "הילוכים"
     ],
     "association": "מכונה, הגדרות, הנדסה, מנוע",
     "domain": "daily_life",
@@ -2487,7 +2525,9 @@ export const CURATED_USER_REPOSITORY_SEED = [
     "isCuratedSeed": true,
     "createdAt": 1794400000093,
     "contextExplanations": {
-      "תקלה": "גלגל שיניים תקוע עוצר את כל המכונה — תקלה"
+      "תקלה": "גלגל שיניים תקוע עוצר את כל המכונה — תקלה",
+      "שרשרת": "שרשרת נעה על גלגלי שיניים",
+      "הילוכים": "גלגלי שיניים מחליפים הילוכים"
     }
   },
   {
@@ -2499,7 +2539,9 @@ export const CURATED_USER_REPOSITORY_SEED = [
       "תואר",
       "גלימה",
       "טקס",
-      "סיום"
+      "סיום",
+      "קורס",
+      "מרצה"
     ],
     "association": "תואר, גלימה, טקס, סיום",
     "domain": "daily_life",
@@ -2507,7 +2549,11 @@ export const CURATED_USER_REPOSITORY_SEED = [
     "uploaderName": "חן (ידני)",
     "isUserApproved": true,
     "isCuratedSeed": true,
-    "createdAt": 1794400000094
+    "createdAt": 1794400000094,
+    "contextExplanations": {
+      "קורס": "כובע בוגר בסוף הקורס",
+      "מרצה": "כובע אוניברסיטה של מרצה"
+    }
   },
   {
     "id": "item_163_מאזני_צדק__שתי_כפות_מאוזנות___מסמלות",
@@ -2520,7 +2566,8 @@ export const CURATED_USER_REPOSITORY_SEED = [
       "דין",
       "חוק",
       "אחריות",
-      "בחירה"
+      "בחירה",
+      "חוקים"
     ],
     "association": "שופט, צדק, דין, חוק",
     "domain": "daily_life",
@@ -2531,7 +2578,8 @@ export const CURATED_USER_REPOSITORY_SEED = [
     "createdAt": 1794400000095,
     "contextExplanations": {
       "אחריות": "מאזניים שוקלים את האחריות בשתי כפות",
-      "בחירה": "מאזניים שוקלים בין שתי אפשרויות"
+      "בחירה": "מאזניים שוקלים בין שתי אפשרויות",
+      "חוקים": "מאזני משפט שוקלים חוקים"
     }
   },
   {
@@ -2634,7 +2682,11 @@ export const CURATED_USER_REPOSITORY_SEED = [
       "פרקט",
       "מסגרת",
       "גלריה",
-      "קיר"
+      "קיר",
+      "שמלת כלה",
+      "חופה",
+      "ספה",
+      "דירה"
     ],
     "association": "פרמיירה, כוכבים, טקס, יוקרה",
     "domain": "daily_life",
@@ -2650,7 +2702,12 @@ export const CURATED_USER_REPOSITORY_SEED = [
       "פרקט": "פרקט חם מתחת לשטיח האדום",
       "מסגרת": "מסגרת זהב כמו שטיח אדום לתמונה",
       "גלריה": "שטיח אדום בפתח הגלריה",
-      "קיר": "שטיח אדום על קיר הסלון"
+      "קיר": "שטיח אדום על קיר הסלון",
+      "שמלת כלה": "שמלת כלה גולשת על שטיח אדום",
+      "חופה": "שטיח אדום מוביל אל החופה",
+      "אולם": "שטיח אדום בכניסה לאולם",
+      "ספה": "שטיח אדום מתחת לספה",
+      "דירה": "שטיח אדום בכניסה לדירה"
     }
   },
   {
@@ -2661,7 +2718,9 @@ export const CURATED_USER_REPOSITORY_SEED = [
     "keywords": [
       "הימור",
       "מזל",
-      "שולחן"
+      "שולחן",
+      "קלפים",
+      "קוביות"
     ],
     "association": "הימור, מזל, שולחן",
     "domain": "daily_life",
@@ -2669,7 +2728,11 @@ export const CURATED_USER_REPOSITORY_SEED = [
     "uploaderName": "חן (ידני)",
     "isUserApproved": true,
     "isCuratedSeed": true,
-    "createdAt": 1794400000100
+    "createdAt": 1794400000100,
+    "contextExplanations": {
+      "קלפים": "קלפים וקוביות לערב משחקים",
+      "קוביות": "קוביות שש-בש על הלוח"
+    }
   },
   {
     "id": "item_169_גביע_זהב_עם_ידיות__מסמל",
@@ -2825,7 +2888,8 @@ export const CURATED_USER_REPOSITORY_SEED = [
       "תהייה",
       "שאלה",
       "בעיה",
-      "משמעות"
+      "משמעות",
+      "מילים"
     ],
     "association": "ספק, תעלומה, בלבול, תהייה",
     "domain": "daily_life",
@@ -2835,7 +2899,8 @@ export const CURATED_USER_REPOSITORY_SEED = [
     "isCuratedSeed": true,
     "createdAt": 1794400000107,
     "contextExplanations": {
-      "משמעות": "סימן שאלה גדול על משמעות הכול"
+      "משמעות": "סימן שאלה גדול על משמעות הכול",
+      "מילים": "סימן שאלה מעל מילה לא מוכרת"
     }
   },
   {
@@ -3067,7 +3132,8 @@ export const CURATED_USER_REPOSITORY_SEED = [
       "הרגל": "צעדים חוזרים חורצים שביל — כך נוצר הרגל",
       "נעליים": "טביעות הנעליים בחול מספרות מי עבר כאן",
       "צדפים": "עקבות בחול מובילות לצדפים",
-      "חול": "טביעות רגליים בחול הרטוב"
+      "חול": "טביעות רגליים בחול הרטוב",
+      "חוף": "עקבות בחול לאורך החוף"
     }
   },
   {
@@ -3109,7 +3175,8 @@ export const CURATED_USER_REPOSITORY_SEED = [
       "משחק",
       "חשיבה",
       "בעיה",
-      "טעות"
+      "טעות",
+      "פאזל"
     ],
     "association": "פתרון, הרכבה, משחק, חשיבה",
     "domain": "daily_life",
@@ -3120,7 +3187,8 @@ export const CURATED_USER_REPOSITORY_SEED = [
     "createdAt": 1794400000119,
     "contextExplanations": {
       "בעיה": "החתיכה החסרה היא הבעיה בפאזל",
-      "טעות": "החתיכה החסרה בפאזל חושפת טעות"
+      "טעות": "החתיכה החסרה בפאזל חושפת טעות",
+      "פאזל": "פאזל עם חתיכה אחת חסרה"
     }
   },
   {
@@ -3337,7 +3405,14 @@ export const CURATED_USER_REPOSITORY_SEED = [
       "התחלה",
       "תיאוריה",
       "מגילה",
-      "אלבום"
+      "אלבום",
+      "קורס",
+      "קבוצת לימוד",
+      "סמינריון",
+      "חוקים",
+      "תרגום",
+      "מילון",
+      "כתוביות"
     ],
     "association": "קריאה, לימודים, אקדמיה, דפים",
     "domain": "daily_life",
@@ -3353,7 +3428,15 @@ export const CURATED_USER_REPOSITORY_SEED = [
       "תיאוריה": "ספר תיאוריה פתוח ללמידה",
       "מגילה": "מגילה נגללת כמו ספר עתיק",
       "אלבום": "אלבום תמונות פתוח על השולחן",
-      "בר מצווה": "מהספר הפתוח קורא חתן בר המצווה"
+      "בר מצווה": "מהספר הפתוח קורא חתן בר המצווה",
+      "קורס": "ספר הקורס פתוח על השולחן",
+      "קבוצת לימוד": "ספר אחד פתוח לכל הקבוצה",
+      "סמינריון": "ספר פתוח באמצע כתיבת סמינריון",
+      "חוקים": "ספר חוקים פתוח",
+      "תרגום": "ספר פתוח בשתי שפות",
+      "מילון": "מילון פתוח באמצע",
+      "כתוביות": "כתוביות כמו שורות בספר",
+      "ספר": "ספר פתוח לקריאה"
     }
   },
   {
@@ -3437,7 +3520,8 @@ export const CURATED_USER_REPOSITORY_SEED = [
       "נסיעה",
       "תחנה",
       "תיירות",
-      "אוטובוס"
+      "אוטובוס",
+      "הסעות"
     ],
     "association": "לונדון, נסיעה, תחנה, תיירות",
     "domain": "daily_life",
@@ -3447,7 +3531,8 @@ export const CURATED_USER_REPOSITORY_SEED = [
     "isCuratedSeed": true,
     "createdAt": 1794400000132,
     "contextExplanations": {
-      "אוטובוס": "אוטובוס בן שתי קומות — אי אפשר לפספס אותו בתחנה"
+      "אוטובוס": "אוטובוס בן שתי קומות — אי אפשר לפספס אותו בתחנה",
+      "הסעות": "הסעה בקומותיים — כל האורחים ביחד"
     }
   },
   {
@@ -3502,7 +3587,8 @@ export const CURATED_USER_REPOSITORY_SEED = [
       "עוגן",
       "דיג",
       "סירה",
-      "מזח"
+      "מזח",
+      "רשת"
     ],
     "association": "שודדים, מפרש, תותח, אוצר",
     "domain": "daily_life",
@@ -3515,7 +3601,8 @@ export const CURATED_USER_REPOSITORY_SEED = [
       "עוגן": "ספינת פיראטים מורידה עוגן במפרץ",
       "דיג": "ספינת דיג של פיראטים",
       "סירה": "ספינת פיראטים עם מפרשים מלאים",
-      "מזח": "ספינה עוגנת ליד המזח"
+      "מזח": "ספינה עוגנת ליד המזח",
+      "רשת": "רשת דייגים על סיפון הספינה"
     }
   },
   {
@@ -3546,7 +3633,8 @@ export const CURATED_USER_REPOSITORY_SEED = [
       "טיסה",
       "חו\"ל",
       "שמיים",
-      "נמל"
+      "נמל",
+      "ויזה"
     ],
     "association": "טיסה, חו\"ל, שמיים, נמל",
     "domain": "daily_life",
@@ -3554,7 +3642,10 @@ export const CURATED_USER_REPOSITORY_SEED = [
     "uploaderName": "חן (ידני)",
     "isUserApproved": true,
     "isCuratedSeed": true,
-    "createdAt": 1794400000137
+    "createdAt": 1794400000137,
+    "contextExplanations": {
+      "ויזה": "מטוס ג'מבו מחכה לויזה"
+    }
   },
   {
     "id": "item_209_גונדולה_ונציאנית",
@@ -3710,7 +3801,8 @@ export const CURATED_USER_REPOSITORY_SEED = [
       "רפואה",
       "חירום",
       "סירנה",
-      "חובש"
+      "חובש",
+      "בית חולים"
     ],
     "association": "רפואה, חירום, סירנה, חובש",
     "domain": "daily_life",
@@ -3718,7 +3810,10 @@ export const CURATED_USER_REPOSITORY_SEED = [
     "uploaderName": "חן (ידני)",
     "isUserApproved": true,
     "isCuratedSeed": true,
-    "createdAt": 1794400000145
+    "createdAt": 1794400000145,
+    "contextExplanations": {
+      "בית חולים": "אמבולנס מגיע לבית חולים"
+    }
   },
   {
     "id": "item_217_כרכרת_סוסים_מלכותית",
@@ -3839,7 +3934,10 @@ export const CURATED_USER_REPOSITORY_SEED = [
     "uploaderName": "חן + AI",
     "isUserApproved": true,
     "isCuratedSeed": true,
-    "createdAt": 1794400000151
+    "createdAt": 1794400000151,
+    "contextExplanations": {
+      "סקי": "רכבל עולה להר הסקי"
+    }
   },
   {
     "id": "item_223_קורקינט_פשוט_לילדים",
@@ -3996,7 +4094,8 @@ export const CURATED_USER_REPOSITORY_SEED = [
       "חורף",
       "קור",
       "חרמון",
-      "הרים"
+      "הרים",
+      "סקי"
     ],
     "association": "חורף, קור, חרמון, הרים",
     "domain": "daily_life",
@@ -4004,7 +4103,10 @@ export const CURATED_USER_REPOSITORY_SEED = [
     "uploaderName": "חן + AI",
     "isUserApproved": true,
     "isCuratedSeed": true,
-    "createdAt": 1794400000159
+    "createdAt": 1794400000159,
+    "contextExplanations": {
+      "סקי": "אופנוע שלג ליד מסלול סקי"
+    }
   },
   {
     "id": "item_231_מפרשית___יאכטה_לבנה",
@@ -4235,7 +4337,9 @@ export const CURATED_USER_REPOSITORY_SEED = [
       "גלגל",
       "וינטג",
       "פדלים",
-      "אופניים"
+      "אופניים",
+      "שרשרת",
+      "הילוכים"
     ],
     "association": "רכיבה, גלגל, וינטג, פדלים",
     "domain": "daily_life",
@@ -4245,7 +4349,9 @@ export const CURATED_USER_REPOSITORY_SEED = [
     "isCuratedSeed": true,
     "createdAt": 1794400000170,
     "contextExplanations": {
-      "אופניים": "אופניים עתיקים עם גלגל ענק"
+      "אופניים": "אופניים עתיקים עם גלגל ענק",
+      "שרשרת": "שרשרת חלודה של אופניים עתיקים",
+      "הילוכים": "אופניים עתיקים בלי הילוכים בכלל"
     }
   },
   {
@@ -4514,7 +4620,9 @@ export const CURATED_USER_REPOSITORY_SEED = [
       "סנפיר",
       "סיכון",
       "פחד",
-      "דיג"
+      "דיג",
+      "פיתיון",
+      "דגים"
     ],
     "association": "אוקיינוס, סכנה, שיניים, סנפיר",
     "domain": "daily_life",
@@ -4526,7 +4634,9 @@ export const CURATED_USER_REPOSITORY_SEED = [
     "contextExplanations": {
       "סיכון": "כריש במים — הסיכון שוחה מתחת לפני השטח",
       "שיניים": "שורות שיני הכריש החדות מתחלפות בלי סוף",
-      "דיג": "כריש ענק נתפס בחכה?"
+      "דיג": "כריש ענק נתפס בחכה?",
+      "פיתיון": "כריש מריח פיתיון מרחוק",
+      "דגים": "כריש — מלך הדגים"
     }
   },
   {
@@ -4658,7 +4768,11 @@ export const CURATED_USER_REPOSITORY_SEED = [
       "אנטארקטיקה",
       "חורף",
       "קרח",
-      "הקפאה"
+      "הקפאה",
+      "צידנית",
+      "מקרר",
+      "שלג",
+      "סקי"
     ],
     "association": "קור, קפוא, אנטארקטיקה, חורף",
     "domain": "daily_life",
@@ -4668,7 +4782,11 @@ export const CURATED_USER_REPOSITORY_SEED = [
     "isCuratedSeed": true,
     "createdAt": 1794400000189,
     "contextExplanations": {
-      "הקפאה": "קרחון ענק — הקפאה של הטבע"
+      "הקפאה": "קרחון ענק — הקפאה של הטבע",
+      "צידנית": "קרחון בתוך צידנית",
+      "מקרר": "קרחון קטן בתוך מקרר",
+      "שלג": "קרחון ענק של שלג וקרח",
+      "סקי": "קרחון מעל אתר סקי"
     }
   },
   {
@@ -4912,7 +5030,8 @@ export const CURATED_USER_REPOSITORY_SEED = [
       "אילת",
       "שחייה",
       "ים",
-      "קפיצה"
+      "קפיצה",
+      "דגים"
     ],
     "association": "אילת, שחייה, ים, קפיצה",
     "domain": "daily_life",
@@ -4920,7 +5039,10 @@ export const CURATED_USER_REPOSITORY_SEED = [
     "uploaderName": "חן + AI",
     "isUserApproved": true,
     "isCuratedSeed": true,
-    "createdAt": 1794400000201
+    "createdAt": 1794400000201,
+    "contextExplanations": {
+      "דגים": "דולפין קופץ בין דגים"
+    }
   },
   {
     "id": "item_273_לווייתן_קטלן",
@@ -4932,7 +5054,8 @@ export const CURATED_USER_REPOSITORY_SEED = [
       "אורקה",
       "ענק",
       "צלילה",
-      "סירה"
+      "סירה",
+      "דגים"
     ],
     "association": "אוקיינוס, אורקה, ענק, צלילה",
     "domain": "daily_life",
@@ -4942,7 +5065,8 @@ export const CURATED_USER_REPOSITORY_SEED = [
     "isCuratedSeed": true,
     "createdAt": 1794400000202,
     "contextExplanations": {
-      "סירה": "לווייתן שוחה ליד הסירה"
+      "סירה": "לווייתן שוחה ליד הסירה",
+      "דגים": "לווייתן ענק בין דגים קטנים"
     }
   },
   {
@@ -5126,7 +5250,8 @@ export const CURATED_USER_REPOSITORY_SEED = [
       "לילה",
       "שינה",
       "שמיים",
-      "חושך"
+      "חושך",
+      "שקט"
     ],
     "association": "לילה, שינה, שמיים, חושך",
     "domain": "daily_life",
@@ -5136,7 +5261,8 @@ export const CURATED_USER_REPOSITORY_SEED = [
     "isCuratedSeed": true,
     "createdAt": 1794400000210,
     "contextExplanations": {
-      "שינה": "ירח וכוכב בשמיים — זמן לישון"
+      "שינה": "ירח וכוכב בשמיים — זמן לישון",
+      "שקט": "ירח וכוכב — שקט של לילה"
     }
   },
   {
@@ -5364,7 +5490,8 @@ export const CURATED_USER_REPOSITORY_SEED = [
     "contextExplanations": {
       "צדפים": "כוכב ים בין הצדפים על החול",
       "חול": "כוכב ים שוכב על החול",
-      "גלשן": "כוכב ים ליד הגלשן על החול"
+      "גלשן": "כוכב ים ליד הגלשן על החול",
+      "חוף": "כוכב ים על החוף"
     }
   },
   {
@@ -5377,7 +5504,8 @@ export const CURATED_USER_REPOSITORY_SEED = [
       "צבתות",
       "חול",
       "ים",
-      "דיג"
+      "דיג",
+      "פיתיון"
     ],
     "association": "חוף, צבתות, חול, ים",
     "domain": "daily_life",
@@ -5387,7 +5515,8 @@ export const CURATED_USER_REPOSITORY_SEED = [
     "isCuratedSeed": true,
     "createdAt": 1794400000222,
     "contextExplanations": {
-      "דיג": "סרטן נושך את הפיתיון"
+      "דיג": "סרטן נושך את הפיתיון",
+      "פיתיון": "סרטן נושך את הפיתיון"
     }
   },
   {
@@ -5399,7 +5528,8 @@ export const CURATED_USER_REPOSITORY_SEED = [
       "זרועות",
       "מצולות",
       "אוקיינוס",
-      "צלילה"
+      "צלילה",
+      "רשת"
     ],
     "association": "זרועות, מצולות, אוקיינוס, צלילה",
     "domain": "daily_life",
@@ -5409,7 +5539,8 @@ export const CURATED_USER_REPOSITORY_SEED = [
     "isCuratedSeed": true,
     "createdAt": 1794400000223,
     "contextExplanations": {
-      "צלילה": "תמנון פוגש צוללן בקרקעית"
+      "צלילה": "תמנון פוגש צוללן בקרקעית",
+      "רשת": "תמנון נתפס ברשת"
     }
   },
   {
@@ -5760,7 +5891,8 @@ export const CURATED_USER_REPOSITORY_SEED = [
       "גביע",
       "תחרות",
       "מעגל",
-      "צוות"
+      "צוות",
+      "טבעות"
     ],
     "association": "מדליה, אליפות, גביע, תחרות",
     "domain": "daily_life",
@@ -5768,7 +5900,10 @@ export const CURATED_USER_REPOSITORY_SEED = [
     "uploaderName": "חן + AI",
     "isUserApproved": true,
     "isCuratedSeed": true,
-    "createdAt": 1794400000240
+    "createdAt": 1794400000240,
+    "contextExplanations": {
+      "טבעות": "טבעות שלובות — כמו זוג שמתחתן"
+    }
   },
   {
     "id": "item_312_שולחן_פינג_פונג",
@@ -5798,7 +5933,8 @@ export const CURATED_USER_REPOSITORY_SEED = [
       "שלג",
       "חופשה",
       "חורף",
-      "הרים"
+      "הרים",
+      "סקי"
     ],
     "association": "שלג, חופשה, חורף, הרים",
     "domain": "daily_life",
@@ -5806,7 +5942,10 @@ export const CURATED_USER_REPOSITORY_SEED = [
     "uploaderName": "חן + AI",
     "isUserApproved": true,
     "isCuratedSeed": true,
-    "createdAt": 1794400000242
+    "createdAt": 1794400000242,
+    "contextExplanations": {
+      "סקי": "מגלשי סקי על שלג לבן"
+    }
   },
   {
     "id": "item_314_גלשן_גלים",
@@ -5821,7 +5960,8 @@ export const CURATED_USER_REPOSITORY_SEED = [
       "מתיחה",
       "חול",
       "בריכה",
-      "גלשן"
+      "גלשן",
+      "בגדי ים"
     ],
     "association": "גלישה, ים, סנפיר",
     "domain": "daily_life",
@@ -5834,7 +5974,8 @@ export const CURATED_USER_REPOSITORY_SEED = [
       "מתיחה": "איזון ומתיחה על גלשן",
       "חול": "גלשן תקוע בחול ליד המים",
       "בריכה": "גלשן בבריכה? רק בים",
-      "גלשן": "גלשן גלים מחכה לגל הבא"
+      "גלשן": "גלשן גלים מחכה לגל הבא",
+      "בגדי ים": "בגדי ים וגלשן למים"
     }
   },
   {
@@ -5970,7 +6111,8 @@ export const CURATED_USER_REPOSITORY_SEED = [
       "קזינו",
       "מזל",
       "בילוי",
-      "משחק"
+      "משחק",
+      "קלפים"
     ],
     "association": "פוקר, קזינו, מזל, בילוי",
     "domain": "daily_life",
@@ -5980,7 +6122,8 @@ export const CURATED_USER_REPOSITORY_SEED = [
     "isCuratedSeed": true,
     "createdAt": 1794400000250,
     "contextExplanations": {
-      "משחק": "קלפי משחק פרושים על השולחן"
+      "משחק": "קלפי משחק פרושים על השולחן",
+      "קלפים": "קלפי משחק פרושים על השולחן"
     }
   },
   {
@@ -6031,7 +6174,8 @@ export const CURATED_USER_REPOSITORY_SEED = [
       "קזינו",
       "פוקר",
       "הימורים",
-      "כסף"
+      "כסף",
+      "קוביות"
     ],
     "association": "קזינו, פוקר, הימורים, כסף",
     "domain": "daily_life",
@@ -6039,7 +6183,10 @@ export const CURATED_USER_REPOSITORY_SEED = [
     "uploaderName": "חן + AI",
     "isUserApproved": true,
     "isCuratedSeed": true,
-    "createdAt": 1794400000253
+    "createdAt": 1794400000253,
+    "contextExplanations": {
+      "קוביות": "קוביות וז'יטונים על שולחן המשחק"
+    }
   },
   {
     "id": "item_325_קובייה_הונגרית",
@@ -6052,7 +6199,9 @@ export const CURATED_USER_REPOSITORY_SEED = [
       "מוח",
       "משחק",
       "מתמטיקה",
-      "צעצוע"
+      "צעצוע",
+      "קלפים",
+      "פאזל"
     ],
     "association": "חידה, מחשבה, מוח, משחק",
     "domain": "daily_life",
@@ -6062,7 +6211,9 @@ export const CURATED_USER_REPOSITORY_SEED = [
     "isCuratedSeed": true,
     "createdAt": 1794400000254,
     "contextExplanations": {
-      "צעצוע": "קובייה הונגרית צבעונית מסתובבת ביד"
+      "צעצוע": "קובייה הונגרית צבעונית מסתובבת ביד",
+      "קלפים": "קלפים ליד קובייה הונגרית",
+      "פאזל": "פאזל צבעוני ביד אחת"
     }
   },
   {
@@ -6074,7 +6225,8 @@ export const CURATED_USER_REPOSITORY_SEED = [
       "משחק",
       "אסטרטגיה",
       "מחשבה",
-      "לוח"
+      "לוח",
+      "שחמט"
     ],
     "association": "משחק, אסטרטגיה, מחשבה, לוח",
     "domain": "daily_life",
@@ -6082,7 +6234,10 @@ export const CURATED_USER_REPOSITORY_SEED = [
     "uploaderName": "חן + AI",
     "isUserApproved": true,
     "isCuratedSeed": true,
-    "createdAt": 1794400000255
+    "createdAt": 1794400000255,
+    "contextExplanations": {
+      "שחמט": "לוח שחמט עם כלים מסודרים"
+    }
   },
   {
     "id": "item_327_לבני_דומינו",
@@ -6116,7 +6271,8 @@ export const CURATED_USER_REPOSITORY_SEED = [
       "משחק",
       "פתרון",
       "חיבור",
-      "צעצוע"
+      "צעצוע",
+      "פאזל"
     ],
     "association": "הרכבה, משחק, פתרון, חיבור",
     "domain": "daily_life",
@@ -6124,7 +6280,10 @@ export const CURATED_USER_REPOSITORY_SEED = [
     "uploaderName": "חן + AI",
     "isUserApproved": true,
     "isCuratedSeed": true,
-    "createdAt": 1794400000257
+    "createdAt": 1794400000257,
+    "contextExplanations": {
+      "פאזל": "חלקי פאזל מתחברים לתמונה"
+    }
   },
   {
     "id": "item_329_יו_יו",
@@ -6227,7 +6386,10 @@ export const CURATED_USER_REPOSITORY_SEED = [
     "uploaderName": "חן + AI",
     "isUserApproved": true,
     "isCuratedSeed": true,
-    "createdAt": 1794400000262
+    "createdAt": 1794400000262,
+    "contextExplanations": {
+      "רשת": "רשת כדורגל מתוחה על שער"
+    }
   },
   {
     "id": "item_334_פודטראק",
@@ -6238,7 +6400,8 @@ export const CURATED_USER_REPOSITORY_SEED = [
       "מסעדה",
       "המבורגר",
       "צ'יפס",
-      "רחוב"
+      "רחוב",
+      "קייטרינג"
     ],
     "association": "מסעדה, המבורגר, צ'יפס, רחוב",
     "domain": "daily_life",
@@ -6246,7 +6409,10 @@ export const CURATED_USER_REPOSITORY_SEED = [
     "uploaderName": "חן + AI",
     "isUserApproved": true,
     "isCuratedSeed": true,
-    "createdAt": 1794400000263
+    "createdAt": 1794400000263,
+    "contextExplanations": {
+      "קייטרינג": "משאית אוכל מביאה את הקייטרינג"
+    }
   },
   {
     "id": "item_335_חכה_ודלי_דגים",
@@ -6257,7 +6423,8 @@ export const CURATED_USER_REPOSITORY_SEED = [
       "ים",
       "דגים",
       "חופשה",
-      "סבלנות"
+      "סבלנות",
+      "פיתיון"
     ],
     "association": "ים, דגים, חופשה, סבלנות",
     "domain": "daily_life",
@@ -6267,7 +6434,8 @@ export const CURATED_USER_REPOSITORY_SEED = [
     "isCuratedSeed": true,
     "createdAt": 1794400000264,
     "contextExplanations": {
-      "דגים": "החכה תופסת דגים מהמים העמוקים"
+      "דגים": "החכה תופסת דגים מהמים העמוקים",
+      "פיתיון": "פיתיון על קרס החכה"
     }
   },
   {
@@ -6467,7 +6635,8 @@ export const CURATED_USER_REPOSITORY_SEED = [
     "keywords": [
       "קולנוע",
       "חטיף",
-      "תירס"
+      "תירס",
+      "פופקורן"
     ],
     "association": "קולנוע, חטיף, תירס",
     "domain": "daily_life",
@@ -6475,7 +6644,10 @@ export const CURATED_USER_REPOSITORY_SEED = [
     "uploaderName": "חן + AI",
     "isUserApproved": true,
     "isCuratedSeed": true,
-    "createdAt": 1794400000273
+    "createdAt": 1794400000273,
+    "contextExplanations": {
+      "פופקורן": "קערת פופקורן חמה"
+    }
   },
   {
     "id": "item_345_כרטיס_קולנוע_נוסטלגי",
@@ -6486,7 +6658,9 @@ export const CURATED_USER_REPOSITORY_SEED = [
       "בילוי",
       "הזמנה",
       "אולם",
-      "מנוי"
+      "מנוי",
+      "פופקורן",
+      "כתוביות"
     ],
     "association": "בילוי, הזמנה, אולם",
     "domain": "daily_life",
@@ -6496,7 +6670,9 @@ export const CURATED_USER_REPOSITORY_SEED = [
     "isCuratedSeed": true,
     "createdAt": 1794400000274,
     "contextExplanations": {
-      "הזמנה": "כרטיס קולנוע הוא הזמנה לסרט"
+      "הזמנה": "כרטיס קולנוע הוא הזמנה לסרט",
+      "פופקורן": "כרטיס קולנוע ופופקורן ביד",
+      "כתוביות": "כרטיס קולנוע לסרט עם כתוביות"
     }
   },
   {
@@ -6773,7 +6949,8 @@ export const CURATED_USER_REPOSITORY_SEED = [
       "סדר",
       "ניקיון",
       "טאטוא",
-      "אבק"
+      "אבק",
+      "תורנות"
     ],
     "association": "בלאגן, בלגן, סדר, ניקיון, טאטוא",
     "domain": "daily_life",
@@ -6781,7 +6958,10 @@ export const CURATED_USER_REPOSITORY_SEED = [
     "uploaderName": "חן + AI",
     "isUserApproved": true,
     "isCuratedSeed": true,
-    "createdAt": 1794400000287
+    "createdAt": 1794400000287,
+    "contextExplanations": {
+      "תורנות": "מטאטא של תורנות ניקיון"
+    }
   },
   {
     "id": "item_359_סולם_מתקפל",
@@ -6795,7 +6975,8 @@ export const CURATED_USER_REPOSITORY_SEED = [
       "נורה",
       "סולמות",
       "מדידה",
-      "חצובה"
+      "חצובה",
+      "מושב"
     ],
     "association": "גובה, צביעה, שיפוץ, נורה",
     "domain": "daily_life",
@@ -6808,7 +6989,8 @@ export const CURATED_USER_REPOSITORY_SEED = [
       "צביעה": "מטפסים בסולם וצובעים את הקיר הגבוה",
       "סולמות": "סולם מטפס שלב אחר שלב — בדיוק כמו סולם מוזיקלי",
       "מדידה": "סולם נמדד שלב אחר שלב",
-      "חצובה": "חצובה וסולם — שלוש רגליים נגד שתיים"
+      "חצובה": "חצובה וסולם — שלוש רגליים נגד שתיים",
+      "מושב": "מושב גבוה כמו שלב בסולם"
     }
   },
   {
@@ -7170,7 +7352,8 @@ export const CURATED_USER_REPOSITORY_SEED = [
       "זמן",
       "שעון",
       "הרגל",
-      "התראות"
+      "התראות",
+      "רעש"
     ],
     "association": "בוקר, השכמה, שינה, זמן",
     "domain": "daily_life",
@@ -7180,7 +7363,8 @@ export const CURATED_USER_REPOSITORY_SEED = [
     "isCuratedSeed": true,
     "createdAt": 1794400000303,
     "contextExplanations": {
-      "התראות": "שעון מעורר צורח התראה"
+      "התראות": "שעון מעורר צורח התראה",
+      "רעש": "שעון מעורר — רעש של בוקר"
     }
   },
   {
@@ -7352,7 +7536,13 @@ export const CURATED_USER_REPOSITORY_SEED = [
       "דוח",
       "הרגל",
       "עפרונות",
-      "מחברת"
+      "מחברת",
+      "קורס",
+      "תרגיל",
+      "ניקוד",
+      "מילים",
+      "מילון",
+      "מבחן"
     ],
     "association": "רשימה, כתיבה, קניות, לימודים",
     "domain": "daily_life",
@@ -7367,7 +7557,13 @@ export const CURATED_USER_REPOSITORY_SEED = [
       "יומן": "יומן אישי נכתב במחברת כל ערב",
       "עפרונות": "עפרונות כותבים במחברת",
       "מחברת": "מחברת פתוחה על השולחן",
-      "הרגל": "דף אחר דף במחברת הופך להרגל"
+      "הרגל": "דף אחר דף במחברת הופך להרגל",
+      "קורס": "מחברת הקורס מלאה סיכומים",
+      "תרגיל": "תרגיל כתוב במחברת",
+      "ניקוד": "ניקוד רשום במחברת",
+      "מילים": "מחברת מילים חדשות",
+      "מילון": "מחברת מילים ליד מילון",
+      "מבחן": "מחברת חזרה לפני מבחן"
     }
   },
   {
@@ -7384,7 +7580,9 @@ export const CURATED_USER_REPOSITORY_SEED = [
       "דף חדש",
       "סיכום",
       "פרוטוקול",
-      "מחברת"
+      "מחברת",
+      "מבחן",
+      "מילון"
     ],
     "association": "כתיבה, חתימה, משרד, מסמכים",
     "domain": "daily_life",
@@ -7396,7 +7594,9 @@ export const CURATED_USER_REPOSITORY_SEED = [
     "contextExplanations": {
       "סיכום": "עט כדורי מסכם את השיעור בשורות",
       "מחברת": "עט כותב במחברת",
-      "דף חדש": "העט מוכן לכתוב דף חדש"
+      "דף חדש": "העט מוכן לכתוב דף חדש",
+      "מבחן": "עט כדורי כותב מבחן",
+      "מילון": "עט כדורי מסמן מילה במילון"
     }
   },
   {
@@ -7692,7 +7892,8 @@ export const CURATED_USER_REPOSITORY_SEED = [
       "מוסך",
       "קדיחה",
       "מחסן",
-      "קבלן"
+      "קבלן",
+      "פנצ'ר"
     ],
     "association": "תיקון, שיפוץ, עבודה, מוסך",
     "domain": "daily_life",
@@ -7704,7 +7905,8 @@ export const CURATED_USER_REPOSITORY_SEED = [
     "contextExplanations": {
       "מחסן": "ארגז כלים בפינת המחסן",
       "מוסך": "ארגז הכלים של המוסך",
-      "קבלן": "ארגז הכלים של הקבלן תמיד בהישג יד"
+      "קבלן": "ארגז הכלים של הקבלן תמיד בהישג יד",
+      "פנצ'ר": "ארגז כלים לתיקון פנצ'ר"
     }
   },
   {
@@ -7761,7 +7963,8 @@ export const CURATED_USER_REPOSITORY_SEED = [
       "פיקניק",
       "חוף",
       "קרח",
-      "טיול"
+      "טיול",
+      "צידנית"
     ],
     "association": "פיקניק, חוף, קרח, טיול",
     "domain": "daily_life",
@@ -7771,7 +7974,8 @@ export const CURATED_USER_REPOSITORY_SEED = [
     "isCuratedSeed": true,
     "createdAt": 1794400000328,
     "contextExplanations": {
-      "פיקניק": "צידנית מלאה לפיקניק בפארק"
+      "פיקניק": "צידנית מלאה לפיקניק בפארק",
+      "צידנית": "צידנית מלאה קרח ודגים"
     }
   },
   {
@@ -7785,7 +7989,8 @@ export const CURATED_USER_REPOSITORY_SEED = [
       "פלסטר",
       "פציעה",
       "תחבושת",
-      "פצע"
+      "פצע",
+      "תרומת דם"
     ],
     "association": "רופא, תרופות, פלסטר, פציעה",
     "domain": "daily_life",
@@ -7796,7 +8001,8 @@ export const CURATED_USER_REPOSITORY_SEED = [
     "createdAt": 1794400000329,
     "contextExplanations": {
       "תחבושת": "ערכת עזרה ראשונה מלאה תחבושות",
-      "פצע": "עזרה ראשונה לפצע מדמם"
+      "פצע": "עזרה ראשונה לפצע מדמם",
+      "תרומת דם": "עזרה ראשונה מתחילה בתרומת דם"
     }
   },
   {
@@ -7958,7 +8164,8 @@ export const CURATED_USER_REPOSITORY_SEED = [
       "שתייה",
       "פחית",
       "סופרמרקט",
-      "קניות"
+      "קניות",
+      "פופקורן"
     ],
     "association": "שתייה, פחית, סופרמרקט, קניות",
     "domain": "daily_life",
@@ -7966,7 +8173,10 @@ export const CURATED_USER_REPOSITORY_SEED = [
     "uploaderName": "חן + AI",
     "isUserApproved": true,
     "isCuratedSeed": true,
-    "createdAt": 1794400000338
+    "createdAt": 1794400000338,
+    "contextExplanations": {
+      "פופקורן": "פופקורן וקולה לערב סרט"
+    }
   },
   {
     "id": "item_410_מרלין_מונרו",
@@ -8098,7 +8308,8 @@ export const CURATED_USER_REPOSITORY_SEED = [
       "הרשעה",
       "דיון",
       "בית-משפט",
-      "ביקורת"
+      "ביקורת",
+      "חוקים"
     ],
     "association": "פסק-דין, הרשעה, דיון, בית-משפט",
     "domain": "daily_life",
@@ -8108,7 +8319,8 @@ export const CURATED_USER_REPOSITORY_SEED = [
     "isCuratedSeed": true,
     "createdAt": 1794400000345,
     "contextExplanations": {
-      "ביקורת": "פטיש שופט מכה: ביקורת נחרצת"
+      "ביקורת": "פטיש שופט מכה: ביקורת נחרצת",
+      "חוקים": "פטיש שופטים אוכף חוקים"
     }
   },
   {
@@ -8335,7 +8547,8 @@ export const CURATED_USER_REPOSITORY_SEED = [
       "אמון",
       "הבטחה",
       "מיתרים",
-      "שליטה"
+      "שליטה",
+      "שרשרת"
     ],
     "association": "לולאה, קשר, קשירה, מערבון",
     "domain": "daily_life",
@@ -8350,7 +8563,8 @@ export const CURATED_USER_REPOSITORY_SEED = [
       "מיתרים": "מיתר מתוח כמו חבל בלולאה",
       "שליטה": "מושכות חבל שולטות בסוס",
       "גבול": "לולאת החבל מסמנת גבול שאין לחצות",
-      "סיכון": "לולאת החבל מתהדקת — זה הסיכון"
+      "סיכון": "לולאת החבל מתהדקת — זה הסיכון",
+      "שרשרת": "שרשרת היא לולאה סגורה של חוליות"
     }
   },
   {
@@ -8413,7 +8627,8 @@ export const CURATED_USER_REPOSITORY_SEED = [
       "פתיחה",
       "טקס",
       "חגיגה",
-      "אירוע"
+      "אירוע",
+      "אולם"
     ],
     "association": "פתיחה, טקס, חגיגה, אירוע",
     "domain": "daily_life",
@@ -8421,7 +8636,10 @@ export const CURATED_USER_REPOSITORY_SEED = [
     "uploaderName": "חן + AI",
     "isUserApproved": true,
     "isCuratedSeed": true,
-    "createdAt": 1794400000358
+    "createdAt": 1794400000358,
+    "contextExplanations": {
+      "אולם": "גוזרים סרט בפתיחת האולם"
+    }
   },
   {
     "id": "item_430_סיכת_ביטחון",
@@ -8457,7 +8675,8 @@ export const CURATED_USER_REPOSITORY_SEED = [
       "ריכוז",
       "מדידה",
       "עדשה",
-      "מצלמה"
+      "מצלמה",
+      "מילון"
     ],
     "association": "חיפוש, בדיקה, בלש, חקירה",
     "domain": "daily_life",
@@ -8472,7 +8691,8 @@ export const CURATED_USER_REPOSITORY_SEED = [
       "מפה": "זכוכית מגדלת מעל המפה מחפשת את הדרך",
       "מדידה": "מודדים פעמיים, חותכים פעם — בזכוכית מגדלת",
       "עדשה": "זכוכית מגדלת היא עדשה אחת גדולה",
-      "מצלמה": "עדשת מצלמה כמו זכוכית מגדלת"
+      "מצלמה": "עדשת מצלמה כמו זכוכית מגדלת",
+      "מילון": "זכוכית מגדלת על ערך במילון"
     }
   },
   {
@@ -8580,7 +8800,8 @@ export const CURATED_USER_REPOSITORY_SEED = [
       "אוניברסיטה",
       "לימודים",
       "סיום",
-      "קורות חיים"
+      "קורות חיים",
+      "שכר לימוד"
     ],
     "association": "תואר, אוניברסיטה, לימודים, סיום",
     "domain": "daily_life",
@@ -8588,7 +8809,10 @@ export const CURATED_USER_REPOSITORY_SEED = [
     "uploaderName": "חן + AI",
     "isUserApproved": true,
     "isCuratedSeed": true,
-    "createdAt": 1794400000365
+    "createdAt": 1794400000365,
+    "contextExplanations": {
+      "שכר לימוד": "כובע בוגרים — שילמתי שכר לימוד"
+    }
   },
   {
     "id": "item_437_כרטיס_קולנוע_מנייר",
@@ -8619,7 +8843,8 @@ export const CURATED_USER_REPOSITORY_SEED = [
       "הטלה",
       "הימורים",
       "בחירה",
-      "משחק"
+      "משחק",
+      "קוביות"
     ],
     "association": "מזל, שש-בש, הטלה, הימורים",
     "domain": "daily_life",
@@ -8630,7 +8855,8 @@ export const CURATED_USER_REPOSITORY_SEED = [
     "createdAt": 1794400000367,
     "contextExplanations": {
       "בחירה": "קוביות מחליטות במקומך כשקשה לבחור",
-      "משחק": "קוביות משחק מתגלגלות"
+      "משחק": "קוביות משחק מתגלגלות",
+      "קוביות": "קוביות משחק מתגלגלות"
     }
   },
   {
@@ -8644,7 +8870,8 @@ export const CURATED_USER_REPOSITORY_SEED = [
       "מגדל",
       "זמן",
       "אנגלית",
-      "שפה"
+      "שפה",
+      "תרגום"
     ],
     "association": "לונדון, שעון, מגדל",
     "domain": "daily_life",
@@ -8659,7 +8886,8 @@ export const CURATED_USER_REPOSITORY_SEED = [
     "contextExplanations": {
       "זמן": "מחוגי ביג בן מראים את הזמן לכל לונדון",
       "אנגלית": "ביג בן בלונדון — שם מדברים אנגלית",
-      "שפה": "ביג בן מצלצל בלונדון — שפה חדשה"
+      "שפה": "ביג בן מצלצל בלונדון — שפה חדשה",
+      "תרגום": "ביג בן מתורגם ללונדון"
     }
   },
   {
@@ -8869,7 +9097,9 @@ export const CURATED_USER_REPOSITORY_SEED = [
       "רפואה",
       "חירום",
       "הצלה",
-      "תרומה"
+      "תרומה",
+      "בית חולים",
+      "תרומת דם"
     ],
     "association": "רפואה, חירום, הצלה, תרומה",
     "domain": "daily_life",
@@ -8877,7 +9107,11 @@ export const CURATED_USER_REPOSITORY_SEED = [
     "uploaderName": "חן (ידני)",
     "isUserApproved": true,
     "isCuratedSeed": true,
-    "createdAt": 1794400000378
+    "createdAt": 1794400000378,
+    "contextExplanations": {
+      "בית חולים": "צלב אדום על בית החולים",
+      "תרומת דם": "צלב אדום של תרומת דם"
+    }
   },
   {
     "id": "item_450_סימן_היין_והיאנג",
@@ -9216,7 +9450,10 @@ export const CURATED_USER_REPOSITORY_SEED = [
       "שלג",
       "חורף",
       "קרח",
-      "הקפאה"
+      "הקפאה",
+      "צידנית",
+      "מקרר",
+      "סקי"
     ],
     "association": "קור, ים, שלג, חורף",
     "domain": "daily_life",
@@ -9226,7 +9463,11 @@ export const CURATED_USER_REPOSITORY_SEED = [
     "isCuratedSeed": true,
     "createdAt": 1794400000394,
     "contextExplanations": {
-      "הקפאה": "קרחון ענק — הקפאה של הטבע"
+      "הקפאה": "קרחון ענק — הקפאה של הטבע",
+      "צידנית": "קרחון בתוך צידנית",
+      "מקרר": "קרחון קטן בתוך מקרר",
+      "שלג": "קרחון ענק של שלג וקרח",
+      "סקי": "קרחון מעל אתר סקי"
     }
   },
   {
@@ -9299,7 +9540,8 @@ export const CURATED_USER_REPOSITORY_SEED = [
       "אליפות",
       "מדליה",
       "פרס",
-      "במה"
+      "במה",
+      "ניקוד"
     ],
     "association": "אליפות, מדליה, פרס, במה",
     "domain": "daily_life",
@@ -9307,7 +9549,10 @@ export const CURATED_USER_REPOSITORY_SEED = [
     "uploaderName": "חן (ידני)",
     "isUserApproved": true,
     "isCuratedSeed": true,
-    "createdAt": 1794400000398
+    "createdAt": 1794400000398,
+    "contextExplanations": {
+      "ניקוד": "גביע למי שמוביל בניקוד"
+    }
   },
   {
     "id": "item_470_מדליית_זהב",
@@ -9439,7 +9684,8 @@ export const CURATED_USER_REPOSITORY_SEED = [
       "מלך",
       "מלכה",
       "אסטרטגיה",
-      "מחשבה"
+      "מחשבה",
+      "שחמט"
     ],
     "association": "מלך, מלכה, אסטרטגיה, מחשבה",
     "domain": "daily_life",
@@ -9447,7 +9693,10 @@ export const CURATED_USER_REPOSITORY_SEED = [
     "uploaderName": "חן + AI",
     "isUserApproved": true,
     "isCuratedSeed": true,
-    "createdAt": 1794400000405
+    "createdAt": 1794400000405,
+    "contextExplanations": {
+      "שחמט": "כלי שחמט מוכנים לקרב"
+    }
   },
   {
     "id": "item_477_מלאך",
@@ -9993,7 +10242,10 @@ export const CURATED_USER_REPOSITORY_SEED = [
       "ראיון",
       "קשר",
       "גיוס",
-      "לקוח"
+      "לקוח",
+      "שכנים",
+      "המלצה",
+      "לינקדאין"
     ],
     "association": "הסכם, חוזה, פגישה, עסקים, עבודה",
     "domain": "daily_life",
@@ -10009,7 +10261,10 @@ export const CURATED_USER_REPOSITORY_SEED = [
       "לקוח": "לחיצת יד עם לקוח חדש",
       "חברים": "לחיצת הידיים קושרת בין חברים",
       "סליחה": "לחיצת הידיים חותמת את הסליחה",
-      "קשר": "לחיצת ידיים חמה מחדשת קשר ישן"
+      "קשר": "לחיצת ידיים חמה מחדשת קשר ישן",
+      "שכנים": "לחיצת ידיים עם שכן חדש",
+      "המלצה": "לחיצת ידיים של המלצה חמה",
+      "לינקדאין": "לחיצת ידיים של קשרים מקצועיים"
     }
   },
   {
@@ -10282,7 +10537,8 @@ export const CURATED_USER_REPOSITORY_SEED = [
       "עסקה",
       "הלוואה",
       "מחירים",
-      "אשראי"
+      "אשראי",
+      "שכר לימוד"
     ],
     "association": "תשלום, בנק, קניות, חשבון, עסקה",
     "domain": "daily_life",
@@ -10293,7 +10549,8 @@ export const CURATED_USER_REPOSITORY_SEED = [
     "createdAt": 1794400001002,
     "contextExplanations": {
       "תשלום": "מעבירים כרטיס אשראי והתשלום עובר",
-      "אשראי": "כרטיס אשראי נשלף מהארנק"
+      "אשראי": "כרטיס אשראי נשלף מהארנק",
+      "שכר לימוד": "כרטיס אשראי משלם שכר לימוד"
     }
   },
   {
@@ -10432,7 +10689,8 @@ export const CURATED_USER_REPOSITORY_SEED = [
       "חופשה",
       "זיהוי",
       "תיירות",
-      "נסיעה"
+      "נסיעה",
+      "ויזה"
     ],
     "association": "טיסה, חופשה, זיהוי, תיירות, נסיעה",
     "domain": "daily_life",
@@ -10440,7 +10698,10 @@ export const CURATED_USER_REPOSITORY_SEED = [
     "uploaderName": "חן + AI",
     "isUserApproved": true,
     "isCuratedSeed": true,
-    "createdAt": 1794400001007
+    "createdAt": 1794400001007,
+    "contextExplanations": {
+      "ויזה": "דרכון עם ויזה חדשה"
+    }
   },
   {
     "id": "new_008_id_card",
@@ -10526,7 +10787,8 @@ export const CURATED_USER_REPOSITORY_SEED = [
       "משימות",
       "תכנון",
       "מערכת שעות",
-      "שעות"
+      "שעות",
+      "תורנות"
     ],
     "association": "תאריך, פגישה, תזכורת, תור, חופשה",
     "domain": "daily_life",
@@ -10539,7 +10801,8 @@ export const CURATED_USER_REPOSITORY_SEED = [
       "פגישה": "פגישה מסומנת בלוח השנה בעיגול",
       "תכנון": "מתכננים את הרבעון על לוח השנה",
       "מערכת שעות": "לוח שנה מסדר את הימים כמו מערכת שעות",
-      "שעות": "שעות מסומנות בלוח השנה"
+      "שעות": "שעות מסומנות בלוח השנה",
+      "תורנות": "לוח שנה עם תורנויות מסומנות"
     }
   },
   {
@@ -10621,7 +10884,8 @@ export const CURATED_USER_REPOSITORY_SEED = [
       "כונן",
       "מערכת הפעלה",
       "עריכה",
-      "תיק עבודות"
+      "תיק עבודות",
+      "לינקדאין"
     ],
     "association": "עבודה, פגישה, כתיבה, תכנות, משרד",
     "domain": "daily_life",
@@ -10638,7 +10902,8 @@ export const CURATED_USER_REPOSITORY_SEED = [
       "תיק עבודות": "תיק עבודות באתר על המחשב",
       "אינטרנט": "המסך פתוח והאינטרנט מחבר לעולם כולו",
       "אקסל": "על המסך טבלת אקסל מלאה מספרים",
-      "כתיבה": "המקלדת בנייד הופכת מחשבות לכתיבה"
+      "כתיבה": "המקלדת בנייד הופכת מחשבות לכתיבה",
+      "לינקדאין": "לינקדאין פתוח על מחשב נייד"
     }
   },
   {
@@ -10655,7 +10920,12 @@ export const CURATED_USER_REPOSITORY_SEED = [
       "הקשבה",
       "שמיעה",
       "הקלטה",
-      "שיר"
+      "שיר",
+      "שכנים",
+      "רעש",
+      "כתוביות",
+      "הגייה",
+      "פודקאסט"
     ],
     "association": "מוזיקה, שיחה, ריצה, אימון, פגישה",
     "domain": "daily_life",
@@ -10669,7 +10939,12 @@ export const CURATED_USER_REPOSITORY_SEED = [
       "הקלטה": "אוזניות באולפן בזמן הקלטה",
       "שיר": "שיר אחד באוזניות, כל העולם בחוץ",
       "הקשבה": "האוזניות סוגרות רעש ופותחות הקשבה",
-      "שיחה": "אוזניות קשת על הראש, שיחה מתחילה"
+      "שיחה": "אוזניות קשת על הראש, שיחה מתחילה",
+      "שכנים": "אוזניות נגד רעש השכנים",
+      "רעש": "אוזניות חוסמות רעש",
+      "כתוביות": "אוזניות במקום כתוביות",
+      "הגייה": "אוזניות שומעות הגייה נכונה",
+      "פודקאסט": "אוזניות לפודקאסט בדרך"
     }
   },
   {
@@ -10765,7 +11040,8 @@ export const CURATED_USER_REPOSITORY_SEED = [
       "בית",
       "רכב",
       "מנעול",
-      "מפתחות"
+      "מפתחות",
+      "שכנים"
     ],
     "association": "נעילה, דלת, דירה, בית, רכב",
     "domain": "daily_life",
@@ -10776,7 +11052,9 @@ export const CURATED_USER_REPOSITORY_SEED = [
     "createdAt": 1794400001019,
     "contextExplanations": {
       "דלת": "המפתחות פותחים כל דלת נעולה",
-      "מפתחות": "הצרור כולו מפתחות — לא לשכוח לקחת"
+      "מפתחות": "הצרור כולו מפתחות — לא לשכוח לקחת",
+      "שכנים": "מפתח רזרבי אצל השכנים",
+      "דירה": "צרור מפתחות לדירה חדשה"
     }
   },
   {
@@ -11029,7 +11307,8 @@ export const CURATED_USER_REPOSITORY_SEED = [
       "קור",
       "ביצים",
       "בשר",
-      "הקפאה"
+      "הקפאה",
+      "מקרר"
     ],
     "association": "אוכל, מטבח, קניות, מצרכים, קור",
     "domain": "daily_life",
@@ -11040,7 +11319,8 @@ export const CURATED_USER_REPOSITORY_SEED = [
     "createdAt": 1794400001030,
     "contextExplanations": {
       "בשר": "בשר קר מחכה במקרר להפשרה",
-      "הקפאה": "מקרר מקפיא שאריות לשבוע הבא"
+      "הקפאה": "מקרר מקפיא שאריות לשבוע הבא",
+      "מקרר": "מקרר מלא במטבח"
     }
   },
   {
@@ -11098,7 +11378,8 @@ export const CURATED_USER_REPOSITORY_SEED = [
       "מכולת",
       "קפה",
       "ארוחה",
-      "חלבון"
+      "חלבון",
+      "מקרר"
     ],
     "association": "סופרמרקט, קניות, מכולת, קפה, ארוחה",
     "domain": "daily_life",
@@ -11108,7 +11389,8 @@ export const CURATED_USER_REPOSITORY_SEED = [
     "isCuratedSeed": true,
     "createdAt": 1794400001033,
     "contextExplanations": {
-      "חלבון": "חלב בקרטון, חלבון בכל לגימה"
+      "חלבון": "חלב בקרטון, חלבון בכל לגימה",
+      "מקרר": "קרטון חלב מהמקרר"
     }
   },
   {
@@ -11174,7 +11456,8 @@ export const CURATED_USER_REPOSITORY_SEED = [
       "מכולת",
       "ארוחה",
       "מקרר",
-      "גבינה"
+      "גבינה",
+      "כריך"
     ],
     "association": "סופרמרקט, קניות, מכולת, ארוחה, מקרר",
     "domain": "daily_life",
@@ -11184,7 +11467,8 @@ export const CURATED_USER_REPOSITORY_SEED = [
     "isCuratedSeed": true,
     "createdAt": 1794400001036,
     "contextExplanations": {
-      "גבינה": "החורים בחריץ מסגירים גבינה צהובה"
+      "גבינה": "החורים בחריץ מסגירים גבינה צהובה",
+      "כריך": "גבינה צהובה בתוך כריך"
     }
   },
   {
@@ -11585,7 +11869,9 @@ export const CURATED_USER_REPOSITORY_SEED = [
       "אשפוז",
       "בדיקה",
       "מרפאה",
-      "אחות"
+      "אחות",
+      "קשיש",
+      "בית חולים"
     ],
     "association": "רופא, אשפוז, בדיקה, מרפאה, אחות",
     "domain": "daily_life",
@@ -11595,7 +11881,9 @@ export const CURATED_USER_REPOSITORY_SEED = [
     "isCuratedSeed": true,
     "createdAt": 1794400001052,
     "contextExplanations": {
-      "רופא": "מיטת בית חולים מחכה לרופא"
+      "רופא": "מיטת בית חולים מחכה לרופא",
+      "קשיש": "מיטת בית חולים של קשיש",
+      "בית חולים": "מיטת בית חולים עם סדין לבן"
     }
   },
   {
@@ -11632,7 +11920,8 @@ export const CURATED_USER_REPOSITORY_SEED = [
       "נהיגה",
       "צמיג",
       "רכב",
-      "בלמים"
+      "בלמים",
+      "פנצ'ר"
     ],
     "association": "פנצר, גלגל, מוסך, טסט, נהיגה",
     "domain": "daily_life",
@@ -11643,7 +11932,8 @@ export const CURATED_USER_REPOSITORY_SEED = [
     "createdAt": 1794400001054,
     "contextExplanations": {
       "בלמים": "הבלם אוחז את הצמיג ועוצר אותו",
-      "צמיג": "צמיג שחור ועגול מחכה להחלפה מהירה"
+      "צמיג": "צמיג שחור ועגול מחכה להחלפה מהירה",
+      "פנצ'ר": "צמיג מפונצ׳ר ורפוי"
     }
   },
   {
@@ -11789,7 +12079,8 @@ export const CURATED_USER_REPOSITORY_SEED = [
       "כרטיס",
       "עבודה",
       "לימודים",
-      "אוטובוס"
+      "אוטובוס",
+      "הסעות"
     ],
     "association": "תחנה, נסיעה, כרטיס, עבודה, לימודים",
     "domain": "daily_life",
@@ -11797,7 +12088,10 @@ export const CURATED_USER_REPOSITORY_SEED = [
     "uploaderName": "חן + AI",
     "isUserApproved": true,
     "isCuratedSeed": true,
-    "createdAt": 1794400001060
+    "createdAt": 1794400001060,
+    "contextExplanations": {
+      "הסעות": "אוטובוס הסעות לאורחים"
+    }
   },
   {
     "id": "new_061_baby_bottle",
@@ -12068,7 +12362,9 @@ export const CURATED_USER_REPOSITORY_SEED = [
       "פן",
       "מספרה",
       "שיער",
-      "טיפוח"
+      "טיפוח",
+      "ספרייה",
+      "מילון"
     ],
     "association": "תספורת, פן, מספרה, שיער, טיפוח",
     "domain": "daily_life",
@@ -12076,7 +12372,11 @@ export const CURATED_USER_REPOSITORY_SEED = [
     "uploaderName": "חן + AI",
     "isUserApproved": true,
     "isCuratedSeed": true,
-    "createdAt": 1794400001070
+    "createdAt": 1794400001070,
+    "contextExplanations": {
+      "ספרייה": "עמוד ספרים מסתובב בספרייה",
+      "מילון": "מילון על עמוד ספרים מסתובב"
+    }
   },
   {
     "id": "new_071_hair_dryer",
@@ -12107,7 +12407,6 @@ export const CURATED_USER_REPOSITORY_SEED = [
     "title": "מכונת תספורת",
     "imageUrl": "/staged_images/pool/new_072_hair_clippers.jpg",
     "keywords": [
-      "ספר",
       "מספרה",
       "שיער",
       "גילוח",
@@ -12222,7 +12521,9 @@ export const CURATED_USER_REPOSITORY_SEED = [
       "משלוח מנות",
       "סופגניות",
       "אלבום",
-      "מזכרות"
+      "מזכרות",
+      "טבעות",
+      "מתנות"
     ],
     "association": "חגיגה, אירוע, מסיבה, חתונה, קניות",
     "domain": "daily_life",
@@ -12235,7 +12536,9 @@ export const CURATED_USER_REPOSITORY_SEED = [
       "משלוח מנות": "קופסת משלוח מנות עם סרט",
       "סופגניות": "קופסת סופגניות עם ריבה",
       "אלבום": "אלבום במתנה עם סרט",
-      "מזכרות": "מזכרת בקופסת מתנה"
+      "מזכרות": "מזכרת בקופסת מתנה",
+      "טבעות": "טבעת מסתתרת בקופסת מתנה עם סרט",
+      "מתנות": "מתנה עם סרט גדול"
     }
   },
   {
@@ -12249,7 +12552,8 @@ export const CURATED_USER_REPOSITORY_SEED = [
       "חופה",
       "אהבה",
       "תכשיט",
-      "טבעת"
+      "טבעת",
+      "טבעות"
     ],
     "association": "חתונה, אירוע, חופה, אהבה, תכשיט",
     "domain": "daily_life",
@@ -12260,7 +12564,8 @@ export const CURATED_USER_REPOSITORY_SEED = [
     "createdAt": 1794400001078,
     "contextExplanations": {
       "אהבה": "שתי טבעות זהב שלובות — אהבה שנחתמה",
-      "טבעת": "שתי טבעות הנישואין עונדות זו את זו"
+      "טבעת": "שתי טבעות הנישואין עונדות זו את זו",
+      "טבעות": "שתי טבעות נישואין זו לצד זו"
     }
   },
   {
@@ -12281,7 +12586,10 @@ export const CURATED_USER_REPOSITORY_SEED = [
       "אלרגיה",
       "צבעים",
       "לולב",
-      "נטיעה"
+      "נטיעה",
+      "שמלת כלה",
+      "חופה",
+      "התנדבות"
     ],
     "association": "מתנה, אירוע, שבת, אהבה, חגיגה",
     "domain": "daily_life",
@@ -12296,7 +12604,10 @@ export const CURATED_USER_REPOSITORY_SEED = [
       "צבעים": "זר פרחים בכל הצבעים",
       "לולב": "ארבעת המינים כמו זר חגיגי",
       "נטיעה": "פרחים ראשונים אחרי הנטיעה",
-      "תודה": "זר פרחים צבעוני אומר תודה בלי מילים"
+      "תודה": "זר פרחים צבעוני אומר תודה בלי מילים",
+      "שמלת כלה": "זר הכלה משלים את השמלה",
+      "חופה": "פרחים מקשטים את החופה",
+      "התנדבות": "זר תודה למתנדב"
     }
   },
   {
@@ -12364,7 +12675,8 @@ export const CURATED_USER_REPOSITORY_SEED = [
       "עדשה": "עדשת המצלמה מבריקה ונקייה",
       "חצובה": "מצלמה יציבה על חצובה",
       "מצלמה": "מצלמה דיגיטלית מוכנה לצילום",
-      "צילום": "מצלמה דיגיטלית לוכדת רגע"
+      "צילום": "מצלמה דיגיטלית לוכדת רגע",
+      "צלם": "מצלמה דיגיטלית של צלם אירועים"
     }
   },
   {
@@ -12513,7 +12825,8 @@ export const CURATED_USER_REPOSITORY_SEED = [
       "עסקים",
       "צילום",
       "ביטוח",
-      "סיסמה"
+      "סיסמה",
+      "צלם"
     ],
     "association": "אזעקה, בית, עסקים, צילום, ביטוח",
     "domain": "daily_life",
@@ -12523,7 +12836,8 @@ export const CURATED_USER_REPOSITORY_SEED = [
     "isCuratedSeed": true,
     "createdAt": 1794400001087,
     "contextExplanations": {
-      "סיסמה": "המצלמה צופה — הסיסמה שומרת בכניסה"
+      "סיסמה": "המצלמה צופה — הסיסמה שומרת בכניסה",
+      "צלם": "צלם שתמיד מסתכל"
     }
   },
   {
@@ -12620,7 +12934,9 @@ export const CURATED_USER_REPOSITORY_SEED = [
       "חשבונית",
       "הצעת מחיר",
       "הוצאות",
-      "לקוח"
+      "לקוח",
+      "שכר לימוד",
+      "ארנונה"
     ],
     "association": "סופרמרקט, תשלום, קניות, מכולת, חשבון",
     "domain": "daily_life",
@@ -12635,7 +12951,9 @@ export const CURATED_USER_REPOSITORY_SEED = [
       "הוצאות": "כל הוצאה נרשמת בקופה",
       "לקוח": "לקוח מרוצה משלם בקופה",
       "מחירים": "הקופה מציגה סכום — שם משווים מחירים",
-      "משכורת": "הקופה סופרת כסף — לבקש העלאת משכורת"
+      "משכורת": "הקופה סופרת כסף — לבקש העלאת משכורת",
+      "שכר לימוד": "קופה רושמת בולעת את שכר הלימוד",
+      "ארנונה": "קופה רושמת בולעת ארנונה"
     }
   },
   {
@@ -12707,7 +13025,11 @@ export const CURATED_USER_REPOSITORY_SEED = [
       "סיכום",
       "פרויקט",
       "ישיבה",
-      "גיוס"
+      "גיוס",
+      "קבוצת לימוד",
+      "מרצה",
+      "ניקוד",
+      "קורס"
     ],
     "association": "פגישה, תרשים, תכנון, לימודים, רעיון",
     "domain": "daily_life",
@@ -12724,7 +13046,11 @@ export const CURATED_USER_REPOSITORY_SEED = [
       "משימות": "על הלוח רשימת המשימות למחיקה",
       "סיכום": "על הלוח נשאר רק הסיכום",
       "צוות": "לוח מלא חצים ממפה את הצוות",
-      "רעיון": "לוח מחיק ריק מחכה לרעיון ראשון"
+      "רעיון": "לוח מחיק ריק מחכה לרעיון ראשון",
+      "קבוצת לימוד": "לוח מחיק של קבוצת הלימוד",
+      "מרצה": "מרצה כותב על לוח מחיק",
+      "ניקוד": "ניקוד כתוב על לוח מחיק",
+      "קורס": "לוח מחיק של קורס"
     }
   },
   {
@@ -12746,7 +13072,10 @@ export const CURATED_USER_REPOSITORY_SEED = [
       "הקלטה",
       "שיר",
       "מקהלה",
-      "תווים"
+      "תווים",
+      "מרצה",
+      "הגייה",
+      "פודקאסט"
     ],
     "association": "הופעה, פגישה, הרצאה, אירוע, שידור",
     "domain": "daily_life",
@@ -12762,7 +13091,10 @@ export const CURATED_USER_REPOSITORY_SEED = [
       "תווים": "שרים לפי התווים למיקרופון",
       "פרוטוקול": "מיקרופון לוכד כל מילה לפרוטוקול הרשמי",
       "שאלה": "מיקרופון פתוח מזמין לשאול שאלה חדה",
-      "שיעור": "מיקרופון המרצה מעביר שיעור לקהל גדול"
+      "שיעור": "מיקרופון המרצה מעביר שיעור לקהל גדול",
+      "מרצה": "מרצה עם מיקרופון באולם",
+      "הגייה": "מיקרופון קולט הגייה מדויקת",
+      "פודקאסט": "מיקרופון מקליט פודקאסט"
     }
   },
   {
@@ -12812,7 +13144,8 @@ export const CURATED_USER_REPOSITORY_SEED = [
     "isCuratedSeed": true,
     "createdAt": 1794400001097,
     "contextExplanations": {
-      "הזמנה": "הפעמון מצלצל — הזמנה חדשה בקבלה"
+      "הזמנה": "הפעמון מצלצל — הזמנה חדשה בקבלה",
+      "מלון": "פעמון קבלה במלון מצלצל"
     }
   },
   {
@@ -13000,7 +13333,11 @@ export const CURATED_USER_REPOSITORY_SEED = [
       "קרח",
       "קור",
       "חורף",
-      "נסיכה"
+      "נסיכה",
+      "צידנית",
+      "שלג",
+      "כפפות",
+      "סקי"
     ],
     "association": "קרח, קור, חורף, נסיכה",
     "domain": "daily_life",
@@ -13010,7 +13347,11 @@ export const CURATED_USER_REPOSITORY_SEED = [
     "isCuratedSeed": true,
     "createdAt": 1794400001105,
     "contextExplanations": {
-      "קרח": "אלזה מניפה יד ויוצרת קרח נוצץ"
+      "קרח": "אלזה מניפה יד ויוצרת קרח נוצץ",
+      "צידנית": "אלזה מקפיאה את הצידנית",
+      "שלג": "אלזה מלכת השלג מקפיאה הכול",
+      "כפפות": "כפפות שלג של אלזה",
+      "סקי": "אלזה גולשת על שלג"
     }
   },
   {
@@ -13171,7 +13512,8 @@ export const CURATED_USER_REPOSITORY_SEED = [
       "שמן זית",
       "תבלינים",
       "אורז",
-      "תיבול"
+      "תיבול",
+      "קייטרינג"
     ],
     "association": "בישול, מסעדה, ארוחה, מטבח, אפייה",
     "domain": "daily_life",
@@ -13185,7 +13527,8 @@ export const CURATED_USER_REPOSITORY_SEED = [
       "מרק": "שף טועם את המרק",
       "מסעדה": "שף עם כובע לבן במסעדה",
       "עוף": "השף מבשל את העוף במטבח",
-      "תבלינים": "כובע שף לבן, ידו מפזרת תבלינים"
+      "תבלינים": "כובע שף לבן, ידו מפזרת תבלינים",
+      "קייטרינג": "כובע שף של הקייטרינג"
     }
   },
   {
@@ -13249,7 +13592,8 @@ export const CURATED_USER_REPOSITORY_SEED = [
       "ארוחה",
       "קפה",
       "חשמל",
-      "לחם"
+      "לחם",
+      "כריך"
     ],
     "association": "בוקר, מטבח, ארוחה, קפה, חשמל",
     "domain": "daily_life",
@@ -13262,7 +13606,8 @@ export const CURATED_USER_REPOSITORY_SEED = [
       "בוקר"
     ],
     "contextExplanations": {
-      "לחם": "פרוסות הלחם קופצות מהמצנם חמות"
+      "לחם": "פרוסות הלחם קופצות מהמצנם חמות",
+      "כריך": "מצנם קולה לחם לכריך"
     }
   },
   {
@@ -13323,7 +13668,8 @@ export const CURATED_USER_REPOSITORY_SEED = [
       "משלוח",
       "אוכל",
       "יפן",
-      "ארוחה"
+      "ארוחה",
+      "קייטרינג"
     ],
     "association": "מסעדה, משלוח, אוכל, יפן, ארוחה",
     "domain": "daily_life",
@@ -13333,7 +13679,8 @@ export const CURATED_USER_REPOSITORY_SEED = [
     "isCuratedSeed": true,
     "createdAt": 1794400001117,
     "contextExplanations": {
-      "משלוח": "מגש הסושי הגיע — לאסוף את המשלוח"
+      "משלוח": "מגש הסושי הגיע — לאסוף את המשלוח",
+      "קייטרינג": "מגש סושי מהקייטרינג"
     }
   },
   {
@@ -13372,7 +13719,9 @@ export const CURATED_USER_REPOSITORY_SEED = [
       "אירוע",
       "חתונה",
       "בלונים",
-      "חג"
+      "חג",
+      "חופה",
+      "אולם"
     ],
     "association": "חגיגה, מסיבה, הצלחה, אירוע, חתונה",
     "domain": "daily_life",
@@ -13384,7 +13733,9 @@ export const CURATED_USER_REPOSITORY_SEED = [
     "contextExplanations": {
       "חג": "פקק השמפניה קופץ ופותח חג",
       "חתונה": "השמפניה נפתחת לחיי החתונה",
-      "מסיבה": "הפקק קופץ — המסיבה מתחילה"
+      "מסיבה": "הפקק קופץ — המסיבה מתחילה",
+      "חופה": "שמפניה נפתחת מיד אחרי החופה",
+      "אולם": "שמפניה נפתחת באולם החתונות"
     }
   },
   {
@@ -13399,13 +13750,20 @@ export const CURATED_USER_REPOSITORY_SEED = [
       "טיול",
       "פארק",
       "לא לשבת בבית",
-      "אופניים"
+      "אופניים",
+      "פנצ'ר",
+      "קסדה",
+      "הילוכים"
     ],
     "association": "רכיבה, אימון, כושר, טיול, פארק, לא לשבת בבית",
     "contextExplanations": {
       "לא לשבת בבית": "תנועה ורכיבה בחוץ",
       "לשבת בבית": "תנועה ורכיבה בחוץ",
-      "אופניים": "אופני הרים מטפסים בשביל"
+      "אופניים": "אופני הרים מטפסים בשביל",
+      "פנצ'ר": "אופניים עם פנצ'ר בצד הדרך",
+      "קסדה": "רוכב הרים עם קסדה",
+      "הילוכים": "הילוכים של אופני הרים",
+      "כפפות": "כפפות רכיבה על אופני הרים"
     },
     "domain": "daily_life",
     "category": "🚗 5. כלי תחבורה מכל הזמנים (201–250)",
@@ -13539,7 +13897,11 @@ export const CURATED_USER_REPOSITORY_SEED = [
       "קרם הגנה",
       "מטפלת",
       "כיסא",
-      "שמשייה"
+      "שמשייה",
+      "מושב",
+      "קשיש",
+      "כובע שמש",
+      "בגדי ים"
     ],
     "association": "חוף, ים, קיץ, חופשה, שיזוף",
     "domain": "daily_life",
@@ -13552,7 +13914,12 @@ export const CURATED_USER_REPOSITORY_SEED = [
       "קרם הגנה": "מתחת לשמשייה מורחים קרם הגנה",
       "מטפלת": "כיסא נוח למנוחה בהשגחת מטפלת",
       "כיסא": "כיסא נוח בצל שמשייה",
-      "שמשייה": "כיסא נוח בצל שמשייה"
+      "שמשייה": "כיסא נוח בצל שמשייה",
+      "מושב": "כיסא נוח הוא מושב לחופשה",
+      "קשיש": "קשיש נח בכיסא נוח",
+      "חוף": "כיסא נוח על חוף הים",
+      "כובע שמש": "שמשייה היא כובע שמש ענק",
+      "בגדי ים": "בגדי ים על כיסא נוח בחוף"
     }
   },
   {
@@ -13566,7 +13933,9 @@ export const CURATED_USER_REPOSITORY_SEED = [
       "שמש",
       "בריכה",
       "טיול",
-      "קרם הגנה"
+      "קרם הגנה",
+      "כובע שמש",
+      "בגדי ים"
     ],
     "association": "חוף, קיץ, שמש, בריכה, טיול",
     "domain": "daily_life",
@@ -13577,7 +13946,9 @@ export const CURATED_USER_REPOSITORY_SEED = [
     "createdAt": 1794400001126,
     "contextExplanations": {
       "קרם הגנה": "בקבוק קרם הגנה ליד המגבת",
-      "בריכה": "הקרם מגן מהשמש ליד הבריכה"
+      "בריכה": "הקרם מגן מהשמש ליד הבריכה",
+      "כובע שמש": "קרם הגנה וכובע שמש",
+      "בגדי ים": "קרם הגנה על בגדי ים"
     }
   },
   {
@@ -13592,7 +13963,8 @@ export const CURATED_USER_REPOSITORY_SEED = [
       "חופשה",
       "אופנה",
       "קרם הגנה",
-      "משקפיים"
+      "משקפיים",
+      "כובע שמש"
     ],
     "association": "קיץ, חוף, נהיגה, חופשה, אופנה",
     "domain": "daily_life",
@@ -13603,7 +13975,8 @@ export const CURATED_USER_REPOSITORY_SEED = [
     "createdAt": 1794400001127,
     "contextExplanations": {
       "קרם הגנה": "משקפי שמש וקרם הגנה — צמד החוף",
-      "משקפיים": "משקפי השמש על העיניים — לקבוע תור"
+      "משקפיים": "משקפי השמש על העיניים — לקבוע תור",
+      "כובע שמש": "משקפי שמש וכובע רחב"
     }
   },
   {
@@ -13617,7 +13990,8 @@ export const CURATED_USER_REPOSITORY_SEED = [
       "אריזה",
       "נסיעה",
       "מלון",
-      "מזוודה"
+      "מזוודה",
+      "ויזה"
     ],
     "association": "טיסה, חופשה, אריזה, נסיעה, מלון",
     "domain": "daily_life",
@@ -13628,7 +14002,9 @@ export const CURATED_USER_REPOSITORY_SEED = [
     "createdAt": 1794400001128,
     "contextExplanations": {
       "חופשה": "המזוודה על גלגלים יוצאת לחופשה",
-      "טיסה": "המזוודה המתגלגלת ממהרת לטיסה"
+      "טיסה": "המזוודה המתגלגלת ממהרת לטיסה",
+      "ויזה": "מזוודה מוכנה, ויזה ביד",
+      "מלון": "מזוודה מגיעה למלון"
     }
   },
   {
@@ -13645,7 +14021,8 @@ export const CURATED_USER_REPOSITORY_SEED = [
       "יומן",
       "תכנון",
       "מערכת שעות",
-      "שעות"
+      "שעות",
+      "תורנות"
     ],
     "association": "זמן, פגישה, שעה, איחור, דדליין",
     "domain": "daily_life",
@@ -13659,7 +14036,8 @@ export const CURATED_USER_REPOSITORY_SEED = [
       "שעות": "מחוגי השעון סופרים שעות עבודה",
       "יומן": "שעון הקיר מסדר את שעות היומן",
       "פגישה": "השעון קובע מתי הפגישה עם נועה",
-      "תכנון": "שעון קיר עגול מחלק זמן לתכנון"
+      "תכנון": "שעון קיר עגול מחלק זמן לתכנון",
+      "תורנות": "שעון קיר מראה מתי התור שלי"
     }
   },
   {
@@ -13696,7 +14074,9 @@ export const CURATED_USER_REPOSITORY_SEED = [
       "שמיעה",
       "מצוקה",
       "מקהלה",
-      "התראות"
+      "התראות",
+      "רעש",
+      "הגייה"
     ],
     "association": "הודעה, אירוע, הפגנה, פרסום, קריאה",
     "domain": "daily_life",
@@ -13709,7 +14089,9 @@ export const CURATED_USER_REPOSITORY_SEED = [
       "שמיעה": "מגפון צועק כדי שישמעו רחוק",
       "מצוקה": "מגפון קורא לעזרה במצוקה",
       "מקהלה": "קולות רבים מתאחדים כמו מגפון אחד",
-      "התראות": "מגפון הוא התראה בקול רם"
+      "התראות": "מגפון הוא התראה בקול רם",
+      "רעש": "מגפון עושה רעש גדול",
+      "הגייה": "מגפון מגביר הגייה"
     }
   },
   {
@@ -13724,7 +14106,9 @@ export const CURATED_USER_REPOSITORY_SEED = [
       "פרסום",
       "הדפסה",
       "מאמר",
-      "מנוי"
+      "מנוי",
+      "מילון",
+      "מילים"
     ],
     "association": "חדשות, בוקר, קריאה, קפה, פרסום",
     "domain": "daily_life",
@@ -13739,7 +14123,9 @@ export const CURATED_USER_REPOSITORY_SEED = [
     "contextExplanations": {
       "הדפסה": "העיתון המקופל יצא זה עתה מהדפסה",
       "מנוי": "העיתון מגיע כל יום למנוי",
-      "קפה": "עיתון בוקר מקופל מחכה ליד הקפה"
+      "קפה": "עיתון בוקר מקופל מחכה ליד הקפה",
+      "מילון": "מילון ליד עיתון בוקר",
+      "מילים": "עיתון מלא מילים חדשות"
     }
   },
   {
@@ -13789,7 +14175,8 @@ export const CURATED_USER_REPOSITORY_SEED = [
       "חוזה",
       "סדר",
       "קובץ",
-      "תיקיות"
+      "תיקיות",
+      "ארנונה"
     ],
     "association": "תיוק, משרד, עבודה, חוזה, סדר",
     "domain": "daily_life",
@@ -13799,7 +14186,8 @@ export const CURATED_USER_REPOSITORY_SEED = [
     "isCuratedSeed": true,
     "createdAt": 1794400001134,
     "contextExplanations": {
-      "חוזה": "החוזה שמור בתיקיית המסמכים"
+      "חוזה": "החוזה שמור בתיקיית המסמכים",
+      "ארנונה": "תיקיית מסמכים עם חשבון ארנונה"
     }
   },
   {
@@ -13818,7 +14206,8 @@ export const CURATED_USER_REPOSITORY_SEED = [
       "ישיבה",
       "תיק עבודות",
       "לקוח",
-      "חליפה"
+      "חליפה",
+      "לינקדאין"
     ],
     "association": "עבודה, פגישה, עסקים, משרד, משפט",
     "domain": "daily_life",
@@ -13834,7 +14223,8 @@ export const CURATED_USER_REPOSITORY_SEED = [
       "חליפה": "חליפה ותיק מנהלים לעבודה",
       "משרד": "התיק הולך למשרד עם הציוד",
       "פגישה": "התיק מוכן לפגישה בשעה שלוש",
-      "ראיון": "תיק מנהלים ביד, נכנסים לראיון עבודה"
+      "ראיון": "תיק מנהלים ביד, נכנסים לראיון עבודה",
+      "לינקדאין": "תיק מנהלים לפרופיל מקצועי"
     }
   },
   {
@@ -13855,7 +14245,10 @@ export const CURATED_USER_REPOSITORY_SEED = [
       "דחיינות",
       "ארון",
       "פרקט",
-      "פנסיה"
+      "פנסיה",
+      "מושב",
+      "ספה",
+      "דירה"
     ],
     "association": "מנוחה, בית, רהיטים, טלוויזיה, אירוח",
     "domain": "daily_life",
@@ -13873,7 +14266,10 @@ export const CURATED_USER_REPOSITORY_SEED = [
       "ארון": "ארון גדול ליד הספה",
       "פרקט": "ספה עומדת על פרקט חדש",
       "פנסיה": "ספה נוחה לימי הפנסיה",
-      "טלוויזיה": "הספה פונה אל הטלוויזיה בסלון"
+      "טלוויזיה": "הספה פונה אל הטלוויזיה בסלון",
+      "מושב": "ספה — מושב רך ורחב",
+      "ספה": "ספה בסלון המשותף",
+      "דירה": "ספה בסלון הדירה"
     }
   },
   {
@@ -13889,7 +14285,8 @@ export const CURATED_USER_REPOSITORY_SEED = [
       "מלון",
       "פיגמה",
       "מיטה",
-      "שמיכה"
+      "שמיכה",
+      "שקט"
     ],
     "association": "שינה, לילה, מנוחה, רהיטים, מלון",
     "domain": "daily_life",
@@ -13903,7 +14300,8 @@ export const CURATED_USER_REPOSITORY_SEED = [
       "שמיכה": "שמיכה מקופלת על מיטה מוצעת",
       "מלון": "המיטה המוצעת מחכה בחדר המלון",
       "פיגמה": "המיטה מחכה — ללבוש פיגמה ולישון",
-      "שינה": "מיטה זוגית מוצעת מחכה לשינה מוקדמת"
+      "שינה": "מיטה זוגית מוצעת מחכה לשינה מוקדמת",
+      "שקט": "מיטה מוצעת לשקט של שינה"
     }
   },
   {
@@ -14125,7 +14523,8 @@ export const CURATED_USER_REPOSITORY_SEED = [
     "isCuratedSeed": true,
     "createdAt": 1794400001145,
     "contextExplanations": {
-      "הקלטה": "קלאפר מסמן: הקלטה מתחילה"
+      "הקלטה": "קלאפר מסמן: הקלטה מתחילה",
+      "צלם": "קלאפר — הצלם מתחיל לצלם"
     }
   },
   {
@@ -14199,7 +14598,10 @@ export const CURATED_USER_REPOSITORY_SEED = [
       "אקדמיה",
       "ספרים",
       "סמינריון",
-      "ארון"
+      "ארון",
+      "קבוצת לימוד",
+      "מילון",
+      "ספר"
     ],
     "association": "קריאה, לימודים, ספרייה, סדר, אקדמיה",
     "domain": "daily_life",
@@ -14210,7 +14612,12 @@ export const CURATED_USER_REPOSITORY_SEED = [
     "createdAt": 1794400001148,
     "contextExplanations": {
       "ארון": "כוננית היא ארון של ספרים",
-      "סדר": "הספרים דחוסים — צריך לעשות סדר"
+      "סדר": "הספרים דחוסים — צריך לעשות סדר",
+      "קבוצת לימוד": "קבוצת לימוד מול כוננית ספרים",
+      "סמינריון": "כוננית מקורות לסמינריון",
+      "ספרייה": "כוננית עמוסה של ספרייה",
+      "מילון": "מילון עבה על כוננית",
+      "ספר": "כוננית ספרים עמוסה עד תקרה"
     }
   },
   {
@@ -14226,7 +14633,8 @@ export const CURATED_USER_REPOSITORY_SEED = [
       "טקס",
       "סמינריון",
       "קורות חיים",
-      "גיוס"
+      "גיוס",
+      "המלצה"
     ],
     "association": "תואר, לימודים, אוניברסיטה, הצלחה, טקס",
     "domain": "daily_life",
@@ -14238,7 +14646,8 @@ export const CURATED_USER_REPOSITORY_SEED = [
     "contextExplanations": {
       "גיוס": "תעודה ביד — מוכן לגיוס",
       "הצלחה": "התעודה המגולגלת חותמת הצלחה מוכחת",
-      "קורות חיים": "תעודה מגולגלת בסרט מסכמת קורות חיים"
+      "קורות חיים": "תעודה מגולגלת בסרט מסכמת קורות חיים",
+      "המלצה": "תעודה מגולגלת כמו מכתב המלצה"
     }
   },
   {
@@ -14251,7 +14660,8 @@ export const CURATED_USER_REPOSITORY_SEED = [
       "עזרה",
       "כסף",
       "מטבעות",
-      "חסד"
+      "חסד",
+      "התנדבות"
     ],
     "association": "תרומה, עזרה, כסף, מטבעות, חסד",
     "domain": "daily_life",
@@ -14261,7 +14671,8 @@ export const CURATED_USER_REPOSITORY_SEED = [
     "isCuratedSeed": true,
     "createdAt": 1794400001150,
     "contextExplanations": {
-      "תרומה": "קופת צדקה מתמלאת מטבע אחר מטבע"
+      "תרומה": "קופת צדקה מתמלאת מטבע אחר מטבע",
+      "התנדבות": "קופת צדקה של מתנדבים"
     }
   },
   {
@@ -14303,7 +14714,9 @@ export const CURATED_USER_REPOSITORY_SEED = [
       "קופת חולים",
       "לב",
       "בדיקת דם",
-      "ווטרינר"
+      "ווטרינר",
+      "קשיש",
+      "תרומת דם"
     ],
     "association": "רופא, בדיקה, חיסון, זריקה, מרפאה",
     "domain": "daily_life",
@@ -14315,7 +14728,9 @@ export const CURATED_USER_REPOSITORY_SEED = [
     "contextExplanations": {
       "רופא": "סטטוסקופ על צוואר הרופא",
       "ווטרינר": "הסטטוסקופ בודק לב של חיה אצל ווטרינר",
-      "חיסון": "הבדיקה שלפני החיסון נעשית בסטטוסקופ"
+      "חיסון": "הבדיקה שלפני החיסון נעשית בסטטוסקופ",
+      "קשיש": "סטטוסקופ בודק קשיש",
+      "תרומת דם": "בדיקה לפני תרומת דם"
     }
   },
   {
@@ -14330,7 +14745,8 @@ export const CURATED_USER_REPOSITORY_SEED = [
       "נמל תעופה",
       "טיסה",
       "מזוודה",
-      "רישיון"
+      "רישיון",
+      "ויזה"
     ],
     "association": "דרכון, ביומטרי, משרד הפנים, נמל תעופה",
     "domain": "daily_life",
@@ -14342,7 +14758,8 @@ export const CURATED_USER_REPOSITORY_SEED = [
     "contextExplanations": {
       "טיסה": "הדרכון הביומטרי פותח את הטיסה",
       "מזוודה": "הדרכון מונח ליד מזוודה ארוזה לנסיעה",
-      "רישיון": "דרכון ביומטרי מזכיר לחדש גם רישיון"
+      "רישיון": "דרכון ביומטרי מזכיר לחדש גם רישיון",
+      "ויזה": "ויזה מודבקת בדרכון ביומטרי"
     }
   },
   {
@@ -14359,7 +14776,9 @@ export const CURATED_USER_REPOSITORY_SEED = [
       "מרצה",
       "מחקר",
       "מאמר",
-      "מגילה"
+      "מגילה",
+      "תרגיל",
+      "המלצה"
     ],
     "association": "חוזה, שכירות, עורך דין, חתימה, סמינריון",
     "domain": "daily_life",
@@ -14371,7 +14790,10 @@ export const CURATED_USER_REPOSITORY_SEED = [
     "contextExplanations": {
       "מגילה": "מגילה נכתבת בנוצה ודיו",
       "חוזה": "עט הנוצה חותם חוזה בדיו",
-      "מאמר": "עט הנוצה כתב מאמר בדיו"
+      "מאמר": "עט הנוצה כתב מאמר בדיו",
+      "תרגיל": "עט נוצה פותר תרגיל",
+      "סמינריון": "עט נוצה כותב סמינריון",
+      "המלצה": "עט נוצה חותם על המלצה"
     }
   },
   {
@@ -14464,7 +14886,10 @@ export const CURATED_USER_REPOSITORY_SEED = [
       "לתלות מדף",
       "ספרים",
       "עץ",
-      "קיר"
+      "קיר",
+      "ספרייה",
+      "ספר",
+      "מילון"
     ],
     "association": "מדף, לתלות מדף, ספרים, עץ, קיר",
     "domain": "daily_life",
@@ -14474,7 +14899,10 @@ export const CURATED_USER_REPOSITORY_SEED = [
     "isCuratedSeed": true,
     "createdAt": 1794400001162,
     "contextExplanations": {
-      "ספרים": "המדף מלא ספרים להחזיר לספרייה"
+      "ספרים": "המדף מלא ספרים להחזיר לספרייה",
+      "ספרייה": "מדף ספרים בספרייה",
+      "ספר": "מדף ספרים מלא",
+      "מילון": "מילון עבה על מדף ספרים"
     }
   },
   {
@@ -14538,7 +14966,8 @@ export const CURATED_USER_REPOSITORY_SEED = [
       "ציון",
       "חזרה",
       "זמן",
-      "סבלנות"
+      "סבלנות",
+      "תרגיל"
     ],
     "association": "מבחן, בחינה, לימודים, ציון",
     "domain": "daily_life",
@@ -14553,7 +14982,8 @@ export const CURATED_USER_REPOSITORY_SEED = [
       "זמן": "החול האוזל מודד זמן שלא חוזר",
       "לימודים": "החול אוזל על הדף בזמן לימודים",
       "מבחן": "שעון החול לוחץ על דף המבחן",
-      "סבלנות": "החול נופל לאט — סבלנות במבחן"
+      "סבלנות": "החול נופל לאט — סבלנות במבחן",
+      "תרגיל": "שעון חול מעל דף התרגיל"
     }
   },
   {
@@ -14591,7 +15021,7 @@ export const CURATED_USER_REPOSITORY_SEED = [
       "הודעה",
       "שליחה",
       "תיבה",
-      "מרצה"
+      "הזמנה"
     ],
     "association": "מייל, הודעה, שליחה, תיבה",
     "domain": "daily_life",
@@ -14604,7 +15034,8 @@ export const CURATED_USER_REPOSITORY_SEED = [
     "createdAt": 1795200000000,
     "contextExplanations": {
       "הודעה": "המעטפה עפה — ההודעה כבר בדרך",
-      "מייל": "המעטפה עפה — מייל בדרך ללקוח"
+      "מייל": "המעטפה עפה — מייל בדרך ללקוח",
+      "הזמנה": "הזמנה עפה אל האורחים"
     }
   },
   {
@@ -14703,7 +15134,8 @@ export const CURATED_USER_REPOSITORY_SEED = [
       "קצר",
       "תיקון",
       "שקע",
-      "קבלן"
+      "קבלן",
+      "קסדה"
     ],
     "association": "חשמלאי, חשמל, קצר, תיקון",
     "domain": "daily_life",
@@ -14717,7 +15149,8 @@ export const CURATED_USER_REPOSITORY_SEED = [
     "contextExplanations": {
       "קבלן": "קסדה צהובה של קבלן באתר",
       "חשמל": "החשמלאי בקסדה הצהובה מטפל בחשמל",
-      "חשמלאי": "הקסדה הצהובה מסמנת חשמלאי בעבודה"
+      "חשמלאי": "הקסדה הצהובה מסמנת חשמלאי בעבודה",
+      "קסדה": "קסדה צהובה על הראש"
     }
   },
   {
@@ -14777,7 +15210,8 @@ export const CURATED_USER_REPOSITORY_SEED = [
     "keywords": [
       "אוטובוס",
       "נסיעה",
-      "תחבורה"
+      "תחבורה",
+      "הסעות"
     ],
     "association": "אוטובוס, נסיעה, תחבורה",
     "domain": "daily_life",
@@ -14785,7 +15219,8 @@ export const CURATED_USER_REPOSITORY_SEED = [
     "isUserApproved": true,
     "isCuratedSeed": true,
     "contextExplanations": {
-      "אוטובוס": "אוטובוס צבוע כולו — אי אפשר לפספס אותו בתחנה"
+      "אוטובוס": "אוטובוס צבוע כולו — אי אפשר לפספס אותו בתחנה",
+      "הסעות": "אוטובוס הסעות צבעוני וחגיגי"
     },
     "createdAt": 1797889351923
   },
