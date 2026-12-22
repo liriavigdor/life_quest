@@ -6,7 +6,7 @@
 // (empty/enumeration/budget/order/broken/transformations), timing.
 // Usage: node tests/tester-mega.mjs [--lists 1000] [--set A|B|both] [--examples N]
 import { readFileSync, existsSync } from 'node:fs';
-import { initUserImageRepository, findBestUserImagesForTask, toCanonicalKey } from '../src/utils/userImageRepository.js';
+import { initUserImageRepository, findBestUserImagesForTask, toCanonicalKey, universalFallbackAnchors } from '../src/utils/userImageRepository.js';
 import { assignAnchorsToList, silhouetteFamilyOf, isLiteralAnchor } from '../src/utils/candidateDiversity.js';
 import {
   authorWeaveStory, hasEnumerationOnlyStory, hasBrokenAnchorName,
@@ -57,6 +57,21 @@ const NOUNS_C = [
   ['מחברת ציור','ציור'],['צבעי מים','צבעים'],['מכחולים','מכחול'],['בד קנבס','קנבס'],['חימר'],['פלסטלינה'],['חרוזים'],['חוט רקמה','רקמה'],['מחט'],['כפתורים','כפתור'],
   ['זרעים לגינה','זרעים'],['שתילים','שתיל'],['אדנית'],['מזמרה'],['כפפות גינה','גינה'],['מריצה'],['טורייה'],['מגרפה'],['צינור גינה','גינה'],['ממטרה'],
 ];
+
+// Set D: fresh held-out vocab authored 2026-12-22 23:46 loop, never fitted.
+const NOUNS_D = [
+  ['אבוקדו'],['קיווי'],['אוכמניות'],['פטל'],['דובדבנים'],['סלק'],['כרובית'],['ברוקולי'],['אפונה'],['תירס'],
+  ['מקלדת'],['מדפסת'],['סורק'],['כבל'],['משקפת'],['אקווריום'],['כלוב'],['רצועה'],['קולר'],['מקדחה'],
+  ['מסור'],['פלס'],['ברגים','בורג'],['מסמרים','מסמר'],['דיבלים'],['אזיקונים'],['מסננת'],['קולפן'],['פומפייה'],['פותחן'],
+  ['מגש'],['קנקן'],['תרמוס'],['צידנית'],['מטף'],['מנעול'],['שלט'],['אנטנה'],['ראוטר'],['מודם'],
+  ['משקל'],['משאף'],['חיתולים'],['מגבונים'],['מוצץ'],['עגלה'],['קסדה'],['משקולות'],['גומייה'],['הליכון'],
+  ['סולם'],['רולר'],['טפטפות'],['ארגז כלים','כלים'],['סרט מדידה','מדידה'],['ניילון נצמד','ניילון'],['תבנית אפייה','אפייה'],['מערוך'],['חולץ פקקים','פקקים'],['גלאי עשן','עשן'],
+  ['כונן קשיח','כונן'],['מטען אלחוטי','מטען'],['שעון חכם','שעון'],['מד לחץ דם','לחץ'],['קרם לחות','לחות'],['מושב בטיחות','בטיחות'],['מגני ברכיים','ברכיים'],['חבל קפיצה','קפיצה'],['דלי צבע','צבע'],['נייר שיוף','שיוף'],
+  ['משמש'],['נקטרינה'],['קולורבי'],['צנון'],['שעועית'],['אפרסמון'],['פסיפלורה'],['ליצי'],['חבוש'],['שסק'],
+  ['מצקת'],['תרווד'],['מלקחיים'],['קרש חיתוך','חיתוך'],['סכין שף','סכין'],['מחבת גריל','גריל'],['סיר לחץ','לחץ'],['קומקום'],['טוסטר'],['מיקרוגל'],
+  ['מקפיא'],['מייבש כביסה','כביסה'],['מדיח כלים','כלים'],['שואב אבק','שואב'],['מגהץ קיטור','קיטור'],['מאוורר'],['מזגן'],['תנור חימום','חימום'],['רדיאטור'],['דוד שמש','שמש'],
+];
+
 const VERBS = ['לקנות','להזמין','להביא','לסדר','לבדוק','להכין','לשלוח','להחזיר','לתקן','לנקות','לרשום','לזכור'];
 const PEOPLE = ['לאמא','לאבא','לדנה','ליוסי','למפקד','לשכן','לחבר','לאחות','לסבתא','למנהל'];
 const TIMES = ['מחר','היום בערב','ביום שישי','בבוקר','אחרי העבודה','בשבוע הבא','לפני החג','בצהריים'];
@@ -110,6 +125,8 @@ function candidatesFor(task, branch) {
   push(findBestUserImagesForTask(branch, 8, { mode: 'branches', minScore: 220 }));
   if (branch !== task) push(findBestUserImagesForTask(task, 8, { mode: 'branches', minScore: 220, explanationKeys: [branch] }));
   push(findBestUserImagesForTask(task, 3, { mode: 'roots', minScore: 300, explanationKeys: [branch] }).filter(h => isStrongRootMatch(task, h)));
+  // Mirror live broadFallback/agent2: universal peg fills to 3, flagged.
+  if (candidates.length < 3) push(universalFallbackAnchors(branch, 3 - candidates.length, seen));
   return candidates;
 }
 
@@ -118,7 +135,7 @@ async function runSet(name, nouns, lists, seed, examples) {
   const m = { items: 0, extractHit: 0, chosen: 0, clean: 0, weak: 0, missing: 0, literal: 0,
     explPresent: 0, explReveals: 0, imgOk: 0, collisions: 0, adjFam: 0,
     storyEmpty: 0, storyEnum: 0, storyOver: 0, storyBroken: 0, storyAnchorsOk: 0,
-    storyWords: 0, storyTrans: 0, storyInversions: 0, lists: 0, storyLists: 0 };
+    storyWords: 0, storyTrans: 0, storyInversions: 0, lists: 0, storyLists: 0, peg: 0 };
   const fails = { extract: [], missing: [], weak: [], literal: [], noExpl: [], story: [] };
   const nounStats = new Map();
   const bump = (noun, key) => { const s = nounStats.get(noun) || { total: 0, missing: 0, weak: 0, noExpl: 0 }; s[key]++; nounStats.set(noun, s); };
@@ -144,7 +161,7 @@ async function runSet(name, nouns, lists, seed, examples) {
       else if (fails.extract.length < examples) fails.extract.push(`"${st.task}" branch="${st.branch}" expected=${st.expected.join('/')}`);
       const n = st.candidates.length;
       if (!a.chosen || n === 0) { m.missing++; bump(st.expected[0],'missing'); if (fails.missing.length < examples) fails.missing.push(`"${st.task}" branch="${st.branch}"`); }
-      else if (n < 3 || a.weakAnchor) { m.weak++; bump(st.expected[0],'weak'); if (fails.weak.length < examples) fails.weak.push(`"${st.task}" branch="${st.branch}" n=${n} -> ${a.chosen.title}`); }
+      else if (n < 3 || a.weakAnchor || a.chosen.universalPeg) { m.weak++; if (a.chosen.universalPeg) m.peg++; bump(st.expected[0],'weak'); if (fails.weak.length < examples) fails.weak.push(`"${st.task}" branch="${st.branch}" n=${n} -> ${a.chosen.title}`); }
       else m.clean++;
       if (a.chosen) {
         m.chosen++;
@@ -177,7 +194,7 @@ async function runSet(name, nouns, lists, seed, examples) {
   const pc = (x, d) => `${x}/${d} (${(100 * x / Math.max(1, d)).toFixed(1)}%)`;
   console.log(`\n=== MEGA set ${name}: ${m.lists} lists, ${m.items} items, ${(ms / 1000).toFixed(1)}s (${(ms / m.items).toFixed(1)}ms/item) ===`);
   console.log(`extraction hit:      ${pc(m.extractHit, m.items)}`);
-  console.log(`clean/weak/missing:  ${pc(m.clean, m.items)} / ${m.weak} / ${m.missing}`);
+  console.log(`clean/weak/missing:  ${pc(m.clean, m.items)} / ${m.weak} (peg ${m.peg}) / ${m.missing}`);
   console.log(`literal chosen:      ${pc(m.literal, m.chosen)} (lower better)`);
   console.log(`explanation present: ${pc(m.explPresent, m.chosen)}  reveals branch: ${pc(m.explReveals, m.chosen)}`);
   console.log(`image file ok:       ${pc(m.imgOk, m.chosen)}`);
@@ -194,6 +211,8 @@ await initUserImageRepository();
 const lists = Number((process.argv.find(a => a.startsWith('--lists=')) || '--lists=1000').split('=')[1]);
 const set = (process.argv.find(a => a.startsWith('--set=')) || '--set=both').split('=')[1];
 const examples = Number((process.argv.find(a => a.startsWith('--examples=')) || '--examples=15').split('=')[1]);
-if (set !== 'B') await runSet('A (tuning vocab)', NOUNS_A, lists, 20261222, examples);
-if (set !== 'A' && set !== 'C') await runSet('B (held-out vocab)', NOUNS_B, lists, 987654321, examples);
+if (set === 'D') await runSet('D (fresh held-out vocab)', NOUNS_D, lists, 42424242, examples);
+else if (set !== 'B' && set !== 'C') await runSet('A (tuning vocab)', NOUNS_A, lists, 20261222, examples);
+if (set !== 'A' && set !== 'C' && set !== 'D') await runSet('B (held-out vocab)', NOUNS_B, lists, 987654321, examples);
 if (set === 'C' || set === 'both') await runSet('C (fresh held-out vocab)', NOUNS_C, lists, 555777999, examples);
+if (set === 'both') await runSet('D (fresh held-out vocab)', NOUNS_D, lists, 42424242, examples);

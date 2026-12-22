@@ -30,7 +30,8 @@ import {
   dislikeAndRemoveMnemonicImage,
   isAssociationDisliked,
   toCanonicalKey,
-  getCuratedArchetypeTitles
+  getCuratedArchetypeTitles,
+  universalFallbackAnchors
 } from './userImageRepository.js';
 import { generateDynamicFallbackCard } from './fallbackCard.js';
 import { isRejectedImageUrl, filterGateClean } from '../data/rejectedImages.js';
@@ -1169,7 +1170,23 @@ export function broadFallbackCandidates(taskText = '', branchKeyword = '', limit
       fromPool: true,
       source: 'thematic_pool_fallback'
     }));
-  return diversifyCandidates(mapped, limit, `${cleanTask} ${branch}`.trim());
+  const diversified = diversifyCandidates(mapped, limit, `${cleanTask} ${branch}`.trim());
+  if (diversified.length < limit) {
+    // שם שלא במאגר: עוגן־יתד מפתיע עם משפט־סימן, לא placeholder מילולי.
+    const used = new Set([...excludeUrls, ...diversified.map(c => c.imageUrl)]);
+    for (const peg of universalFallbackAnchors(branch || cleanTask, limit - diversified.length, used)) {
+      diversified.push({
+        anchorName: peg.title || branch || cleanTask,
+        imageUrl: peg.imageUrl,
+        emoji: peg.emoji || '⭐',
+        explanation: revealingExplanation(peg.title || branch, cleanTask, peg.explanation),
+        fromPool: true,
+        universalPeg: true,
+        source: 'universal_peg_fallback'
+      });
+    }
+  }
+  return diversified;
 }
 
 export function isPlaceholderImage(imageUrl = '') {
@@ -1450,9 +1467,9 @@ export async function agent2SearchRootAndCompleteFromWeb(agent1Result, rawTaskTe
 
   // אם הוגדר skipWeb (למשל ב-Pass 1 המהיר): לא פונים לרשת לעולם ולא מחכים!
   if (options.skipWeb) {
-    if (candidates.length === 0) {
+    if (candidates.length < maxCandidates) {
       candidates.push(...broadFallbackCandidates(
-        cleanTask, agent1Result.branchKeyword || '', maxCandidates, seenUrls));
+        cleanTask, agent1Result.branchKeyword || '', maxCandidates - candidates.length, seenUrls));
     }
     return filterGateClean(candidates).slice(0, maxCandidates);
   }
@@ -1540,6 +1557,23 @@ export async function agent2SearchRootAndCompleteFromWeb(agent1Result, rawTaskTe
   // שמירת לוג Vision על התוצאה לצורכי ביקורת הסשן בלבד (מוסתר מהלקוח)
   if (agent1Result && typeof agent1Result === 'object') {
     agent1Result.visionAuditLog = visionAuditLog;
+  }
+
+  // אחרי Gemini/רשת: עדיין חסר — עוגן־יתד מהמאגר לפני placeholder.
+  if (candidates.length < maxCandidates) {
+    const used = new Set(candidates.map(c => c.imageUrl).filter(Boolean));
+    for (const peg of universalFallbackAnchors(agent1Result.branchKeyword || cleanTask, maxCandidates - candidates.length, used)) {
+      if (isAssociationDisliked(cleanTask, peg.imageUrl)) continue;
+      candidates.push({
+        anchorName: peg.title || cleanTask,
+        imageUrl: peg.imageUrl,
+        emoji: peg.emoji || '⭐',
+        explanation: revealingExplanation(peg.title || cleanTask, cleanTask, peg.explanation),
+        fromPool: true,
+        universalPeg: true,
+        source: 'universal_peg_fallback'
+      });
+    }
   }
 
   // מקרה קצה בלבד: אם לא נמצאו מועמדים כלל, מפיקים כרטיס ברירת מחדל נקי אחד

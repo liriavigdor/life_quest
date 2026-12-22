@@ -1445,6 +1445,120 @@ const CATEGORY_FALLBACK = (() => {
   return map;
 })();
 
+// קשירת הסבר לפריט (לופ 23:46): הסבר שמור של ענף־על (מקרר ליוגורט)
+// או היעדר הסבר לוריאנט שדרכו נבחר העוגן משאירים את המשתמש עם תמונה
+// בלי הקשר החושף — הערוץ החלש במדידת mega (reveals 57% B / 35% C).
+// המנגנון כללי, לא רשימת מילים: אם ההסבר אינו מזכיר את כל מילות
+// הענף, מוסיפים משפט־סימן שקושר את סצנת התכונה של העוגן לפריט;
+// אם אין הסבר שמור, מרכיבים סצנה מענף־העל שדרכו נבחר העוגן.
+const CATEGORY_SCENES = {
+  'מקרר': 'במדף המקרר הקר', 'אוכל': 'על שולחן האוכל העמוס',
+  'סופרמרקט': 'במעבר הסופרמרקט הארוך', 'פירות': 'בקערת הפירות הצבעונית',
+  'ירקות': 'בדוכן הירקות הריחני', 'מטבח': 'במטבח החם והרועש',
+  'בית': 'בבית השקט', 'ניקיון': 'באמצע הניקיון הגדול',
+  'שינה': 'ליד המיטה הרכה', 'בגדים': 'בארון הבגדים הצפוף',
+  'קניות': 'בחלון הראווה הנוצץ', 'טיפוח': 'מול המראה בבוקר',
+  'שיער': 'במספרה הרועשת', 'מוזיקה': 'על הבמה המוארת',
+  'הופעה': 'באולם ההופעה החשוך', 'חגיגה': 'באולם החגיגה הרועש',
+  'משפחה': 'סביב שולחן המשפחה', 'תיקון': 'בארגז הכלים הכבד',
+  'שיעור': 'מול הלוח בכיתה', 'לימודים': 'בספרייה השקטה',
+  'נסיעה': 'בתחנת היציאה לדרך', 'טיול': 'על שביל הטיול',
+  'ים': 'על חוף הים', 'טיסה': 'בשדה התעופה',
+  'יצירה': 'על שולחן היצירה', 'ציור': 'מול כן הציור',
+  'גינה': 'בגינה הירוקה', 'צמח': 'ליד העציץ במרפסת',
+  'תרופות': 'בארון התרופות', 'בריאות': 'במרפאה השקטה',
+  'אהבה': 'באוויר מלא אהבה', 'זמן': 'מול השעון המתקתק',
+  'שיחה': 'באמצע שיחה ארוכה', 'ספורט': 'במגרש הספורט',
+  'עבודה': 'במשרד העמוס', 'חברים': 'במפגש החברים',
+};
+const EXPL_STOP = new Set(['של','את','על','עם','אל','הוא','היא','זה','זו']);
+function explTokenForms(tok) {
+  const forms = new Set([tok]);
+  let cur = tok;
+  for (let i = 0; i < 2; i++) {
+    if (/^[והבלמשכ]/.test(cur) && cur.length > 3) { cur = cur.slice(1); forms.add(cur); }
+    else break;
+  }
+  for (const f of [...forms]) {
+    if (/(?:ים|ות)$/.test(f) && f.length > 4) forms.add(f.slice(0, -2));
+  }
+  return forms;
+}
+function explanationMentionsTerm(expl, term) {
+  const words = String(term || '').split(/[\s,\-–—]+/).filter(w => w.length >= 2 && !EXPL_STOP.has(w));
+  if (!words.length) return true;
+  const toks = String(expl || '').split(/[^א-תa-zA-Z0-9]+/).filter(Boolean)
+    .map(t => normalizeHebrewLetters(t.toLowerCase()));
+  return words.every(w => {
+    const wf = explTokenForms(normalizeHebrewLetters(w.toLowerCase()));
+    return toks.some(t => [...explTokenForms(t)].some(f => wf.has(f)));
+  });
+}
+function signClause(term) {
+  const clean = String(term || '').trim();
+  if (!clean) return '';
+  if (/^ל[א-ת]/.test(clean)) return `וזה הסימן: ${clean}`;
+  const bare = clean.replace(/^ה(?=[א-ת]{2,})/, '');
+  return `וזה הסימן ל${bare}`;
+}
+export function bindRevealingExplanation(expl = '', term = '', anchorTitle = '', matchedVariant = '') {
+  const cleanTerm = String(term || '').trim();
+  const cleanExpl = String(expl || '').trim();
+  if (!cleanTerm) return cleanExpl;
+  if (cleanExpl && explanationMentionsTerm(cleanExpl, cleanTerm)) return cleanExpl;
+  if (cleanExpl) return `${cleanExpl.replace(/[.\s]+$/, '')} — ${signClause(cleanTerm)}.`;
+  const scene = CATEGORY_SCENES[matchedVariant] || 'בתמונה הזו';
+  const anchor = String(anchorTitle || '').trim();
+  const sign = signClause(cleanTerm).replace(/^וזה הסימן/, 'הסימן');
+  return anchor
+    ? `${scene}, ליד ${anchor} — שם מסתתר ${sign}.`
+    : `${scene} — שם מסתתר ${sign}.`;
+}
+
+// עוגן־יתד אוניברסלי (לופ 23:46): שם יומיומי שלא במאגר ולא ברשימת
+// הקטגוריות (נקטרינה, ראוטר — missing 37.8% בסט D הטרי) נפל ל־
+// placeholder מילולי או לחיפוש־רשת של החפץ עצמו, בניגוד לעקרון
+// לירי. שיטת היתדות: עוגן מפתיע מהמאגר (תמונה מאושרת, סצנת־תכונה
+// שמורה) + משפט־סימן שקושר אותו לפריט — אסוציאציה שרירותית־מפתיעה
+// היא בדיוק מה שחוקק זיכרון. הבחירה דטרמיניסטית לפי הענף, כך
+// שאותו פריט תמיד מקבל אותו יתד, ורשימה שלמה מתפזרת על פני המאגר.
+let universalPegPool = null;
+export function universalFallbackAnchors(branch = '', limit = 3, excludeUrls = new Set()) {
+  const cleanBranch = String(branch || '').trim();
+  if (!cleanBranch || !cachedUserImages.length) return [];
+  if (!universalPegPool) {
+    universalPegPool = cachedUserImages
+      .filter(it => it?.imageUrl && !it.imageUrl.startsWith('data:') &&
+        !isRejectedImageUrl(it.imageUrl) &&
+        Object.keys(it.contextExplanations || {}).length >= 3 &&
+        (it.keywords || []).length >= 5)
+      .sort((a, b) =>
+        Object.keys(b.contextExplanations).length - Object.keys(a.contextExplanations).length ||
+        String(a.title).localeCompare(String(b.title), 'he'))
+      .slice(0, 60);
+  }
+  if (!universalPegPool.length) return [];
+  let hash = 0;
+  for (const ch of cleanBranch) hash = (hash * 31 + ch.codePointAt(0)) >>> 0;
+  const out = [];
+  const seen = new Set(excludeUrls);
+  for (let step = 0; step < universalPegPool.length && out.length < limit; step++) {
+    const item = universalPegPool[(hash + step * 17) % universalPegPool.length];
+    if (!item || seen.has(item.imageUrl)) continue;
+    const title = String(item.title || item.name || '');
+    if (!title || explanationMentionsTerm(title, cleanBranch)) continue;
+    seen.add(item.imageUrl);
+    const trait = Object.entries(item.contextExplanations || {})
+      .sort(([a], [b]) => a.localeCompare(b, 'he'))[0]?.[1] || '';
+    out.push({
+      ...item,
+      explanation: bindRevealingExplanation(trait, cleanBranch, title, ''),
+      universalPeg: true,
+    });
+  }
+  return out;
+}
+
 const MODAL_AUXILIARY_WORDS = new Set([
   'צריכ', 'צריכה', 'צריכימ', 'חייב', 'חייבת', 'רוצה', 'אמור', 'יכול',
   'להכינ', 'לעשות', 'ללכת', 'לקחת', 'לקנות', 'לרכוש', 'להביא', 'נא', 'בבקשה'
@@ -1679,6 +1793,7 @@ export function findBestUserImagesForTask(taskText = '', limit = 5, options = {}
 
     let score = 0;
     let matchedGroupsCount = 0;
+    let matchedVariant = '';
 
     // שלושת חוקי הברזל הקוגניטיביים של LifeQuest:
     // חוק 1: התאמה ישירה דרך ענף או משימה משויכת במאגר (עדיפות עליונה)
@@ -1715,6 +1830,7 @@ export function findBestUserImagesForTask(taskText = '', limit = 5, options = {}
       }
 
       for (const { vLow, isPrimaryTerm } of group.preparedVariants) {
+        const groupBestBefore = groupBest;
 
         // איסור התאמה שגויה בין "מסדר" לבין "סדר" של כביסה/ניקיון
         if (rawHasMisdar && vLow !== 'מסדר' && itemKeywordSet.has('סדר') && !itemKeywordSet.has('מסדר')) {
@@ -1761,6 +1877,10 @@ export function findBestUserImagesForTask(taskText = '', limit = 5, options = {}
             groupBest = Math.max(groupBest, isPrimaryTerm ? 180 : 90);
           }
         }
+        if (groupBest > groupBestBefore && vLow !== origLow &&
+            (!matchedVariant || (CATEGORY_SCENES[vLow] && !CATEGORY_SCENES[matchedVariant]))) {
+          matchedVariant = vLow;
+        }
         if (groupBest >= group.maxBest) break;
       }
 
@@ -1792,10 +1912,13 @@ export function findBestUserImagesForTask(taskText = '', limit = 5, options = {}
     if (score > 0 && mode !== 'roots') {
       if (literalTitle) score -= 60;
       // הסבר חושף שמור לענף = אירוע קידוד מוכן; מעדיף אותו בתוך הדרגה.
-      const explKeys = [...explanationKeys, rawClean, ...conceptGroups.flatMap(g => [g.origLow, ...g.preparedVariants.map(v => v.vLow)])];
-      const hasStoredExplanation = Boolean(item.contextExplanations &&
-        explKeys.some(k => item.contextExplanations[k] || item.contextExplanations[toCanonicalKey(k)]));
-      if (hasStoredExplanation) score += 40;
+      // הסבר שמזכיר את הענף עצמו חושף את הפריט; הסבר של ענף־על
+      // (מקרר ליוגורט) רק קושר אחרי משפט־הסימן — לכן מדרגים בנפרד.
+      const explOf = (keys) => Boolean(item.contextExplanations &&
+        keys.some(k => item.contextExplanations[k] || item.contextExplanations[toCanonicalKey(k)]));
+      const revealingKeys = [...explanationKeys, rawClean, ...conceptGroups.map(g => g.origLow)];
+      if (explOf(revealingKeys)) score += 40;
+      else if (explOf(conceptGroups.flatMap(g => g.preparedVariants.map(v => v.vLow)))) score += 10;
     }
     if (score > 0 && score >= minScore) {
       // שובר־שוויון שני: ענף מרכזי במילות המפתח (שלוש הראשונות — מזרק:
@@ -1806,7 +1929,7 @@ export function findBestUserImagesForTask(taskText = '', limit = 5, options = {}
         const idx = itemKeywords.indexOf(g.origLow);
         if (idx >= 0 && idx < keywordIndex) keywordIndex = idx;
       }
-      scored.push({ item, score, matchedGroupsCount, literalTitle, keywordIndex });
+      scored.push({ item, score, matchedGroupsCount, literalTitle, keywordIndex, matchedVariant });
     }
   }
 
@@ -1878,6 +2001,15 @@ export function findBestUserImagesForTask(taskText = '', limit = 5, options = {}
       }
     } else {
       itemCopy.explanation = '';
+    }
+    // קשירת ההסבר לפריט: הסבר ענף־על/חסר לא משאיר תמונה בלי הקשר.
+    if (mode !== 'roots') {
+      const bindTerm = explanationKeys[0] ||
+        conceptGroups.find(g => CATEGORY_FALLBACK[normalizeHebrewLetters(g.original)])?.original ||
+        (rawTokens.length <= 3 ? rawClean : '');
+      itemCopy.explanation = bindRevealingExplanation(
+        itemCopy.explanation || '', bindTerm,
+        s.item.title || s.item.name || '', s.matchedVariant || '');
     }
 
     uniqueResults.push(itemCopy);

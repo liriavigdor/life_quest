@@ -48,13 +48,15 @@
 // מנוע, ארנב/עשר מילים בספרדית, פופקורן/כרטיסים לחמישי, תיק/מגירה).
 // 2026-12-22.15: mega harness לילה — חילוץ בלי רעש זמן/דחיפות/אדם,
 // אינדקס הפוך לשליפה, חיבורי ענפים ליומיומי, דחיית 5 תמונות סטוק.
-export const ENGINE_VERSION = '2026-12-22.15';
+// 2026-12-22.16: קשירת הסבר לפריט (משפט־סימן להסבר ענף־על/חסר) +
+// עוגן־יתד אוניברסלי לשם שלא במאגר, במקום placeholder מילולי.
+export const ENGINE_VERSION = '2026-12-22.16';
 
 // חתימת מקורות המנוע (orchestrator/theAuthor/candidateDiversity/
 // userImageRepository/seed/rejectedImages). שער מבני
 // (tests/tester-structural.mjs, רץ ב-prebuild) מחשב hash מהקבצים
 // ונכשל אם השתנו בלי bump של ENGINE_VERSION + עדכון החתימה כאן.
-export const ENGINE_SOURCE_HASH = 'c5654a1c8e07f04c1551eb8b094205796058ea6ef92e0e4d4634f62245703b8d';
+export const ENGINE_SOURCE_HASH = '57a28ae6b6197d0b66198077a28ec95acc030615cef0195e9039bf8793a12b5a';
 
 // גרסת מוצר אחת לכל התצוגות (כותרת, תחתית, מסכים) — לא מספרים קשיחים מפוזרים.
 export const APP_VERSION = '7.0';
