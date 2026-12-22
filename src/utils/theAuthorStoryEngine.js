@@ -715,6 +715,33 @@ export function hasInvalidStoryPattern(story = '') {
 // לעומת זאת "הנחתי שימורים ומקרן בתיק ליד הפסנתר" הוא סיטואציה:
 // החפצים נמצאים בתוך התיק, ליד הפסנתר.
 const ENUMERATION_VERB_REGEX = /^(?:החזקתי|החזיק|החזיקה|החזיקו|לקחתי|לקח|לקחה|לקחו|נשאתי|נשא|נשאה|נשאו|אחזתי|אחז|אחזה|אחזו)(?:\s|$)/;
+// פעלים עם מושא ישיר חשוף (בלי מילת יחס): רק אחריהם רשימה מיודעת
+// אחרי פסיק נקראת כמושאים נוספים. אחרי פועל־כלי ב־ ("גיהצתי
+// במגהץ, הערימה, המטאטא והוולי על הפלטה") אותה רשימה היא פסוקית
+// שמנית על הבמה — סיטואציה תקינה, לא מנייה. הרשימה נגזרת מטבלת
+// הרמזים של המנוע (prep ריק) + פעלים טרנזיטיביים נפוצים.
+const TRANSITIVE_VERBS = new Set();
+for (const [, first, sing, plural, prep] of CLAUSE_HINTS) {
+  if (prep) continue;
+  TRANSITIVE_VERBS.add(first); TRANSITIVE_VERBS.add(sing); TRANSITIVE_VERBS.add(plural);
+  if (FEMALE_VERB[sing]) TRANSITIVE_VERBS.add(FEMALE_VERB[sing]);
+}
+['אכלתי', 'אכל', 'אכלה', 'אכלו', 'שתיתי', 'שתה', 'שתתה', 'שתו',
+  'קניתי', 'קנה', 'קנתה', 'קנו', 'מכרתי', 'מכר', 'מכרה', 'מכרו',
+  'בניתי', 'בנה', 'בנתה', 'בנו', 'ציירתי', 'צייר', 'ציירה', 'ציירו',
+  'בישלתי', 'בישל', 'בישלה', 'בישלו', 'ניקיתי', 'ניקה', 'ניקתה', 'ניקו',
+  'סידרתי', 'סידר', 'סידרה', 'סידרו', 'תליתי', 'תלה', 'תלתה', 'תלו',
+  'הכנתי', 'הכין', 'הכינה', 'הכינו', 'הבאתי', 'הביא', 'הביאה', 'הביאו',
+  'נתתי', 'נתן', 'נתנה', 'נתנו', 'ראיתי', 'ראה', 'ראתה', 'ראו',
+].forEach(v => TRANSITIVE_VERBS.add(v));
+// פעלים שמופיעים גם עם משלים־יחס ("תפרתי במחט" מול "תפרתי כפתור"):
+// כשהמילה אחרי הפועל פותחת ב־ב/ל/מ זה משלים־כלי, לא מושא חשוף.
+const PREP_VERBS = new Set();
+for (const [, first, sing, plural, prep] of CLAUSE_HINTS) {
+  if (!prep) continue;
+  PREP_VERBS.add(first); PREP_VERBS.add(sing); PREP_VERBS.add(plural);
+  if (FEMALE_VERB[sing]) PREP_VERBS.add(FEMALE_VERB[sing]);
+}
 export function hasEnumerationOnlyStory(story = '') {
   // מניית־הנחה בלי במה: רשימה מתואמת של 3+ שמות מיודעים אחרי פסיק
   // שמסתיימת ב"ליד" בלבד ("הקרנתי במקרן, ההליכה, הסרטן, הרוכסן
@@ -741,6 +768,33 @@ export function hasEnumerationOnlyStory(story = '') {
     return (tail.match(/,/g) || []).length >= 2 && /\sו\S+/.test(tail);
   });
   if (accompanimentList) return true;
+  // מניית־מושאים אחרי פועל פעולה: מושא ישיר חשוף ואחריו פסיק
+  // ורשימה מיודעת של 3+ שמות על/בתוך במה ("ניפחתי בלון הליום,
+  // הברז, הרישיון והחוט על הקולב") — הרשימה נקראת כמושאים נוספים
+  // של הפועל, לא כפסוקית שמנית. כשהפועל לוקח משלים־יחס ("התקלחתי
+  // עם השמפו, הגבינה, הקפה והשוקולד באמבטיה", "עבדתי על המחשב,
+  // המעטפה, המסמכים והכרטיס על המדפסת") הרשימה היא פסוקית על הבמה,
+  // ושני שמות מיודעים ("אכלה ביצים, העגבניות והסטייק על המצנם")
+  // הם סיטואציה, לא מנייה.
+  const actionObjectList = splitStorySentences(story).some(sentence => {
+    const commaAt = sentence.indexOf(',');
+    if (commaAt === -1) return false;
+    const head = sentence.slice(0, commaAt);
+    const headTokens = head.split(/\s+/).filter(Boolean);
+    const verbAt = headTokens.findIndex(t => TRANSITIVE_VERBS.has(t));
+    if (verbAt === -1) return false;
+    if (headTokens.some(t => /^(עם|על|ליד|בתוך|אל|מן)$/.test(t))) return false;
+    if (PREP_VERBS.has(headTokens[verbAt])
+      && /^[בלמ]/.test(headTokens[verbAt + 1] || '')) return false;
+    const tail = sentence.slice(commaAt + 1);
+    const relationAt = tail.search(/\s(?:על|ליד|עם|בתוך)\s|\sב[א-ת]{2,}(?:\s|$)/);
+    const listPart = relationAt === -1 ? tail : tail.slice(0, relationAt);
+    if (!listPart.includes(',')) return false;
+    const definiteNouns = listPart.split(/\s+/)
+      .filter(t => /^ו?ה[א-ת]{2,}/.test(t.replace(/[.,!?]/g, '')));
+    return definiteNouns.length >= 3;
+  });
+  if (actionObjectList) return true;
   const placedList = splitStorySentences(story).some(sentence => {
     const commaAt = sentence.indexOf(',');
     if (commaAt === -1 || !/\sליד\s/.test(sentence)) return false;
@@ -1054,8 +1108,14 @@ function buildScene(nodes, objectForm = 'definite') {
         n !== action && n !== stage && n.role !== 'wearable' && n.role !== 'event');
       let verbPhrase;
       let placementVerb = false;
+      // מושא ישיר חשוף אחרי פועל פעולה: רשימה מיודעת של 3+ אחרי
+      // הפסיק נקראת כמושאים נוספים של הפועל (מניית־מושאים), ולכן
+      // עוגן אחד עובר למשלים־יחס בפסוקית הראשית והרשימה מתקצרת ל־2.
+      let mainDirectObject = false;
       if (hintFor(action.label) || ['food', 'drink', 'object'].includes(action.role)) {
         const spec = primaryVerb(action, mode);
+        mainDirectObject = !spec.prep
+          && !/^(החזקתי|החזיק|לקחתי|לקח|נשאתי|נשא)/.test(spec.verb);
         // פועל החזקה/לקיחה גנרי אינו אינטראקציה — מניחים על הבמה.
         if (/^(החזקתי|החזיק|לקחתי|לקח|נשאתי|נשא)/.test(spec.verb) && stage) {
           // לא מניית־הנחה: משחקים בעוגן, השאר על/בתוך הבמה.
@@ -1094,6 +1154,20 @@ function buildScene(nodes, objectForm = 'definite') {
           placementStage = placed[placed.length - 1];
           placed = placed.slice(0, -1);
           relation = `על ${definite(placementStage.min)}`;
+        }
+        if (mainDirectObject && !placementVerb && !wornPhrases.length) {
+          // גודל הרשימה המיודעת אחרי הפסיק: עם יחס־במה כל placed
+          // ברשימה; בלי יחס האחרון הוא הבמה והשאר עליו.
+          const MATERIAL_REGEX = /חוט|רצועה|שרשרת|חבל|סרט|דבק|מברג|פטיש|מספריים|מפתח|כפית|מזלג/;
+          let pulls = 0;
+          while ((relation ? placed.length : placed.length - 1) >= 3 && pulls < 2) {
+            const materialAt = placed.findIndex(n => MATERIAL_REGEX.test(n.label));
+            const pulled = materialAt === -1
+              ? placed.pop()
+              : placed.splice(materialAt, 1)[0];
+            mainParts.push(renderPrep('ב', pulled.min));
+            pulls++;
+          }
         }
         // בלי במה ובלי יחס: השאר מלווים את הפעולה ("דגתי בחכת דיג,
         // עם הירקות, הפירות והביצים") — לא חוזרים על עוגן הפעולה

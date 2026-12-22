@@ -149,6 +149,19 @@ selfCheck('enumeration-only rejected, integrated situation accepted',
   && !hasEnumerationOnlyStory('צלצלתי בטלפון חוגה במשקפי שמש, הצרור והכפתור בבקבוק המים.')
   && !hasEnumerationOnlyStory('הוצאתי מהתיק דקל משומר וצפיתי בסרט על פסנתר.')
   && !hasEnumerationOnlyStory('רונאלדו וסטיב גובס נהגו בפרארי בים השמשי.'));
+selfCheck('action-verb object enumeration rejected, prep-main and 2-item tail accepted',
+  hasEnumerationOnlyStory('ניפחתי בלון הליום, הברז, הרישיון והחוט על הקולב.')
+  && !hasEnumerationOnlyStory('התקלחתי עם השמפו, הגבינה, הקפה והשוקולד באמבטיה.')
+  && !hasEnumerationOnlyStory('עבדתי על המחשב, המעטפה, המסמכים והכרטיס על המדפסת.')
+  && !hasEnumerationOnlyStory('פרה הולנדית אכלה ביצים, העגבניות והסטייק על המצנם.'));
+{
+  const anchors = ['ברז מטפטף', 'בלון הליום', 'רישיון נהיגה', 'חוט דנטלי', 'קולב'];
+  const story = authorWeaveStory(anchors);
+  selfCheck(`balloon scene is integrated, not object enumeration: ${story}`,
+    story === 'ניפחתי בלון הליום בחוט, הברז והרישיון על הקולב.'
+    && countStoryWords(story) <= 9 && validateStoryAnchors(story, anchors)
+    && !hasEnumerationOnlyStory(story) && !isDegenerateStory(story));
+}
 
 // לירי's own stories (2026-12-22) — the transformation gold standard.
 // The engine must produce them exactly; anchors covered by adjective /
@@ -184,7 +197,7 @@ await initUserImageRepository();
 const files = ['./tester-lists-2026-12-21.json', './tester-heldout-2026-12-22.json',
   './tester-heldout2-2026-12-22.json', './tester-heldout3-2026-12-22.json',
   './tester-heldout4-2026-12-22.json', './tester-heldout5-2026-12-22.json',
-  './tester-heldout6-2026-12-22.json'];
+  './tester-heldout6-2026-12-22.json', './tester-heldout7-2026-12-22.json'];
 const samplesWanted = Number(process.argv[process.argv.indexOf('--samples') + 1]) || 0;
 
 const isStrongRootMatch = (target, item) => {
