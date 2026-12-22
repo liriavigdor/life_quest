@@ -37,7 +37,10 @@ import { authorWeaveStoryWithGemini } from '../utils/theAuthorStoryEngine';
 import { logSessionEvent } from '../utils/sessionLogger';
 import { subscribeToUserImages, findUserImageByKeyword } from '../utils/userImageRepository';
 // (Legacy get5MnemonicAssociationsForTask removed to prevent destructive overwriting of curated stations)
-import { weaveDeterministicStory, generateDynamicFallbackCard, composeCodexNarrativeSentence } from '../utils/deterministicStoryEngine';
+import { generateDynamicFallbackCard } from '../utils/fallbackCard';
+import { authorWeaveStory } from '../utils/theAuthorStoryEngine';
+import { processTaskListChronologically } from '../utils/mnemonicPipelineOrchestrator';
+import { ENGINE_VERSION, loadPracticeStations, savePracticeStations, stripDerivedStationFields } from '../utils/engineVersion.js';
 import { drawLociCharacterMetamorphosis, lociParticles } from '../utils/lociCharacterTransformation';
 import { LOCI_DOOR_STAGES, LOCI_WORK_PRACTICE_ITEMS } from '../data/lociPracticeData';
 import { DepositModal } from './DepositModal';
@@ -136,7 +139,20 @@ function buildCustomPracticeStations(input = DEFAULT_STATION_ANCHORS, forcedStor
     };
     customGrandStory = (input && input.grandFinaleStory) || forcedStory;
   } else {
-    storyResult = weaveDeterministicStory(input);
+    // נתיב יחיד: כותרות בלבד אינן נשלפות כאן ממאגר מקביל. התחנות נבנות
+    // כשלד ומחושבות בנתיב השליפה היחיד (processTaskListChronologically).
+    const titles = (Array.isArray(input) ? input : []).filter(t => typeof t === 'string' && t.trim());
+    storyResult = {
+      stations: titles.map((t, i) => ({
+        order: i + 1, itemTitle: t, coreConcept: t, card: null,
+        associationWord: t, hasRepositoryImage: false, isUserApproved: false,
+        candidates: [], currentCandidateIndex: 0, imageUrl: '', isLoading: true,
+        explanation: '', roomSensoryGuidedPrompt: '', roomQuote: ''
+      })),
+      grandFinaleStory: '',
+      headline: 'סיפור הדרך של הארמון'
+    };
+    customGrandStory = forcedStory;
   }
 
   if (!storyResult?.stations) return LOCI_WORK_PRACTICE_ITEMS;
@@ -372,54 +388,41 @@ export function StardewInstitutionComplex({
   const [isQuickListModalOpen, setIsQuickListModalOpen] = useState(false);
   const [isMnemonicStudioOpen, setIsMnemonicStudioOpen] = useState(false);
   const [activePracticeStations, setActivePracticeStations] = useState(() => {
-    try {
-      const version = localStorage.getItem('lifequest_practice_stations_version');
-      const saved = localStorage.getItem('lifequest_active_practice_stations');
-      if (saved && version === 'v12_synergy_curated') {
-        const parsedRaw = JSON.parse(saved);
-        const parsed = normalizeStationImageUrls(parsedRaw);
-        if (Array.isArray(parsed) && parsed.length > 0) {
-          const hasFallback = parsed.some(p => 
-            !p.imageUrl || 
-            p.imageUrl.startsWith('data:image/svg') || 
-            (p.title === 'ביצים' && p.imageUrl.includes('360')) ||
-            !p.candidates || 
-            p.candidates.length === 0
-          );
-          if (!hasFallback) {
-            if (JSON.stringify(parsed) !== JSON.stringify(parsedRaw)) {
-              try {
-                localStorage.setItem('lifequest_active_practice_stations', JSON.stringify(parsed));
-              } catch (_) {}
-            }
-            return parsed;
-          }
-          const upgraded = buildCustomPracticeStations(parsed);
-          try {
-            localStorage.setItem('lifequest_active_practice_stations', JSON.stringify(upgraded));
-          } catch (_) {}
-          return upgraded;
-        }
-      } else if (saved) {
-        // Upgrade legacy cache to new curated version v12
-        try {
-          const parsed = normalizeStationImageUrls(JSON.parse(saved));
-          if (Array.isArray(parsed) && parsed.length > 0) {
-            const upgraded = buildCustomPracticeStations(parsed);
-            localStorage.setItem('lifequest_practice_stations_version', 'v12_synergy_curated');
-            localStorage.setItem('lifequest_active_practice_stations', JSON.stringify(upgraded));
-            return upgraded;
-          }
-        } catch (_) {}
-      }
-    } catch (_) {}
-    const defaults = buildCustomPracticeStations(DEFAULT_STATION_ANCHORS);
-    try {
-      localStorage.setItem('lifequest_practice_stations_version', 'v12_synergy_curated');
-      localStorage.setItem('lifequest_active_practice_stations', JSON.stringify(defaults));
-    } catch (_) {}
-    return defaults;
+    const { stations, stale } = loadPracticeStations();
+    if (stations && stations.length > 0) {
+      // תחנות מגרסת מנוע ישנה מוצגות זמנית ומתרפאות באפקט למטה —
+      // חישוב מחדש מהכותרות בנתיב השליפה היחיד, בלי ניקוי cache ידני.
+      return normalizeStationImageUrls(stations).map(st => ({ ...st, _staleEngine: stale }));
+    }
+    return buildCustomPracticeStations(DEFAULT_STATION_ANCHORS);
   });
+
+  // ריפוי נתונים ישנים: אי־התאמת גרסת מנוע (או שלד כותרות) => שליפה מחדש.
+  // בחירת עוגן מפורשת של המשתמש נשמרת; כל השאר נגזר מהמנוע הנוכחי.
+  useEffect(() => {
+    const needsHealing = activePracticeStations.some(st => st?._staleEngine || st?.isLoading);
+    if (!needsHealing) return;
+    const titles = activePracticeStations.map(st => st.title).filter(Boolean);
+    if (titles.length === 0) return;
+    let cancelled = false;
+    processTaskListChronologically(titles).then((result) => {
+      if (cancelled || !result?.stations?.length) return;
+      const rebuilt = buildCustomPracticeStations(result.stations);
+      const healed = rebuilt.map((st, i) => {
+        const prev = activePracticeStations[i];
+        if (prev?.userChosenAnchor && prev.imageUrl) {
+          return { ...st, associationWord: prev.associationWord, imageUrl: prev.imageUrl,
+            celebrationImage: prev.imageUrl, explanation: prev.explanation || st.explanation,
+            userChosenAnchor: true, isLoading: false };
+        }
+        return { ...st, isLoading: false };
+      });
+      setActivePracticeStations(healed);
+      savePracticeStations(healed);
+    }).catch(() => {});
+    return () => { cancelled = true; };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   // Automatically enrich practice stations whenever user approves or uploads an image in the studio/modal (without wiping AI candidates!)
   useEffect(() => {
@@ -447,7 +450,7 @@ export function StardewInstitutionComplex({
         });
         if (!changed) return prev;
         try {
-          localStorage.setItem('lifequest_active_practice_stations', JSON.stringify(refreshed));
+          savePracticeStations(refreshed);
         } catch (_) {}
         return refreshed;
       });
@@ -456,9 +459,10 @@ export function StardewInstitutionComplex({
   }, []);
 
   // Dynamic Journey Story for the active palace practice (Hybrid: Gemini Live Author + instant deterministic fallback)
+  // סיפור נגזר תמיד מהעוגנים הנוכחיים, במנוע אחד (theAuthor). לא נשמר.
   const fallbackPalaceStory = useMemo(() => {
-    const storyRes = weaveDeterministicStory(activePracticeStations);
-    return storyRes?.grandFinaleStory || composeCodexNarrativeSentence([], activePracticeStations);
+    if (activePracticeStations.some(st => st?.isLoading || st?._staleEngine)) return '';
+    return authorWeaveStory(activePracticeStations) || '';
   }, [activePracticeStations]);
 
   const anchorSignature = useMemo(() => {
@@ -468,10 +472,7 @@ export function StardewInstitutionComplex({
       .join(' | ');
   }, [activePracticeStations]);
 
-  const [aiPalaceStory, setAiPalaceStory] = useState(() => {
-    const preset = activePracticeStations?.[0]?.grandFinaleStory;
-    return preset || '';
-  });
+  const [aiPalaceStory, setAiPalaceStory] = useState('');
 
   useEffect(() => {
     if (!activePracticeStations || activePracticeStations.length < 2) {
@@ -484,7 +485,7 @@ export function StardewInstitutionComplex({
     }
     // אם הרשימה הגיעה זה עתה מצינור הסינרגיה עם סיפור שנארג במיוחד עבורה, משתמשים בו מיד
     const prewoven = activePracticeStations[0]?.grandFinaleStory;
-    if (prewoven && activePracticeStations[0]?._storySignature === anchorSignature) {
+    if (prewoven && activePracticeStations[0]?._engineVersion === ENGINE_VERSION && activePracticeStations[0]?._storySignature === anchorSignature) {
       setAiPalaceStory(prewoven);
       return;
     }
@@ -652,7 +653,7 @@ export function StardewInstitutionComplex({
     setActivePracticeStations(newStations);
     setAiPalaceStory('');
     try {
-      localStorage.setItem('lifequest_active_practice_stations', JSON.stringify(newStations));
+      savePracticeStations(newStations);
     } catch (_) {}
 
     const allChambers = ['entry_foyer', 'main_hall', 'left_store', 'right_sanctuary', 'right_south'];
@@ -706,7 +707,7 @@ export function StardewInstitutionComplex({
         };
       });
       try {
-        localStorage.setItem('lifequest_active_practice_stations', JSON.stringify(updated));
+        savePracticeStations(updated);
       } catch (_) {}
       return updated;
     });
@@ -757,13 +758,14 @@ export function StardewInstitutionComplex({
             ...st,
             imageUrl: newImageUrl,
             celebrationImage: newImageUrl,
+            userChosenAnchor: true,
             ...(newAssociationWord ? { associationWord: newAssociationWord } : {})
           };
         }
         return st;
       });
       try {
-        localStorage.setItem('lifequest_active_practice_stations', JSON.stringify(updated));
+        savePracticeStations(updated);
       } catch (_) {}
       return updated;
     });

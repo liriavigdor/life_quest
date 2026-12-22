@@ -1,0 +1,68 @@
+/**
+ * גרסת מנוע אחת לכל הנתונים הנגזרים (תחנות שמורות, סיפור, בחירת עוגן).
+ *
+ * שורש הכשלים של 2026-12-22: תחנות שמורות ב-localStorage היו נתון נגזר
+ * שהתנהג כמקור אמת — גרסה סטטית ('v12_synergy_curated') החזירה אותן כמו
+ * שהן לנצח, כולל עוגן שנבחר בחילוץ ישן (פסל הגואל ל"להרים שירה"), שם
+ * שבור וסיפור שמור. תיקוני קוד לא הגיעו למשתמש.
+ *
+ * הכלל החדש:
+ * - תחנות שמורות מתויגות בגרסת המנוע שיצרה אותן.
+ * - אי־התאמת גרסה => התחנות מחושבות מחדש מהכותרות בנתיב השליפה היחיד,
+ *   בלי ניקוי cache ידני. בחירת עוגן מפורשת של המשתמש (userChosenAnchor)
+ *   נשמרת; כל השאר נגזר מחדש.
+ * - הסיפור לעולם לא נשמר: הוא נגזר תמיד מהעוגנים הנוכחיים במנוע אחד.
+ *
+ * חובה להעלות גרסה בכל שינוי בחילוץ, בשליפה, במאגר או בסיפור.
+ */
+export const ENGINE_VERSION = '2026-12-22.1';
+
+export const STATIONS_KEY = 'lifequest_active_practice_stations';
+export const STATIONS_VERSION_KEY = 'lifequest_practice_stations_version';
+
+// שדות נגזרים שלא נשמרים לעולם — הם מחושבים מהעוגנים בכל טעינה.
+const DERIVED_FIELDS = ['grandFinaleStory', '_storySignature', 'quote', 'celebrationSubtitle'];
+
+export function stripDerivedStationFields(station) {
+  if (!station || typeof station !== 'object') return station;
+  const copy = { ...station };
+  for (const field of DERIVED_FIELDS) delete copy[field];
+  return copy;
+}
+
+export function tagStations(stations) {
+  if (!Array.isArray(stations)) return stations;
+  return stations.map((st) => ({ ...stripDerivedStationFields(st), _engineVersion: ENGINE_VERSION }));
+}
+
+export function savePracticeStations(stations, storage = globalThis.localStorage) {
+  if (!storage || !Array.isArray(stations)) return;
+  try {
+    storage.setItem(STATIONS_KEY, JSON.stringify(tagStations(stations)));
+    storage.setItem(STATIONS_VERSION_KEY, ENGINE_VERSION);
+  } catch (_) {}
+}
+
+/**
+ * טוען תחנות שמורות ומדווח אם הן מגרסת מנוע ישנה (stale) ולכן חייבות
+ * חישוב מחדש מהכותרות. תחנה בלי תיוג גרסה היא בהגדרה ישנה.
+ */
+export function loadPracticeStations(storage = globalThis.localStorage) {
+  if (!storage) return { stations: null, stale: false, titles: [] };
+  try {
+    const raw = storage.getItem(STATIONS_KEY);
+    if (!raw) return { stations: null, stale: false, titles: [] };
+    const parsed = JSON.parse(raw);
+    if (!Array.isArray(parsed) || parsed.length === 0) {
+      return { stations: null, stale: false, titles: [] };
+    }
+    const stations = parsed.map(stripDerivedStationFields);
+    const version = storage.getItem(STATIONS_VERSION_KEY);
+    const stale = version !== ENGINE_VERSION
+      || stations.some((st) => st?._engineVersion !== ENGINE_VERSION);
+    const titles = stations.map((st) => st?.title || st?.itemTitle || '').filter(Boolean);
+    return { stations, stale, titles };
+  } catch (_) {
+    return { stations: null, stale: false, titles: [] };
+  }
+}

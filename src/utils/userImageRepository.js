@@ -12,10 +12,7 @@ import {
   doc, 
   setDoc, 
   deleteDoc, 
-  onSnapshot 
 } from 'firebase/firestore';
-import { MASTER_MNEMONIC_ARSENAL } from '../data/masterMnemonicArsenal1000.js';
-import { STAGED_TRIPLET_POOL } from '../data/stagedTripletPool.js';
 import { CURATED_USER_REPOSITORY_SEED, DISCARDED_STAGED_IDS } from '../data/curatedUserRepositorySeed.js';
 import { getAssociativeLeapBridges } from './associativeLeapGraph.js';
 import { getHebrewSynonyms } from './hebrewSynonymThesaurus.js';
@@ -33,15 +30,12 @@ const STORE_NAME = 'user_images';
 const DB_VERSION = 1;
 const FIRESTORE_COLLECTION = 'user_mnemonic_images';
 
-// Global canonical map for few, ultra-accurate everyday single-word associations
-const CANONICAL_KEYWORDS_MAP = new Map();
-
 export function toCanonicalKey(str) {
   if (!str) return '';
   return String(str)
     .trim()
     .toLowerCase()
-    .replace(/[״"'`()\[\]{}.,:;!?\-–—\/\s]+/g, '')
+    .replace(/[\u05f3\u05f4"'`()\[\]{}.,:;!?\-–—\/\s]+/g, '')
     .replace(/ם/g, 'מ')
     .replace(/ן/g, 'נ')
     .replace(/ץ/g, 'צ')
@@ -49,34 +43,9 @@ export function toCanonicalKey(str) {
     .replace(/ך/g, 'כ');
 }
 
-// Build canonical lookup from STAGED_TRIPLET_POOL
-if (Array.isArray(STAGED_TRIPLET_POOL)) {
-  for (const item of STAGED_TRIPLET_POOL) {
-    if (item.curatedEverydayKeywords && item.curatedEverydayKeywords.length > 0) {
-      const clean = item.curatedEverydayKeywords.map(k => String(k).trim()).filter(k => k && !k.includes(' ')).slice(0, 4);
-      if (item.id) CANONICAL_KEYWORDS_MAP.set(toCanonicalKey(item.id), clean);
-      if (item.suggestedName) CANONICAL_KEYWORDS_MAP.set(toCanonicalKey(item.suggestedName), clean);
-    }
-  }
-}
-
-// Build canonical lookup from MASTER_MNEMONIC_ARSENAL
-if (Array.isArray(MASTER_MNEMONIC_ARSENAL)) {
-  for (const item of MASTER_MNEMONIC_ARSENAL) {
-    if (item.everyday_associations && item.everyday_associations.length > 0) {
-      const clean = item.everyday_associations.map(k => String(k).trim()).filter(k => k && !k.includes(' ')).slice(0, 4);
-      if (item.id) CANONICAL_KEYWORDS_MAP.set(toCanonicalKey(item.id), clean);
-      if (item.suggestedName) CANONICAL_KEYWORDS_MAP.set(toCanonicalKey(item.suggestedName), clean);
-      if (item.name_he) CANONICAL_KEYWORDS_MAP.set(toCanonicalKey(item.name_he), clean);
-    }
-  }
-}
-
-// User-mandated strict anchor: Michael Jordan MUST be ['כדור', 'אדום', 'אימון']
-const JORDAN_CANONICAL = ['כדור', 'כדורסל', 'אימון'];
-CANONICAL_KEYWORDS_MAP.set('michaeljordan', JORDAN_CANONICAL);
-CANONICAL_KEYWORDS_MAP.set(toCanonicalKey("מייקל ג'ורדן"), JORDAN_CANONICAL);
-CANONICAL_KEYWORDS_MAP.set(toCanonicalKey('מייקל גורדן'), JORDAN_CANONICAL);
+// מקור אמת יחיד למאגר: ה-seed (curatedUserRepositorySeed). מאגרים מקבילים
+// (master/triplet/staged) אינם נקראים במסלול השליפה — המפה שנבנתה מהם
+// כאן הייתה קוד מת שהתבדר מה-seed, והוסרה (2026-12-22).
 
 // מאגר ענפים מפורש, עשיר ומדויק לכל העוגנים במאגר המשתמש (ללא קיצוצי אותיות, ללא שמות פרטיים וללא פעלים ארעיים!)
 export const EXPLICIT_REPOSITORY_ANCHOR_BRANCHES = [];
@@ -238,10 +207,11 @@ function mergeCuratedSeedIntoList(existingList = []) {
           itemUpdated = true;
         }
         if (seed.contextExplanations) {
-          existing.contextExplanations = {
-            ...(existing.contextExplanations || {}),
-            ...seed.contextExplanations
-          };
+          // seed סמכותי: הסבר ישן למפתח שאין ב-seed לא שורד
+          if (JSON.stringify(existing.contextExplanations) !== JSON.stringify(seed.contextExplanations)) {
+            existing.contextExplanations = { ...seed.contextExplanations };
+            itemUpdated = true;
+          }
         }
         if (itemUpdated) {
           toSyncToCloud.push(existing);
@@ -260,6 +230,13 @@ function mergeCuratedSeedIntoList(existingList = []) {
         for (const [id, edit] of Object.entries(editsMap)) {
           if (!edit || !byId.has(id)) continue;
           const target = byId.get(id);
+          // seed הוא מקור האמת: עריכה מקומית לא דורסת כותרת/ענפים של רשומת seed
+          if (CURATED_SEED_BY_ID.has(id)) {
+            if (edit.contextExplanations) {
+              target.contextExplanations = { ...(target.contextExplanations || {}), ...edit.contextExplanations };
+            }
+            continue;
+          }
           if (edit.title) {
             target.title = edit.title;
             target.name = edit.title;
@@ -401,54 +378,14 @@ async function persistAllToIndexedDB(items) {
 }
 
 /**
- * Setup Realtime Cloud Sync with Firestore
+ * Firestore אינו מקור אמת למאגר. המאזין הישן היה שבור (colRef לא מוגדר)
+ * ולכן הענן צבר רשומות ישנות בלי להיקרא; תיקון תמים שלו היה מחזיר את
+ * כולן בבת אחת מעל ה-seed. הוסר במכוון: ה-seed בקוד הוא המקור היחיד,
+ * והערכות/אהבות של המשתמש נשמרות מקומית. כתיבות ענן קיימות נשארות
+ * כגיבוי בלבד ואינן נקראות חזרה למסלול השליפה.
  */
 function setupFirestoreRealtimeSync() {
-  if (isFirestoreListening || !isFirebaseConfigured || !db) return;
-  isFirestoreListening = true;
-  cloudSyncStatus = 'connecting';
-  notifyStatusListeners();
-
-  try {
-    let unsubscribe = null;
-    unsubscribe = onSnapshot(colRef, async (snapshot) => {
-      cloudSyncStatus = 'online';
-      cloudSyncError = null;
-      notifyStatusListeners();
-
-      const cloudItems = [];
-      snapshot.forEach((docSnap) => {
-        const data = docSnap.data();
-        cloudItems.push({
-          id: docSnap.id,
-          ...data
-        });
-      });
-
-      // Sort descending by createdAt
-      cloudItems.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
-
-      // Merge all 433 curated items (user manual edits + AI audited) into cloud items
-      const mergedCloud = mergeCuratedSeedIntoList(cloudItems);
-      cachedUserImages = mergedCloud.items;
-      persistAllToIndexedDB(mergedCloud.items);
-      notifyListeners();
-    }, (err) => {
-      console.warn('Firestore realtime sync note (running smoothly on local IndexedDB):', err.message);
-      cloudSyncStatus = 'offline';
-      cloudSyncError = err.message;
-      notifyStatusListeners();
-      // Unsubscribe immediately on permission/precondition error to stop listen channel retry loops
-      if (typeof unsubscribe === 'function' && (err.code === 'permission-denied' || err.code === 'failed-precondition' || err.message?.includes('permission'))) {
-        try { unsubscribe(); } catch (_) {}
-      }
-    });
-  } catch (err) {
-    console.warn('Error initializing Firestore listener:', err);
-    cloudSyncStatus = 'error';
-    cloudSyncError = err.message;
-    notifyStatusListeners();
-  }
+  cloudSyncStatus = 'offline';
 }
 
 /**
@@ -1478,6 +1415,8 @@ export function applyStagedLocalEditsToCache() {
     for (const item of cachedUserImages) {
       const edit = editsMap[item.id];
       if (!edit) continue;
+      // seed הוא מקור האמת: עריכה מקומית ישנה לא דורסת רשומת seed בשליפה
+      if (CURATED_SEED_BY_ID.has(item.id)) continue;
       if (edit.title && item.title !== edit.title) {
         item.title = edit.title;
         item.name = edit.title;

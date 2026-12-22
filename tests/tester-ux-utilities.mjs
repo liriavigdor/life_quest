@@ -9,7 +9,6 @@ import { readFileSync } from 'node:fs';
 const CORE = [
   'src/components/QuickListInputModal.jsx',
   'src/components/AnimatedPalaceStoryBook.jsx',
-  'src/components/CelebrityCastingModal.jsx',
 ];
 const css = ['src/App.css', 'src/index.css', 'src/utilities.css']
   .map((f) => readFileSync(new URL('../' + f, import.meta.url), 'utf8'))

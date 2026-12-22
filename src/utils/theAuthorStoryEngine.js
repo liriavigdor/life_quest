@@ -556,7 +556,10 @@ function buildScene(nodes) {
   const hasInstrument = rest.some(n => n.role === 'instrument');
 
   // בלי נושא ועם מיכל: החפצים נכנסים לתוכו, השאר לידו — סצנה, לא מנייה.
-  const container = !subjects.length && !hasVehicle
+  // מיכל אינו מקדים אינטראקציה: אם יש כלי נגינה או עוגן־פעולה עם פועל
+  // מחבר (פסנתר/מקרן/טלפון), הסיטואציה נבנית סביבו, לא סביב הנחה בתיק.
+  const hasActionAnchor = rest.some(n => n.role === 'object' && hintFor(n.label));
+  const container = !subjects.length && !hasVehicle && !hasInstrument && !hasActionAnchor
     ? rest.filter(n => CONTAINER_REGEX.test(n.label))
         .sort((a, b) => (/^(תיק|מזוודה|תרמיל|ילקוט)/.test(b.label) ? 1 : 0) - (/^(תיק|מזוודה|תרמיל|ילקוט)/.test(a.label) ? 1 : 0))[0] || null
     : null;

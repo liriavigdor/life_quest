@@ -7,7 +7,7 @@
 
 import { findMnemonicAssetByKeyword, calculateMatchScore } from '../data/mnemonicAssociativeCatalog.js';
 import { findUserImageByKeyword, hebrewWordMatches, isAssociationDisliked } from './userImageRepository.js';
-import { generateDynamicFallbackCard } from './deterministicStoryEngine.js';
+import { generateDynamicFallbackCard } from './fallbackCard.js';
 import { STAGED_IMAGES_POOL } from '../data/stagedImagesPool.js';
 import { searchPopularWebImages } from './webImageSearch.js';
 import { ingestImagePermanently } from './geminiVisionAuditor.js';

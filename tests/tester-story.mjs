@@ -18,7 +18,6 @@ import {
   countStoryWords, splitStorySentences, storyChunkSizes, hasForbiddenStoryString, hasInvalidStoryPattern, hasEnumerationOnlyStory,
   STORY_BUDGET,
 } from '../src/utils/theAuthorStoryEngine.js';
-import { weaveDeterministicStory } from '../src/utils/deterministicStoryEngine.js';
 
 const orch = readFileSync(new URL('../src/utils/mnemonicPipelineOrchestrator.js', import.meta.url), 'utf8');
 const fnStart = orch.indexOf('export function extractTaskBranchKeyword');
@@ -175,9 +174,6 @@ for (const file of files) {
       failures.push(`${list.id}: anchors=${ordered} budget=${budgetOk} sentences=${sentencesOk} forbidden=${forbidden} degenerate=${degen} invalidPattern=${invalidPattern} enumerationOnly=${enumeration}\n  ${story}`);
     }
 
-    const det = weaveDeterministicStory(storyStations);
-    if (det && det.stations.length < storyStations.length) truncatedLists++;
-    if (det && validateStoryBudget(det.grandFinaleStory, labels) && !hasForbiddenStoryString(det.grandFinaleStory)) detWithinBudget++;
 
     if (samples.length < samplesWanted) {
       samples.push(`${list.id} (${storyWords} words, ${splitStorySentences(story).length} sentence):\n${story}\n`);
@@ -193,7 +189,6 @@ console.log(`sentence count as required: ${sentenceCountOk}/${lists} lists`);
 console.log(`forbidden strings: ${forbiddenLists} lists  degenerate: ${degenerate}  invalid prep-chain pattern: ${invalidPatternLists} lists`);
 console.log(`enumeration-only stories (held-objects list, no interaction): ${enumerationLists} lists, ${enumerationSentences} sentences`);
 console.log(`avg words/story: ${(words / lists).toFixed(1)}  avg words/item: ${(words / stations).toFixed(2)}  max words/item: ${maxWordsPerItem.toFixed(2)}  max sentence words: ${maxSentenceWords}`);
-console.log(`weaveDeterministicStory: truncated lists: ${truncatedLists}/${lists}  grandFinaleStory within budget: ${detWithinBudget}/${lists}`);
 samples.forEach(s => console.log('\n' + s));
 if (failures.length) {
   console.log(`\nFAILURES (${failures.length}):`);

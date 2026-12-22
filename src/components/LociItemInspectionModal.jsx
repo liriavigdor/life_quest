@@ -1,7 +1,7 @@
 import React, { useState, useRef, useEffect, useMemo } from 'react';
 import { X, Sparkles, Brain, Check, Upload, Image as ImageIcon, CheckCircle2, ThumbsUp, ThumbsDown, Lightbulb, FolderPlus, Bookmark, Tag, Edit3, RefreshCw } from 'lucide-react';
 import { sounds } from '../utils/sound';
-import { generateDynamicFallbackCard } from '../utils/deterministicStoryEngine';
+import { generateDynamicFallbackCard } from '../utils/fallbackCard';
 import { saveUserImage, approveAndSaveMnemonicImage, optimizeImage, dislikeAndRemoveMnemonicImage, getUserImagesSync, toCanonicalKey } from '../utils/userImageRepository';
 import { recordMnemonicFeedback, regenerateAlternativeMnemonicImage } from '../utils/aiMnemonicCurator';
 import { getMnemonicConnectionExplanation } from '../utils/mnemonicConnectionExplainer';

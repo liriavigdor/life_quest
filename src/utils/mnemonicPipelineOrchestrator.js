@@ -32,7 +32,7 @@ import {
   toCanonicalKey,
   getCuratedArchetypeTitles
 } from './userImageRepository.js';
-import { generateDynamicFallbackCard } from './deterministicStoryEngine.js';
+import { generateDynamicFallbackCard } from './fallbackCard.js';
 import { authorWeaveStory, authorWeaveStoryWithGemini } from './theAuthorStoryEngine.js';
 import { getHebrewSynonyms } from './hebrewSynonymThesaurus.js';
 import { getSafeMorphologicalFamily, extractHebrewWordLemmas } from './hebrewLinguisticsEngine.js';
