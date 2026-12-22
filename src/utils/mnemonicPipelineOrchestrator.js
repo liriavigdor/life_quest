@@ -1596,7 +1596,11 @@ export async function processTaskListWithSynergy(rawItems = []) {
   // twice in one list, same silhouette family never in adjacent stations,
   // station order preserved. Weak stations are flagged, not silently padded.
   const assignments = assignAnchorsToList(
-    rawStations.map(({ candidates }) => ({ candidates: diversifyCandidates(candidates, MAX_CANDIDATES_PER_STATION) }))
+    rawStations.map(({ taskText, agent1Result, candidates }) => ({
+      task: taskText,
+      branch: agent1Result.branchKeyword || '',
+      candidates: diversifyCandidates(candidates, MAX_CANDIDATES_PER_STATION, `${taskText} ${agent1Result.branchKeyword || ''}`)
+    }))
   );
   const processedStations = rawStations.map(({ idx, taskText, agent1Result, candidates }, stationPos) => {
     const assignment = assignments[stationPos];
@@ -1797,7 +1801,11 @@ export async function processTaskListChronologically(rawItems = [], {
   // קודם העוגן של Pass 1 נשאר ראשי לנצח, גם כשהגיעה חלופה טובה יותר.
   try {
     const assignments = assignAnchorsToList(
-      stations.map(st => ({ candidates: diversifyCandidates(st.candidates || [], MAX_CANDIDATES_PER_STATION) }))
+      stations.map(st => ({
+        task: st.title,
+        branch: st.coreConcept || '',
+        candidates: diversifyCandidates(st.candidates || [], MAX_CANDIDATES_PER_STATION, `${st.title || ''} ${st.coreConcept || ''}`)
+      }))
     );
     assignments.forEach((assignment, i) => {
       const st = stations[i];

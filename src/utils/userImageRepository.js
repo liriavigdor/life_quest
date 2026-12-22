@@ -1758,7 +1758,7 @@ export function findBestUserImagesForTask(taskText = '', limit = 5, options = {}
     if (uniqueResults.length >= Math.max(limit * 4, 12)) break;
   }
 
-  return diversifyCandidates(uniqueResults, limit);
+  return diversifyCandidates(uniqueResults, limit, rawClean); // קנס עוגן מילולי
 }
 
 /**
