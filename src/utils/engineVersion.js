@@ -50,13 +50,16 @@
 // אינדקס הפוך לשליפה, חיבורי ענפים ליומיומי, דחיית 5 תמונות סטוק.
 // 2026-12-22.16: קשירת הסבר לפריט (משפט־סימן להסבר ענף־על/חסר) +
 // עוגן־יתד אוניברסלי לשם שלא במאגר, במקום placeholder מילולי.
-export const ENGINE_VERSION = '2026-12-23.17';
+// 2026-12-23.18: תבנית "שיחקתי" נסגרה מהשורש — פועל סמנטי לפי
+// מחלקת עוגן (אוכל/מכשיר/נייר/רהיט/ציון־דרך/טבע), שיחקתי רק
+// למשחק אמיתי, קנס חזרת פועל בין מסגרות במלחין הסצנות.
+export const ENGINE_VERSION = '2026-12-23.18';
 
 // חתימת מקורות המנוע (orchestrator/theAuthor/candidateDiversity/
 // userImageRepository/seed/rejectedImages). שער מבני
 // (tests/tester-structural.mjs, רץ ב-prebuild) מחשב hash מהקבצים
 // ונכשל אם השתנו בלי bump של ENGINE_VERSION + עדכון החתימה כאן.
-export const ENGINE_SOURCE_HASH = '1520d906e0ba2cb75ca80406ee5e8ce45eadf70b5db58127670225675ac54bd4';
+export const ENGINE_SOURCE_HASH = '7007bd9cba0da914da36826791698210e694dc8dffc1f2c1fb6eb647a7878f02';
 
 // גרסת מוצר אחת לכל התצוגות (כותרת, תחתית, מסכים) — לא מספרים קשיחים מפוזרים.
 export const APP_VERSION = '7.0';

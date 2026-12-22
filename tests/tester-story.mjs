@@ -175,7 +175,7 @@ selfCheck('nominal tail / עם-pair / comma list are enumeration (לירי live 
   const anchors = ['ברז מטפטף', 'בלון הליום', 'רישיון נהיגה', 'חוט דנטלי', 'קולב'];
   const story = authorWeaveStory(anchors);
   selfCheck(`balloon scene is integrated, not object enumeration: ${story}`,
-    story === 'שיחקתי בברז את הבלון ותליתי את הרישיון בחוט.'
+    story === 'שטפתי ברז ליד הבלון ותליתי את הרישיון בחוט.'
     && countStoryWords(story) <= 9 && validateStoryAnchors(story, anchors)
     && !hasEnumerationOnlyStory(story) && !isDegenerateStory(story));
 }
@@ -198,6 +198,18 @@ selfCheck('nominal tail / עם-pair / comma list are enumeration (לירי live 
     hasBrokenAnchorName('הפלגתי ברחפת עם השטיפת והלוח.')
     && hasBrokenAnchorName('ניווטתי במצפן במפלי.')
     && !hasBrokenAnchorName('שטפתי את הלוח במכונת שטיפת רכבים.'));
+}
+
+// Live play-template failure (2026-12-23): generic objects fell to
+// "שיחקתי בירקות מעוננת ושיחקתי במשולש את לוח המחיק בתיק" — the
+// same template verb twice. Semantic verbs per anchor class now.
+{
+  const anchors = ['סלסלת ירקות טריים', 'ענן גיבוי עם חץ עולה', 'משולש פיצה', 'לוח מחיק משרדי', 'תיק מנהלים'];
+  const story = authorWeaveStory(anchors);
+  selfCheck(`no repeated play template: ${story}`,
+    story !== '' && !/שיחק/.test(story)
+    && validateStoryAnchors(story, anchors) && !hasEnumerationOnlyStory(story)
+    && !isDegenerateStory(story));
 }
 
 // לירי's own stories (2026-12-22) — the transformation gold standard.

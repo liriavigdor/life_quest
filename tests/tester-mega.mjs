@@ -149,7 +149,8 @@ async function runSet(name, nouns, lists, seed, examples) {
   const m = { items: 0, extractHit: 0, chosen: 0, clean: 0, weak: 0, missing: 0, literal: 0,
     explPresent: 0, explReveals: 0, imgOk: 0, collisions: 0, adjFam: 0,
     storyEmpty: 0, storyEnum: 0, storyOver: 0, storyBroken: 0, storyAnchorsOk: 0,
-    storyWords: 0, storyTrans: 0, storyInversions: 0, lists: 0, storyLists: 0, peg: 0 };
+    storyWords: 0, storyTrans: 0, storyInversions: 0, lists: 0, storyLists: 0, peg: 0,
+    storyPlay: 0, storyPlayRepeat: 0, storyVerbRepeat: 0 };
   const fails = { extract: [], missing: [], weak: [], literal: [], noExpl: [], story: [] };
   const nounStats = new Map();
   const bump = (noun, key) => { const s = nounStats.get(noun) || { total: 0, missing: 0, weak: 0, noExpl: 0 }; s[key]++; nounStats.set(noun, s); };
@@ -199,6 +200,13 @@ async function runSet(name, nouns, lists, seed, examples) {
         m.storyWords += countStoryWords(story);
         m.storyTrans += countStoryTransformations(story, labels);
         // order inversions: first-mention positions of short forms
+        const toks = story.replace(/[.,]/g, ' ').split(/\s+/).filter(Boolean);
+        const playCount = toks.filter(t => /^ו?שיחק/.test(t)).length;
+        if (playCount) m.storyPlay++;
+        if (playCount >= 2) m.storyPlayRepeat++;
+        const verbToks = toks.filter(t => /^ו?[א-ת]+(תי|תה|ו)$/.test(t) && t.length >= 4)
+          .map(t => t.replace(/^ו/, '').replace(/(תי|תה|ו)$/, ''));
+        if (new Set(verbToks).size < verbToks.length) m.storyVerbRepeat++;
         const pos = labels.map(l => { const t = l.split(' ')[0]; const idx = story.indexOf(t.replace(/^ה/, '')); return idx; });
         for (let i = 0; i < 5; i++) for (let j = i + 1; j < 5; j++) if (pos[i] >= 0 && pos[j] >= 0 && pos[i] > pos[j]) m.storyInversions++;
       }
@@ -213,6 +221,7 @@ async function runSet(name, nouns, lists, seed, examples) {
   console.log(`explanation present: ${pc(m.explPresent, m.chosen)}  reveals branch: ${pc(m.explReveals, m.chosen)}`);
   console.log(`image file ok:       ${pc(m.imgOk, m.chosen)}`);
   console.log(`collisions: ${m.collisions} lists  adjacent silhouette: ${m.adjFam}`);
+  console.log(`story template: שיחק* ${m.storyPlay} play-repeat ${m.storyPlayRepeat} verb-repeat ${m.storyVerbRepeat} (of ${m.storyLists})`);
   console.log(`story: empty ${m.storyEmpty} enum ${m.storyEnum} over-budget ${m.storyOver} broken ${m.storyBroken} anchors-ok ${pc(m.storyAnchorsOk, m.storyLists)} avgWords ${(m.storyWords / Math.max(1,m.storyLists)).toFixed(2)} trans/list ${(m.storyTrans / Math.max(1,m.storyLists)).toFixed(2)} inversions/list ${(m.storyInversions / Math.max(1,m.storyLists)).toFixed(2)} (full lists ${m.storyLists}/${m.lists})`);
   const worst = [...nounStats.entries()].filter(([,s]) => s.missing + s.weak > 0)
     .sort((a,b) => (b[1].missing*2+b[1].weak) - (a[1].missing*2+a[1].weak)).slice(0, 30);

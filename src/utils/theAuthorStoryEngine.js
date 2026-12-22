@@ -178,10 +178,10 @@ export function simplifyMnemonicTerm(raw = '') {
 // ============================================================================
 // תפקידים בסצנה: נושא / כלי / רקע / תואר / מושא
 // ============================================================================
-const ACTOR_REGEX = /בובספוג|דרקולה|סופר\s*מריו|מריו|סוניק|פיקאצ'ו|מר\s*בין|צ'רלי\s*צ'פלין|צפלין|איינשטיין|הענק\s*הירוק|האלק|שוורצנגר|מייקל\s*ג'ורדן|ג'ורדן|באטמן|איש\s*העטלף|סופרמן|איש\s*הפלדה|ספיידרמן|איירון\s*מן|קפטן\s*אמריקה|שרק|דונלד\s*דאק|מיקי\s*מאוס|פו\s*הדב|פינוקיו|מיניונים|סקובי|גולום|ברבי|הומר\s*סימפסון|רונלד\s*מקדונלד|הלו\s*קיטי|פרדי\s*מרקיורי|ביל\s*גייטס|גייטס|מרילין\s*מונרו|הארי\s*פוטר|דמבלדור|הגרינץ'|ג'וקר|דדפול|וונדר\s*וומן|סטיב\s*ג'ובס|סטיב\s*גובס|ג'ובס|גובס|אלביס|טראמפ|אובמה|ביבי|הרצל|נפוליאון|שייקספיר|שרלוק|פרנקנשטיין|טרזן|פופאי|באגס\s*באני|מסי|רונאלדו|רונלדו|מרי\s*פופינס|פופינס|(?:^|\s)(?:לוחם|אביר|חייל|חיילת|שוטר|שוטרת|רופא|רופאה|תינוק|צנחן|ליצן|מתאגרף|תרמילאי|מלאך|הורים|אינסטלטור|חשמלאי|נגר|שף|טבח|נהג|טייס|קברניט|מורה|מוזיקאי|זמר|זמרת|שחקן|ילד|ילדה|איש|אישה)(?:\s|$)/;
+const ACTOR_REGEX = /בובספוג|דרקולה|סופר\s*מריו|מריו|סוניק|פיקאצ'ו|מר\s*בין|צ'רלי\s*צ'פלין|צפלין|איינשטיין|הענק\s*הירוק|האלק|שוורצנגר|מייקל\s*ג'ורדן|ג'ורדן|באטמן|איש\s*העטלף|סופרמן|איש\s*הפלדה|ספיידרמן|איירון\s*מן|קפטן\s*אמריקה|שרק|דונלד\s*דאק|מיקי\s*מאוס|פו\s*הדב|פינוקיו|מיניונים|סקובי|גולום|ברבי|הומר\s*סימפסון|רונלד\s*מקדונלד|הלו\s*קיטי|פרדי\s*מרקיורי|ביל\s*גייטס|גייטס|מרילין\s*מונרו|הארי\s*פוטר|דמבלדור|הגרינץ'|ג'וקר|דדפול|וונדר\s*וומן|סטיב\s*ג'ובס|סטיב\s*גובס|ג'ובס|גובס|אלביס|טראמפ|אובמה|ביבי|הרצל|נפוליאון|שייקספיר|שרלוק|פרנקנשטיין|טרזן|פופאי|באגס\s*באני|מסי|רונאלדו|רונלדו|מרי\s*פופינס|פופינס|(?:^|\s)(?:לוחם|אביר|חייל|חיילת|שוטר|שוטרת|רופא|רופאה|תינוק|צנחן|ליצן|מתאגרף|תרמילאי|מלאך|הורים|אינסטלטור|חשמלאי|נגר|שף|טבח|נהג|טייס|קברניט|מורה|מוזיקאי|זמר|זמרת|שחקן|שחקנית|רקדן|רקדנית|נסיכה|נסיך|מלך|מלכה|גיבור|גיבורה|מכשף|מכשפה|פיראט|קוסם|ילד|ילדה|איש|אישה)(?:\s|$)/;
 const FEMALE_ACTOR_REGEX = /ברבי|מרילין|וונדר\s*וומן|הלו\s*קיטי|חיילת|שוטרת|רופאה|זמרת|ילדה|אישה|מיני\s*מאוס|פופינס|^(פרה|ג'ירפה|יונה|זיקית|חיפושית|צפרדע|תרנגולת)(\s|$)/;
 
-const ANIMAL_REGEX = /(?:^|\s)(?:תרנגול|צפרדע|דרקון|אריה|נמר|כריש|דולפין|לווייתן|ינשוף|נשר|יונה|גמל|סוס|ג'ירפה|פיל|קוף|כלב|חתול|זיקית|חיפושית|עקרב|נחש|צב|דוב|פרה|שועל|זאב|פינגווין|תוכי|עטלף|דג|ציפור|פרפר|דבורה|עכביש|ארנב|עכבר)(?:ים|ות|ה)?(?:\s|$)/;
+const ANIMAL_REGEX = /(?:^|\s)(?:תרנגול|צפרדע|דרקון|אריה|נמר|כריש|דולפין|לווייתן|ינשוף|נשר|יונה|גמל|סוס|ג'ירפה|פיל|קוף|כלב|חתול|זיקית|חיפושית|עקרב|נחש|צב|דוב|פרה|שועל|זאב|פינגווין|תוכי|עטלף|דג|ציפור|פרפר|דבורה|עכביש|ארנב|עכבר|סרטן|קנגורו|חילזון|מדוזה|תמנון|חמור|כבשה|עז|תרנגול|ברווז|אווז|יען|היפופוטם|קרנף|צ'יטה|למה|אלפקה|קואלה|פנדה)(?:ים|ות|ה)?(?:\s|$)/;
 const MOUNT_REGEX = /סוס|גמל|פיל|דרקון/;
 
 const VEHICLE_AIR_REGEX = /מטוס|מסוק|חללית|טיל|כדור\s*פורח|שאטל/;
@@ -207,7 +207,7 @@ const NATURE_ADJECTIVES = {
 };
 const NATURE_NOUN_REGEX = /^(קשת|ברק|רעם|רעמים|ערפל|שקיעה|זריחה|חושך|אור)$/;
 
-const LOCATION_REGEX = /(?:^|\s)(?:פירמידות|הבית\s*הלבן|פיזה|אייפל|קוליסאום|הכותל|החומה\s*הסינית|עזריאלי|טירה|ארמון|מוסך|בנק|מרפאה|בית\s*חולים|בית\s*קפה|סופר|מספרה|חוף|מדבר|יער|ג'ונגל|גינה|פארק|ים|אגם|נהר|מפל|מפלי|אי|עיר|כפר|רחוב|כביש|שוק|חנות|תחנה|נמל|שדה|משרד|כיתה|אולם|חדר|בית|מערה|מנהרה|איגלו|מגדלור|גשר|הר|גבעה|בריכה|מסעדה|מאפייה|קרח|שלג)(?:\s|$)/;
+const LOCATION_REGEX = /(?:^|\s)(?:פירמידות|הבית\s*הלבן|פיזה|אייפל|קוליסאום|הכותל|החומה\s*הסינית|עזריאלי|טירה|ארמון|מוסך|בנק|מרפאה|בית\s*חולים|בית\s*קפה|סופר|מספרה|חוף|מדבר|יער|ג'ונגל|גינה|פארק|ים|אגם|נהר|מפל|מפלי|אי|עיר|כפר|רחוב|כביש|שוק|חנות|תחנה|נמל|שדה|משרד|כיתה|אולם|חדר|בית|מערה|מנהרה|איגלו|מגדלור|מגדל|פסל|בניין|מהאל|גשר|הר|גבעה|בריכה|מסעדה|מאפייה|קרח|שלג)(?:\s|$)/;
 const TREE_REGEX = /^(עץ|דקל|אלון|אורן|תמר|ברוש|זית)(\s|$)/;
 const EVENT_REGEX = /^(ישיבה|פגישה|הרצאה|שיעור|כנס|טקס|חתונה|מסיבה|הופעה|קונצרט|אספה|מבחן)(\s|$)/;
 const WEARABLE_REGEX = /משקפי|משקפיים|כובע|חולצה|מעיל|שמלה|מכנס|נעליים|נעל|גרביים|צעיף|כפפות|שעון\s*יד|צמיד|שרשרת|טבעת|עניבה|מדליה|כתר|מגבת/;
@@ -257,7 +257,10 @@ function classifyLabel(label = '', category = '') {
   const words = String(label || '').trim().split(/\s+/).filter(Boolean);
   const head = GENERIC_HEADS.has(words[0]) && words[1] ? words[1] : (words[0] || '');
   if (/^(כובע|חולצה|מעיל|שמלה|משקפי|משקפיים)/.test(label)) return 'wearable';
-  if (ACTOR_REGEX.test(label)) return 'actor';
+  // ראש־חפץ בסמיכות + שם־אדם ("עגלת תינוק", "כיסא תינוק") הוא חפץ,
+  // לא דמות — אחרת התינוק הופך נושא והעגלה נעלמת מהסיפור.
+  if (ACTOR_REGEX.test(label)
+    && !/^(עגלת|כיסא|תיק|קופסת|קופסה|מיטת|בקבוק|בגדי|נעלי|כובע|צעצוע|ספר|תמונת|תעודת)/.test(label)) return 'actor';
   if (VEHICLE_AIR_REGEX.test(head) || VEHICLE_SEA_REGEX.test(head) || VEHICLE_LAND_REGEX.test(head) || /^כדור פורח/.test(label) ) return 'vehicle';
   if (ANIMAL_REGEX.test(label)) return 'animal';
   if (words.length === 1 && (NATURE_ADJECTIVES[head] || NATURE_NOUN_REGEX.test(head))) return 'nature';
@@ -266,6 +269,12 @@ function classifyLabel(label = '', category = '') {
   if (INSTRUMENT_REGEX.test(label)) return 'instrument';
   if (WEARABLE_REGEX.test(label)) return 'wearable';
   if (DRINK_REGEX.test(head)) return 'drink';
+  // ראש גנרי + מזון/משקה בשם ("סלסלת ירקות", "משולש פיצה",
+  // "קרטון חלב"): העוגן הוא האוכל, לא הכלי — אחרת הוא נופל
+  // ל"שיחקתי בירקות" (כשל חי 2026-12-23).
+  if (/(?:^|\s)(?:ירקות|פירות|פיצה|לחם|חלה|עוגה|שוקולד|גלידה|פופקורן|המבורגר|פסטה|ספגטי|שניצל|סלט|גבינה|סטייק|בגט|קרואסון|דונאט|בננה|תפוח|לימון|איטריות|סושי|חביתה|כריך|טוסט)(?:\s|$)/.test(label)) return 'food';
+  if (/(?:^|\s)(?:קפה|אספרסו|תה|יין|בירה|מיץ|שייק|קולה|חלב)(?:\s|$)/.test(label)
+    && /^(קרטון|בקבוק|כוס|ספל|פחית|קנקן)/.test(label)) return 'drink';
   if (FOOD_REGEX.test(head) || /(סושי|חביתה|כריך|טוסט)/.test(label) || /^(לימון|תפוז|אבטיח|מלון|אגס|אפרסק|ענבים|תות|אננס|מנגו|אבוקדו|מלפפון|גזר|תירס|אורז|ביצה|חביתה|כריך|טוסט|סושי|גלידה)$/.test(head) || /מאכלים\s*ומאפים/.test(cat)) return 'food';
   if (LOCATION_REGEX.test(label) || /מבנים,\s*אתרים\s*וציוני\s*דרך/.test(cat)) return 'location';
   return 'object';
@@ -303,6 +312,7 @@ const CLAUSE_HINTS = [
   [/^(ספר)(\s|$)|עיתון|מגזין/, 'קראתי', 'קרא', 'קראו', 'ב'],
   [/כדור/, 'שיחקתי', 'שיחק', 'שיחקו', 'ב'],
   [/מיקרופון/, 'שרתי', 'שר', 'שרו', 'ב'],
+  [/מגפון/, 'צעקתי', 'צעק', 'צעקו', 'ב'],
   [/מטאטא/, 'טאטאתי', 'טאטא', 'טאטאו', 'ב'],
   [/מגהץ/, 'גיהצתי', 'גיהץ', 'גיהצו', 'ב'],
   [/מכונת\s*כביסה|מכונת\s*תפירה/, 'הפעלתי', 'הפעיל', 'הפעילו', ''],
@@ -389,6 +399,7 @@ const FEMALE_VERB = {
   'הביט': 'הביטה', 'חפר': 'חפרה', 'טיפס': 'טיפסה', 'חצה': 'חצתה', 'שחה': 'שחתה',
   'התקשר': 'התקשרה', 'צפה': 'צפתה', 'ניקה': 'ניקתה', 'גזר': 'גזרה', 'קרא': 'קראה',
   'הקליד': 'הקלידה', 'תיקן': 'תיקנה', 'צבע': 'צבעה', 'דג': 'דגה', 'הקרין': 'הקרינה',
+  'הזיז': 'הזיזה', 'צעק': 'צעקה', 'דחף': 'דחפה', 'סובב': 'סובבה', 'השקה': 'השקתה', 'הריח': 'הריחה', 'אחז': 'אחזה',
 };
 
 function pickVerb(forms, mode) {
@@ -636,9 +647,75 @@ function primaryVerb(node, mode) {
   } else {
     const hint = hintFor(label);
     if (hint) { forms = hint; prep = hint.prep; }
-    else forms = { first: 'לקחתי', sing: 'לקח', plural: 'לקחו' };
+    else { const sem = semanticVerbFor(node); forms = sem.forms; prep = sem.prep; }
   }
   return { verb: pickVerb(forms, mode), prep };
+}
+
+
+// פועל סמנטי לעוגן־חפץ בלי רמז ייעודי (שורש תבנית "שיחקתי",
+// כשל חי 2026-12-23: "שיחקתי בירקות מעוננת ושיחקתי במשולש"):
+// כל חפץ בלי hint נפל לאותו פועל גנרי, ושתי מסגרות כאלה יצרו
+// חזרה. עכשיו הפועל נגזר ממחלקת האפורדנס של העוגן — אוכל נאכל,
+// מכשיר מופעל, נייר נקרא, רהיט יושבים עליו, ציון־דרך מבקרים בו,
+// טבע מביטים בו — ו"שיחקתי" נשמר למשחקים אמיתיים בלבד. חפץ
+// בלי מחלקה מקבל פעולת־יד פיזית מגוונת לפי שמו (הרמתי/הזזתי/
+// סובבתי/הבטתי), לא את אותה תבנית בכל רשימה.
+const PLAYABLE_REGEX = /כדור|קלפים|קלפי|פאזל|קוביות|שחמט|צעצוע|יו-יו|ג'ויסטיק|ארקייד|משחק|בובה|לגו|נדנדה|מגלשה|קרוסלה|טרמפולינה/;
+const SEMANTIC_VERB_CLASSES = [
+  // [regex, forms, prep, allowObject, strength, penalty]
+  [/בלנדר|מיקסר|מיקרוגל|טוסטר|מצנם|קומקום|מדיח|מכונת|ראוטר|מודם|אנטנה|שלט|מדפסת|מזגן|מאוורר|רדיאטור|מטף|גלאי|טיימר|מדחן/,
+    { first: 'הפעלתי', sing: 'הפעיל', plural: 'הפעילו' }, '', false, 3, 0.5],
+  [/מקרר|תנור|ארון|דלת|חלון|שער|תיבה|קרטון|ארגז/,
+    { first: 'פתחתי', sing: 'פתח', plural: 'פתחו' }, '', true, 3, 0.5],
+  [/קבלה|מסמכים|מכתב|תעודה|רישיון|מפה|עיתון|מגזין|שלט|מחברת|ספר/,
+    { first: 'קראתי', sing: 'קרא', plural: 'קראו' }, '', true, 3, 0.5],
+  [/כיסא|ספסל|ספה|כורסה/,
+    { first: 'ישבתי', sing: 'ישב', plural: 'ישבו' }, 'על', false, 3, 0.5],
+  [/מיטה|מזרן|כרית|שמיכה/,
+    { first: 'נרדמתי', sing: 'נרדם', plural: 'נרדמו' }, 'על', false, 3, 0.5],
+  [/שולחן|מדף|כוננית|דלפק/,
+    { first: 'ישבתי', sing: 'ישב', plural: 'ישבו' }, 'ליד', false, 2, 1],
+  [/טאג'|מהאל|מגדל|פסל|טירה|ארמון|גשר|בניין|בית|תחנה|נמל|שוק|חנות|מוזיאון|ספרייה/,
+    { first: 'ביקרתי', sing: 'ביקר', plural: 'ביקרו' }, 'ב', false, 3, 0.5],
+  [/ענן|גשם|שלג|קרח|ברק|רעם|קשת|להבה|מדורה|גל|ערפל|שקיעה|זריחה|ירח|כוכב|שמש/,
+    { first: 'עמדתי', sing: 'עמד', plural: 'עמדו' }, 'ליד', false, 2, 1],
+  [/עץ|דקל|צמח|עציץ|פרח|ורד|חמנייה|גינה|דשא|יער/,
+    { first: 'השקיתי', sing: 'השקה', plural: 'השקו' }, '', false, 3, 0.5],
+  [/חרב|רובה|אקדח|מגן|חץ|קשת|גרזן|פטיש|מברג|מסור|מקדחה/,
+    { first: 'אחזתי', sing: 'אחז', plural: 'אחזו' }, 'ב', false, 3, 0.5],
+  [/תמונה|ציור|מראה|חלון ראווה|פסיפס/,
+    { first: 'הבטתי', sing: 'הביט', plural: 'הביטו' }, 'ב', false, 3, 0.5],
+  [/סולם|מדרגות|מגלשה|חבל|קיר טיפוס/,
+    { first: 'טיפסתי', sing: 'טיפס', plural: 'טיפסו' }, 'על', false, 3, 0.5],
+  [/ברז|צינור|אמבטיה|כיור|מקלחת|סבון|שמפו/,
+    { first: 'שטפתי', sing: 'שטף', plural: 'שטפו' }, '', true, 3, 0.5],
+  [/כסף|מטבע|שטר|ארנק|קופה|כרטיס|אשראי|צ'ק|המחאה/,
+    { first: 'שילמתי', sing: 'שילם', plural: 'שילמו' }, 'ב', false, 3, 0.5],
+  [/מפתח|מנעול|שער|דלת/,
+    { first: 'פתחתי', sing: 'פתח', plural: 'פתחו' }, '', true, 3, 0.5],
+];
+const GENERIC_HAND_VERBS = [
+  { first: 'הרמתי', sing: 'הרים', plural: 'הרימו' },
+  { first: 'הזזתי', sing: 'הזיז', plural: 'הזיזו' },
+  { first: 'סובבתי', sing: 'סובב', plural: 'סובבו' },
+  { first: 'דחפתי', sing: 'דחף', plural: 'דחפו' },
+];
+function semanticVerbFor(node) {
+  const label = normalizeConstructLabel(node.label);
+  if (PLAYABLE_REGEX.test(label)) {
+    return { forms: { first: 'שיחקתי', sing: 'שיחק', plural: 'שיחקו' },
+      prep: 'ב', allowObject: true, strength: 3, penalty: 0, playable: true };
+  }
+  for (const [test, forms, prep, allowObject, strength, penalty] of SEMANTIC_VERB_CLASSES) {
+    if (test.test(label)) return { forms, prep, allowObject, strength, penalty, playable: false };
+  }
+  // חפץ בלי מחלקה: פעולת־יד פיזית, מגוונת דטרמיניסטית לפי השם —
+  // לא "שיחקתי" בכל רשימה. הבטתי לוקח ב־, השאר מושא ישיר.
+  let hash = 0;
+  for (const ch of label) hash = (hash * 31 + ch.charCodeAt(0)) >>> 0;
+  const forms = GENERIC_HAND_VERBS[hash % GENERIC_HAND_VERBS.length];
+  return { forms, prep: 'את', allowObject: true, strength: 2, penalty: 2, playable: false };
 }
 
 // חפצים קבועים/גדולים אינם מוחזקים ביד — עומדים לידם.
@@ -881,7 +958,8 @@ for (const [, first, sing, plural] of CLAUSE_HINTS) {
  'רידדתי','רידד','רידדה','רידדו','ניווטתי','ניווט','ניווטה','ניווטו','תיקנתי','תיקן','תיקנה','תיקנו',
  'עמדתי','עמד','עמדה','עמדו','נשענתי','נשען','נשענה','נשענו','הרכבתי','הרכיב','הרכיבה','הרכיבו',
  'ענדתי','ענד','ענדה','ענדו','התנגבתי','התנגב','התנגבה','תייקתי','תייק','תייקה','שמעתי','שמע','שמעה',
- 'ניהלתי','ניהל','ניהלה','יצאתי','יצא','יצאה','יצאו','הרחתי','הריח','הריחה','השקיתי','השקה','השקתה',
+ 'ניהלתי','ניהל','ניהלה','יצאתי','יצא','יצאה','יצאו','הרחתי','הריח','הריחה','השקיתי','השקה','השקתה','השקו',
+ 'הרמתי','הרים','הרימה','הרימו','הזזתי','הזיז','הזיזה','הזיזו','סובבתי','סובב','סובבה','סובבו','דחפתי','דחף','דחפה','דחפו','צעקתי','צעק','צעקה','צעקו',
 ].forEach(v => VERB_TOKENS.add(v));
 function isVerbToken(token) {
   const t = String(token || '').replace(/[.,!?;:()"]/g, '');
@@ -1315,20 +1393,20 @@ function buildScene(nodes, objectForm = 'definite') {
         pullPlacedIntoMain = (!spec.prep || spec.prep === 'ב')
           && !/^(החזקתי|החזיק|לקחתי|לקח|נשאתי|נשא)/.test(spec.verb);
         // פועל החזקה/לקיחה גנרי אינו אינטראקציה — מניחים על הבמה.
-        if (/^(החזקתי|החזיק|לקחתי|לקח|נשאתי|נשא)/.test(spec.verb) && stage) {
-          // לא מניית־הנחה: משחקים בעוגן, השאר על/בתוך הבמה.
-          verbPhrase = `${pickVerb({ first: 'שיחקתי', sing: 'שיחק', plural: 'שיחקו' }, mode)} ${renderPrep('ב', action.display)}`;
-        } else if (/^(החזקתי|החזיק|לקחתי|לקח|נשאתי|נשא)/.test(spec.verb)) {
-          verbPhrase = `${pickVerb({ first: 'שיחקתי', sing: 'שיחק', plural: 'שיחקו' }, mode)} ${renderPrep('ב', action.display)}`;
+        if (/^(החזקתי|החזיק|לקחתי|לקח|נשאתי|נשא)/.test(spec.verb)) {
+          // לא מניית־הנחה ולא תבנית־משחק: פועל סמנטי לפי העוגן.
+          const sem = semanticVerbFor(action);
+          verbPhrase = `${pickVerb(sem.forms, mode)} ${renderPrep(sem.prep, action.display)}`;
         } else {
           verbPhrase = `${spec.verb} ${renderPrep(spec.prep, action.display)}`;
         }
         if (/^(החזקתי|החזיק|לקחתי|לקח|נשאתי|נשא)/.test(spec.verb)) {
-          pullPlacedIntoMain = true; // שיחקתי ב־X: משלים־כלי
+          pullPlacedIntoMain = true;
         }
       } else {
-        pullPlacedIntoMain = true; // שיחקתי ב־X: משלים־כלי
-        verbPhrase = `${pickVerb({ first: 'שיחקתי', sing: 'שיחק', plural: 'שיחקו' }, mode)} ${renderPrep('ב', action.display)}`;
+        pullPlacedIntoMain = true;
+        const sem = semanticVerbFor(action);
+        verbPhrase = `${pickVerb(sem.forms, mode)} ${renderPrep(sem.prep, action.display)}`;
       }
       const mainParts = [];
       if (subjects.length) mainParts.push(joinSubjects(subjects.map(n => n.display)));
@@ -1577,10 +1655,13 @@ function frameSpec(node, mode) {
       allowObject: false, strength: 2, penalty: 1 };
   }
   if (role === 'object') {
-    const verb = verbOf({ first: 'שיחקתי', sing: 'שיחק', plural: 'שיחקו' });
+    // פועל סמנטי לפי מחלקת העוגן; "שיחקתי" רק למשחק אמיתי.
+    const sem = semanticVerbFor(node);
+    const verb = verbOf(sem.forms);
     return { node, verb, named: node,
-      phrase: `${verb} ${renderPrep('ב', node.min)}`,
-      allowObject: false, strength: 1, penalty: 3 };
+      phrase: `${verb} ${renderPrep(sem.prep, node.min)}`,
+      allowObject: sem.allowObject, strength: sem.strength, penalty: sem.penalty,
+      playable: sem.playable };
   }
   return null;
 }
@@ -1613,6 +1694,11 @@ const VERB_OBJECT_FIT = [
 ];
 function verbObjectPenalty(frame, node) {
   const verb = frame.verb.replace(/^ו/, '');
+  // "שיחקתי במשולש את לוח המחיק": משחק עם מושא לא־משחקי הוא
+  // תבנית, לא סיטואציה (כשל חי 2026-12-23).
+  if (/^(שיחקתי|שיחק|שיחקה|שיחקו)$/.test(verb)
+    && !PLAYABLE_REGEX.test(normalizeConstructLabel(node.label))
+    && !['animal', 'actor'].includes(node.role)) return 5;
   for (const [verbTest, objectTest] of VERB_OBJECT_FIT) {
     if (verbTest.test(verb)) {
       return objectTest.test(normalizeConstructLabel(node.label)) ? 0 : 4;
@@ -1633,13 +1719,13 @@ function slotOptions(node, frame, usedSlots) {
   if (professionForm(label) && !usedSlots.has('object')) {
     options.push({ kind: 'profession', node, penalty: 0 });
   }
-  if (!usedSlots.has('object') && (frame.allowObject || frame.strength <= 1)
+  if (!usedSlots.has('object') && (frame.allowObject || frame.strength <= 3)
     && ['object', 'food', 'drink', 'animal', 'actor'].includes(role)
     && !CONTAINER_REGEX.test(label)) {
     const stageLike = FIXED_OBJECT_REGEX.test(label)
       || /^(לוח|שולחן|כיסא|מיטה|מדף|קולב|מצנם|מדפסת|מקרר|תנור|פסנתר|ארון)(\s|$)/.test(label);
     options.push({ kind: 'object', node,
-      penalty: (role === 'actor' ? 1 : 0) + (stageLike ? 2 : 0)
+      penalty: (frame.allowObject ? 0 : 2) + (role === 'actor' ? 1 : 0) + (stageLike ? 2 : 0)
         + verbObjectPenalty(frame, node)
         + (frame.objectPrep === 'ל' && !['actor', 'animal'].includes(role) ? 4 : 0) });
   }
@@ -1680,7 +1766,7 @@ function renderSlot(slot, frame, objectForm) {
   switch (slot.kind) {
     case 'object': {
       if (frame.objectPrep === 'ל') return `ל${node.min}`;
-      return objectForm === 'definite' || frame.strength <= 1
+      return objectForm === 'definite'
         ? `את ${definite(node.min)}` : node.min;
     }
     case 'profession':
@@ -1798,7 +1884,14 @@ function buildComposedSceneUncached(nodes, objectForm = 'definite', ceilingOverr
         if (!rendered) return;
         const words = countStoryWords(rendered.text);
         if (words > ceiling) return;
+        // חזרת אותו פועל בשתי המסגרות ("שיחקתי... ושיחקתי...",
+        // "אכלה... ואכלה...") היא תבנית, לא סיטואציה — קנס כבד
+        // שדוחף את החיפוש למסגרת עם פועל אחר.
+        const verbLemma = (v) => v.replace(/^ו/, '').replace(/(תי|תה|ה|ו)$/, '');
+        const repeatedVerb = frames.length > 1
+          && verbLemma(frames[0].verb) === verbLemma(frames[1].verb) ? 8 : 0;
         const score = assignment.penalty + frames.reduce((s, f) => s + f.penalty, 0)
+          + repeatedVerb
           + rendered.inversions * 1.5 + words * 0.8 + Math.max(0, words - (ceiling - 1)) * 2
           + (frames.length === 1 ? 0 : 0.5);
         if (!best || score < best.score) {
@@ -2013,7 +2106,7 @@ function buildChunkSentence(rawNodes, options = {}) {
   const rest = forms.slice(subjects.length);
   const companions = rest.slice(0, Math.min(2, Math.max(1, rest.length - 1)));
   const tail = rest.slice(companions.length);
-  const verb = subjects.length > 1 ? 'שיחקו' : 'שיחק';
+  const verb = subjects.length > 1 ? 'הלכו' : 'הלך';
   let compact = `${joinCoordinated(subjects)} ${verb} עם ${joinCoordinated(companions)}`;
   if (tail.length === 1) compact += ` ליד ${tail[0]}`;
   else if (tail.length > 1) {
@@ -2091,6 +2184,9 @@ export function validateStoryAnchors(story = '', labels = []) {
       if (w.endsWith('ה')) candidates.add(`${w.slice(0, -1)}ת`);
     });
     candidates.add(clean.split(/\s+/)[0]);
+    // שם־פעולה במקום מקור ("לקנות" -> "הקנייה") הוא כיסוי תקין.
+    const infinitiveNoun = INFINITIVE_NOUNS[clean.split(/\s+/)[0]];
+    if (infinitiveNoun) candidates.add(infinitiveNoun);
     // כיסוי בטרנספורמציה/רמיזה (לירי, 2026-12-22): עוגן מכוסה גם
     // כשהוא תואר של עוגן אחר (מכופתרת), בעל־מקצוע (מוכר החמניות),
     // או מרומז בפועל (פתחתי = צרור, התקשרתי = טלפון, צפיתי בסרט =
