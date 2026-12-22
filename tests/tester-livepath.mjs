@@ -2,7 +2,7 @@
 // (findBestUserImagesForTask over the seed bank) + list assignment.
 // Usage: node tests/tester-livepath.mjs [./tester-heldout-2026-12-22.json] [--verbose]
 import { readFileSync, existsSync } from 'node:fs';
-import { initUserImageRepository, findBestUserImagesForTask } from '../src/utils/userImageRepository.js';
+import { initUserImageRepository, findBestUserImagesForTask, toCanonicalKey } from '../src/utils/userImageRepository.js';
 import { assignAnchorsToList, silhouetteFamilyOf } from '../src/utils/candidateDiversity.js';
 
 const orch = readFileSync(new URL('../src/utils/mnemonicPipelineOrchestrator.js', import.meta.url), 'utf8');
@@ -29,6 +29,18 @@ for (const list of data.lists) {
     // Mirror agent1ExtractBranchesAndSearch candidate generation (local pool
     // part only, no Gemini): exact-root hits, then branch branches-mode,
     // then full-task branches-mode, deduped by imageUrl.
+    // Exact-root hits pass isStrongRootMatch in the app (title ~= whole
+    // task); without that guard the tester overstated substring hijacks
+    // (מזג אוויר->מזגן, תיק עבודות->תיק חובש) the live path never picks.
+    const isStrongRootMatch = (target, item) => {
+      const rawTarget = String(target || '').trim();
+      const rawRepo = String(item?.title || item?.name || '').trim();
+      const tNorm = toCanonicalKey(rawTarget), rNorm = toCanonicalKey(rawRepo);
+      if (!tNorm || !rNorm) return false;
+      if (tNorm === rNorm) return true;
+      if (rawTarget.includes(' ') && !rawRepo.includes(' ')) return false;
+      return tNorm.length >= 4 && rNorm.length >= 4 && rNorm.includes(tNorm) && Math.abs(rNorm.length - tNorm.length) <= 4;
+    };
     const candidates = [];
     const seen = new Set();
     const push = (hits) => {
@@ -36,7 +48,8 @@ for (const list of data.lists) {
         if (h?.imageUrl && !seen.has(h.imageUrl)) { seen.add(h.imageUrl); candidates.push(h); }
       }
     };
-    push(findBestUserImagesForTask(task, 3, { mode: 'roots', minScore: 300, explanationKeys: [branch] }));
+    push(findBestUserImagesForTask(task, 3, { mode: 'roots', minScore: 300, explanationKeys: [branch] })
+      .filter(h => isStrongRootMatch(task, h)));
     push(findBestUserImagesForTask(branch, 8, { mode: 'branches', minScore: 220 }));
     if (branch !== task) push(findBestUserImagesForTask(task, 8, { mode: 'branches', minScore: 220, explanationKeys: [branch] }));
     return { task, branch, candidates };

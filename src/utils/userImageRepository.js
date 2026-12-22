@@ -1560,6 +1560,12 @@ export function findBestUserImagesForTask(taskText = '', limit = 5, options = {}
         score += 650;
       }
     } else {
+      // ענף דו־מילתי (מזג אוויר, תיק עבודות, משלוח מנות) מפורק לטוקנים
+      // ולעולם לא מתאים בדיוק לענף השמור — חיבור ענף מפורש בביטוי המלא
+      // הוא ההתאמה החזקה ביותר (אחרת מזגן חוטף את מזג אוויר).
+      if (rawClean.includes(' ') && itemKeywords.includes(rawClean)) {
+        score += 900;
+      }
       // חוק הברזל של סוכן 1: במצב ענפים פוסלים כרטיס שנושאו (השורש) הוא החפץ עצמו!
       if (itemTitle === rawClean) {
         continue;
