@@ -456,7 +456,7 @@ export function composeCodexNarrativeSentence(itemNames = [], itemBindings = [])
 }
 
 export function weaveDeterministicStory(userItems = [], options = {}) {
-  const rawList = userItems.slice(0, 7);
+  const rawList = userItems; // כל התחנות — חיתוך ל-7 מחק תחנות מרשימות ארוכות
   if (!rawList.length) return null;
 
   const preferredDomains = options.preferredDomains || [];
@@ -474,6 +474,7 @@ export function weaveDeterministicStory(userItems = [], options = {}) {
       matchedCard,
       category: item?.category || matchedCard?.category || '',
       associationWord: item?.associationWord || matchedCard?.name || matchedCard?.name_he || text,
+      explanation: item?.explanation || '',
       originalItem: item
     };
   });

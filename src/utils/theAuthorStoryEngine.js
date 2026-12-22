@@ -609,60 +609,71 @@ function authorWeaveStoryCompressed(items = []) {
 // מוזרה בכל תחנה שמחברת את העוגן לפריט ולתחנה הבאה. בלי דחיסת
 // שמות עצם ובלי שרשרת "עם... עם... עם...".
 const JOURNEY_ACTIONS = [
-  [(a) => `${a} קפץ על השולחן, רקד במעגלים וצעק את שמו בקול`, (a) => `${a} קפצה על השולחן, רקדה במעגלים וצעקה את שמה בקול`, (a) => `${a} קפצו על השולחן, רקדו במעגלים וצעקו את שמם בקול`],
-  [(a) => `${a} התנפח לגודל של דלת, זהר באור זהוב וסובב את הראש אליך`, (a) => `${a} התנפחה לגודל של דלת, זהרה באור זהוב וסובבה את הראש אליך`, (a) => `${a} התנפחו לגודל של דלת, זהרו באור זהוב וסובבו את הראש אליך`],
-  [(a) => `${a} נפל מהתקרה בקול חבטה, קם מיד והצדיע כמו חייל`, (a) => `${a} נפלה מהתקרה בקול חבטה, קמה מיד והצדיעה כמו חיילת`, (a) => `${a} נפלו מהתקרה בקול חבטה, קמו מיד והצדיעו כמו חיילים`],
-  [(a) => `${a} התגלגל בחדר, השאיר שובל נצנצים ועצר מולך בחריקה`, (a) => `${a} התגלגלה בחדר, השאירה שובל נצנצים ועצרה מולך בחריקה`, (a) => `${a} התגלגלו בחדר, השאירו שובל נצנצים ועצרו מולך בחריקה`],
-  [(a) => `${a} פתח פה ענק ושר שיר קצר על עצמו, שוב ושוב`, (a) => `${a} פתחה פה ענק ושרה שיר קצר על עצמה, שוב ושוב`, (a) => `${a} פתחו פה ענק ושרו שיר קצר על עצמם, שוב ושוב`],
-  [(a) => `${a} טיפס על הקיר, נופף בידיים וצנח ישר למרכז החדר`, (a) => `${a} טיפסה על הקיר, נופפה בידיים וצנחה ישר למרכז החדר`, (a) => `${a} טיפסו על הקיר, נופפו בידיים וצנחו ישר למרכז החדר`],
-  [(a) => `${a} הבהב כמו שלט ניאון, הסתובב שלוש פעמים וקרץ לך`, (a) => `${a} הבהבה כמו שלט ניאון, הסתובבה שלוש פעמים וקרצה לך`, (a) => `${a} הבהבו כמו שלט ניאון, הסתובבו שלוש פעמים וקרצו לך`],
-  [(a) => `${a} התפוצץ בקונפטי צבעוני, ומתוך הענן יצא שוב שלם ומחייך`, (a) => `${a} התפוצצה בקונפטי צבעוני, ומתוך הענן יצאה שוב שלמה ומחייכת`, (a) => `${a} התפוצצו בקונפטי צבעוני, ומתוך הענן יצאו שוב שלמים ומחייכים`],
+  [(a) => `${a} קפץ על השולחן ורקד במעגלים`, (a) => `${a} קפצה על השולחן ורקדה במעגלים`, (a) => `${a} קפצו על השולחן ורקדו במעגלים`],
+  [(a) => `${a} התנפח לגודל של דלת וזהר בזהב`, (a) => `${a} התנפחה לגודל של דלת וזהרה בזהב`, (a) => `${a} התנפחו לגודל של דלת וזהרו בזהב`],
+  [(a) => `${a} נפל מהתקרה בחבטה והצדיע`, (a) => `${a} נפלה מהתקרה בחבטה והצדיעה`, (a) => `${a} נפלו מהתקרה בחבטה והצדיעו`],
+  [(a) => `${a} התגלגל בחדר והשאיר שובל נצנצים`, (a) => `${a} התגלגלה בחדר והשאירה שובל נצנצים`, (a) => `${a} התגלגלו בחדר והשאירו שובל נצנצים`],
+  [(a) => `${a} פתח פה ענק ושר שיר על עצמו`, (a) => `${a} פתחה פה ענק ושרה שיר על עצמה`, (a) => `${a} פתחו פה ענק ושרו שיר על עצמם`],
+  [(a) => `${a} טיפס על הקיר וצנח למרכז החדר`, (a) => `${a} טיפסה על הקיר וצנחה למרכז החדר`, (a) => `${a} טיפסו על הקיר וצנחו למרכז החדר`],
+  [(a) => `${a} הבהב כמו שלט ניאון וקרץ לך`, (a) => `${a} הבהבה כמו שלט ניאון וקרצה לך`, (a) => `${a} הבהבו כמו שלט ניאון וקרצו לך`],
+  [(a) => `${a} התפוצץ בקונפטי ויצא שלם ומחייך`, (a) => `${a} התפוצצה בקונפטי ויצאה שלמה ומחייכת`, (a) => `${a} התפוצצו בקונפטי ויצאו שלמים ומחייכים`],
+  [(a) => `${a} התכווץ לגודל של כף יד וקפץ לכיסך`, (a) => `${a} התכווצה לגודל של כף יד וקפצה לכיסך`, (a) => `${a} התכווצו לגודל של כף יד וקפצו לכיסך`],
+  [(a) => `${a} החליף צבעים כמו זיקית וצחק בקול`, (a) => `${a} החליפה צבעים כמו זיקית וצחקה בקול`, (a) => `${a} החליפו צבעים כמו זיקית וצחקו בקול`],
+  [(a) => `${a} הצמיח כנפיים ענקיות וריחף מעליך`, (a) => `${a} הצמיחה כנפיים ענקיות וריחפה מעליך`, (a) => `${a} הצמיחו כנפיים ענקיות וריחפו מעליך`],
+  [(a) => `${a} עמד על הראש ונופף ברגליים`, (a) => `${a} עמדה על הראש ונופפה ברגליים`, (a) => `${a} עמדו על הראש ונופפו ברגליים`],
 ];
+const FEMININE_IRREGULAR = new Set(['יד', 'עין', 'דרך', 'אש', 'שמש', 'ארץ', 'עיר', 'נפש', 'רוח', 'אבן', 'כוס', 'דלת']);
 function anchorForm(label = '') {
   const clean = String(label).replace(/['׳]+$/g, '').trim();
   const head = clean.split(/\s+/)[0] || '';
-  if (/^(משקפי|משקפיים)$/.test(head) || /(יים|ות)$/.test(head) && !/^(צרור|בקבוק|קרש|מנעול|גשר|מגהץ)$/.test(head)) return 2;
+  if (/^(משקפי|משקפיים)$/.test(head)) return 2;
+  if (/(יים|ות|ים)$/.test(head) && !/^(צרור|בקבוק|קרש|מנעול|גשר|מגהץ|חיים)$/.test(head)) return 2;
   if (/^(דרקולה|קפה|בית|שעון|דרכון|מפתח|לחם|טלפון|גשר|מנעול|מגהץ|קרש|בקבוק|צרור)$/.test(head)) return 0;
+  if (FEMININE_IRREGULAR.has(head)) return 1;
   return /(ה|ת|ית)$/.test(head) ? 1 : 0;
 }
+// קישורי מעבר בלי פועל מוטה־מגדר (העוגן הבא יכול להיות זכר/נקבה/רבים)
 const JOURNEY_LINKS = [
-  (next) => `ואז הצביע אל הדלת הבאה, שם חיכה ${next}`,
-  (next) => `ומשם גלגל אותך הלאה, ישר אל ${next}`,
-  (next) => `ובעודך צוחק, הדלת נפתחה וחשפה את ${next}`,
-  (next) => `ואז זרק חבל זהוב שמשך אותך אל ${next}`,
-  (next) => `ולפני שהספקת למצמץ, כבר עמדת מול ${next}`,
+  (next) => `ומשם אל ${next}`,
+  (next) => `הדלת הבאה נפתחת אל ${next}`,
+  (next) => `צעד אחד הלאה, אל ${next}`,
+  (next) => `חבל זהוב מושך אותך אל ${next}`,
+  (next) => `ובעוד הצחוק מהדהד, מולך ${next}`,
 ];
 
 function journeyNode(item) {
   if (!item) return null;
   if (typeof item === 'string') {
     const label = item.trim();
-    return label ? { anchor: label, item: label } : null;
+    return label ? { anchor: label, item: label, explanation: '' } : null;
   }
+  const activeCandidate =
+    Array.isArray(item.candidates) && typeof item.currentCandidateIndex === 'number'
+      ? item.candidates[item.currentCandidateIndex]
+      : null;
   const anchor = String(
-    item.associationWord || item.anchorName || item.card?.name || item.matchedCard?.name || item.title || item.itemTitle || ''
+    item.associationWord || activeCandidate?.anchorName || item.anchorName || item.card?.name || item.matchedCard?.name || item.title || item.itemTitle || ''
   ).trim().replace(/['׳]+$/g, '');
-  const itemTitle = String(item.title || item.itemTitle || item.originalItem || anchor).trim();
+  const itemTitle = String(item.itemTitle || item.title || item.originalItem || anchor).trim();
   if (!anchor) return null;
-  return { anchor, item: itemTitle || anchor, explanation: String(item.explanation || '').trim() };
+  const explanation = String(item.explanation || activeCandidate?.explanation || '').trim().replace(/\.+$/, '');
+  return { anchor, item: itemTitle || anchor, explanation };
 }
 
 export function journeyStationStory(items = []) {
   const nodes = (Array.isArray(items) ? items : []).map(journeyNode).filter(Boolean);
   if (!nodes.length) return '';
-  if (nodes.length === 1) {
-    return `${JOURNEY_ACTIONS[0][anchorForm(nodes[0].anchor)](nodes[0].anchor)}. אי אפשר לשכוח את ${nodes[0].item}.`;
-  }
   const sentences = nodes.map((node, i) => {
     const action = JOURNEY_ACTIONS[i % JOURNEY_ACTIONS.length][anchorForm(node.anchor)](node.anchor);
-    const reveal = node.anchor !== node.item
-      ? ` — וברגע שראית אותו, נזכרת מיד ב${node.item}`
-      : '';
+    // חוק הגשר: ההסבר החושף הוא רגע ה"אהה" — נארג לתוך הסיפור, לא נשאר מתחת לתמונה בלבד.
+    const reveal = node.anchor === node.item
+      ? (node.explanation ? ` — ${node.explanation}` : '')
+      : (node.explanation ? ` — ${node.explanation}, ומיד נזכרת: ${node.item}` : ` — ומיד נזכרת: ${node.item}`);
     if (i < nodes.length - 1) {
       const link = JOURNEY_LINKS[i % JOURNEY_LINKS.length](nodes[i + 1].anchor);
-      return `${action}${reveal}, ${link}.`;
+      return `${action}${reveal}; ${link}.`;
     }
-    return `${action}${reveal}. וכך נסגר המסע, וכל תחנה נשארה חקוקה במקומה.`;
+    return `${action}${reveal}. וכך נסגר המסע, וכל תחנה חקוקה במקומה.`;
   });
   return sentences.join(' ');
 }
@@ -670,7 +681,10 @@ export function journeyStationStory(items = []) {
 export function isDegenerateStory(story = '') {
   const text = String(story || '');
   if (!text.trim()) return true;
-  if ((text.match(/עם/g) || []).length >= 3) return true;
+  // שרשרת "עם... עם..." דחוסה = משפט ארוך אחד עם הרבה "עם"; שמות עוגנים/הסברים לגיטימיים מכילים "עם" בתוך משפטי תחנה קצרים.
+  for (const sentence of text.split(/[.!?]/)) {
+    if ((sentence.match(/ עם /g) || []).length >= 4 && sentence.split(/\s+/).length > 40) return true;
+  }
   if (/המסע מתחיל ב/.test(text) && !/[.!?][^.!?]*[.!?]/.test(text.replace('המסע מתחיל ב', ''))) return true;
   return false;
 }
@@ -704,20 +718,21 @@ export async function authorWeaveStoryWithGemini(items = []) {
     const node = extractStationNode(item);
     if (node && !seenLabels.has(node.label)) {
       seenLabels.add(node.label);
-      nodes.push(node.label);
+      const jn = journeyNode(item);
+      nodes.push({ label: node.label, task: jn?.item || '', explanation: jn?.explanation || '' });
     }
   }
   if (nodes.length < 2) return fallback;
 
-  const maxWords = Math.min(160, Math.max(40, nodes.length * 22));
+  const maxWords = Math.min(220, Math.max(40, nodes.length * 20));
 
   const prompt = `אתה "הסופר" — מספר סיפורי דרך לארמון זיכרון בעברית.
 קיבלת את תחנות הארמון בסדר המסע (עוגן חזותי לכל פריט):
-${nodes.map((n, i) => `${i + 1}. ${n}`).join('\n')}
+${nodes.map((n, i) => `${i + 1}. עוגן: ${n.label} | פריט לזכור: ${n.task}${n.explanation ? ` | הסבר חושף: ${n.explanation}` : ''}`).join('\n')}
 
 חוקי ברזל:
 1. **סיפור אמיתי, תחנה אחר תחנה, בדיוק בסדר.** משפט אחד לכל תחנה, עד ${maxWords} מילים בסך הכול.
-2. בכל תחנה **פעולה חזותית מוזרה ובלתי נשכחת** של העוגן (רוקד, מתנפח, נופל מהתקרה, שר, מתפוצץ בקונפטי), שמסתיימת במעבר אל העוגן הבא.
+2. בכל תחנה **פעולה חזותית מוזרה ובלתי נשכחת** של העוגן (רוקד, מתנפח, נופל מהתקרה, שר, מתפוצץ בקונפטי), ואז רגע החשיפה: ההסבר החושף נארג במשפט ומוביל אל הפריט לזכור, ומשם מעבר אל העוגן הבא.
 3. **אסור** לדחוס שמות עצם לשרשרת, אסור "עם... עם... עם...", אסור רשימת מכולת ואסור "הוא לקח את X ונשא את Y".
 4. כל העוגנים מופיעים בשמם ובסדרם. אסור להמציא דמות שלא ברשימה; המספר הוא אתה, המטייל בארמון.
 5. עברית תקינה וקולחת, אותיות עבריות בלבד, בלי אימוג'ים.
@@ -754,7 +769,7 @@ ${nodes.map((n, i) => `${i + 1}. ${n}`).join('\n')}
             const story = String(parsed.story || '').replace(/\s+/g, ' ').trim();
             // ולידציה: טקסט עברי נקי ללא אותיות זרות (ערבית/קירילית/סינית) ולא ארוך מדי
             const hasForeignScript = /[\u0400-\u04FF\u0600-\u06FF\u4E00-\u9FFF]/.test(story);
-            if (!hasForeignScript && story.length >= 8 && story.length <= 1400 && /[\u0590-\u05FF]/.test(story) && validateStoryOrder(story, nodes) && !isDegenerateStory(story)) {
+            if (!hasForeignScript && story.length >= 8 && story.length <= 1400 && /[\u0590-\u05FF]/.test(story) && validateStoryOrder(story, nodes.map(n => n.label)) && !isDegenerateStory(story)) {
               lastStoryReasoning = String(parsed.reasoning || '').trim();
               return story.endsWith('.') || story.endsWith('!') ? story : `${story}.`;
             }
