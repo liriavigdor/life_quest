@@ -12,7 +12,7 @@ import { initUserImageRepository, findBestUserImagesForTask, toCanonicalKey } fr
 import { assignAnchorsToList } from '../src/utils/candidateDiversity.js';
 import {
   authorWeaveStory, isDegenerateStory, validateStoryAnchors, validateStoryBudget,
-  countStoryWords, splitStorySentences, storyChunkSizes, hasForbiddenStoryString,
+  countStoryWords, splitStorySentences, storyChunkSizes, hasForbiddenStoryString, hasInvalidStoryPattern,
   STORY_BUDGET,
 } from '../src/utils/theAuthorStoryEngine.js';
 import { weaveDeterministicStory } from '../src/utils/deterministicStoryEngine.js';
@@ -51,6 +51,35 @@ selfCheck('forbidden strings detected',
 selfCheck('long list chunks into short sentences',
   splitStorySentences(authorWeaveStory(Array.from({ length: 14 }, (_, i) => `חפץ${i}`))).length === 3);
 
+
+// Semantic acceptance (2026-12-22, לירי live failure): budget alone is not
+// tightness — the scene must be grammatical Hebrew with sensible roles.
+// "שתיתי מים בצרור ובמשקפי ובטלפון חוגה עם הכפתור" (8 words) is rejected.
+const semanticCases = [
+  [['פרארי', 'שמש', 'רונאלדו', 'ים', 'סטיב גובס'], 'רונאלדו וסטיב גובס נהגו בפרארי בים השמשי.'],
+  [['צרור מפתחות', 'כפתור', 'בקבוק מים מינרליים', 'משקפי שמש', 'טלפון חוגה'], 'החזקתי צרור, כפתור, בקבוק מים וטלפון במשקפי שמש.'],
+  [['ספר', 'קפה', 'כובע', 'מפתח', 'טלפון'], 'החזקתי ספר, קפה, מפתח וטלפון בכובע.'],
+  [['כלב', 'כדור', 'פארק', 'שמש', 'גלידה'], 'כלב אכל גלידה עם הכדור בפארק השמשי.'],
+  [['מריו', 'פיצה', 'אופניים', 'יער', 'כובע'], 'מריו רכב בכובע על האופניים עם הפיצה ביער.'],
+  [['ברבי', 'שמלה', 'טירה', 'גשם', 'מטרייה'], 'ברבי לבשה שמלה עם המטרייה בטירה הגשומה.'],
+  [['פסנתר כנף', 'שירה', 'נר', 'חלון', 'ירח'], 'ניגנתי בפסנתר עם השירה והנר ליד החלון לאור הירח.'],
+  [['רכבת', 'מזוודה', 'דרכון', 'תחנה', 'קפה'], 'נסעתי ברכבת עם המזוודה, הדרכון והקפה בתחנה.'],
+  [['אריה', 'מדבר', 'שמש', 'עץ דקל', 'בקבוק מים'], 'אריה שתה מים במדבר השמשי ליד הדקל.'],
+  [['חשמלאי', 'מברג', 'סולם', 'מנורה', 'בית'], 'חשמלאי השתמש במברג עם המנורה ליד הסולם בבית.'],
+  [['ים', 'ספינה', 'דולפין', 'שמש', 'כובע'], 'הפלגתי בכובע בספינה עם הדולפין בים השמשי.'],
+  [['קופסת שימורים', 'מקרן עם גרף עולה', 'תיק מנהלים', 'פסנתר כנף', 'עץ דקל'], 'הנחתי שימורים והמקרן בתיק ליד הפסנתר כנף והדקל.'],
+  [['ישיבה', 'מקרן', 'כיסא', 'קפה', 'מחברת'], 'החזקתי מקרן, קפה ומחברת ליד הכיסא בישיבה.'],
+];
+for (const [anchors, expected] of semanticCases) {
+  const story = authorWeaveStory(anchors);
+  selfCheck(`semantic scene: ${anchors.join('/')} -> ${story}`,
+    story === expected && countStoryWords(story) <= 9
+    && validateStoryAnchors(story, anchors) && !hasInvalidStoryPattern(story));
+}
+selfCheck('prep-chain pattern rejected',
+  hasInvalidStoryPattern('שתיתי מים בצרור ובמשקפי ובטלפון חוגה עם הכפתור.')
+  && hasInvalidStoryPattern('הנחתי שימורים בתיק ליד הפסנתר ליד הדקל.'));
+
 await initUserImageRepository();
 const files = ['./tester-lists-2026-12-21.json', './tester-heldout-2026-12-22.json',
   './tester-heldout2-2026-12-22.json', './tester-heldout3-2026-12-22.json',
@@ -69,7 +98,7 @@ const isStrongRootMatch = (target, item) => {
 };
 
 let lists = 0, stations = 0, anchorsPresent = 0, withinBudget = 0, sentenceCountOk = 0;
-let forbiddenLists = 0, degenerate = 0, words = 0, maxWordsPerItem = 0, maxSentenceWords = 0;
+let forbiddenLists = 0, degenerate = 0, invalidPatternLists = 0, words = 0, maxWordsPerItem = 0, maxSentenceWords = 0;
 let truncatedLists = 0, detWithinBudget = 0;
 const failures = [];
 const samples = [];
@@ -111,8 +140,10 @@ for (const file of files) {
     if (forbidden) forbiddenLists++;
     const degen = isDegenerateStory(story);
     if (degen) degenerate++;
-    if (!ordered || !budgetOk || !sentencesOk || forbidden || degen) {
-      failures.push(`${list.id}: anchors=${ordered} budget=${budgetOk} sentences=${sentencesOk} forbidden=${forbidden} degenerate=${degen}\n  ${story}`);
+    const invalidPattern = hasInvalidStoryPattern(story);
+    if (invalidPattern) invalidPatternLists++;
+    if (!ordered || !budgetOk || !sentencesOk || forbidden || degen || invalidPattern) {
+      failures.push(`${list.id}: anchors=${ordered} budget=${budgetOk} sentences=${sentencesOk} forbidden=${forbidden} degenerate=${degen} invalidPattern=${invalidPattern}\n  ${story}`);
     }
 
     const det = weaveDeterministicStory(storyStations);
@@ -130,7 +161,7 @@ console.log(`budget: ~${STORY_BUDGET.WORDS_PER_ITEM} words/anchor, <=${STORY_BUD
 console.log(`all anchors identifiable: ${anchorsPresent}/${lists} lists (${(anchorsPresent / lists * 100).toFixed(1)}%)`);
 console.log(`within word budget: ${withinBudget}/${lists} lists (${(withinBudget / lists * 100).toFixed(1)}%)`);
 console.log(`sentence count as required: ${sentenceCountOk}/${lists} lists`);
-console.log(`forbidden strings: ${forbiddenLists} lists  degenerate: ${degenerate}`);
+console.log(`forbidden strings: ${forbiddenLists} lists  degenerate: ${degenerate}  invalid prep-chain pattern: ${invalidPatternLists} lists`);
 console.log(`avg words/story: ${(words / lists).toFixed(1)}  avg words/item: ${(words / stations).toFixed(2)}  max words/item: ${maxWordsPerItem.toFixed(2)}  max sentence words: ${maxSentenceWords}`);
 console.log(`weaveDeterministicStory: truncated lists: ${truncatedLists}/${lists}  grandFinaleStory within budget: ${detWithinBudget}/${lists}`);
 samples.forEach(s => console.log('\n' + s));

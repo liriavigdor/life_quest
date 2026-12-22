@@ -291,6 +291,7 @@ const FEMALE_VERB = {
   'אכל': 'אכלה', 'שתה': 'שתתה', 'לבש': 'לבשה', 'הרכיב': 'הרכיבה', 'ניגן': 'ניגנה',
   'ביקר': 'ביקרה', 'נכנס': 'נכנסה', 'הלך': 'הלכה', 'עמד': 'עמדה', 'רץ': 'רצה',
   'שמע': 'שמעה', 'קרא': 'קראה', 'נשא': 'נשאה', 'יצא': 'יצאה', 'ישב': 'ישבה',
+  'החזיק': 'החזיקה', 'פגש': 'פגשה', 'ליטף': 'ליטפה', 'נשען': 'נשענה', 'לקח': 'לקחה', 'פתח': 'פתחה',
 };
 
 function pickVerb(forms, mode) {
@@ -342,23 +343,38 @@ function primaryVerb(node, mode) {
   return { verb: pickVerb(forms, mode), prep };
 }
 
-// מילת היחס של עוגן שאינו המושא הראשי — הוא נארג לסצנה כרקע/אביזר.
+// חפצים קבועים/גדולים אינם מוחזקים ביד — עומדים לידם.
+const FIXED_OBJECT_REGEX = /^(חלון|דלת|שולחן|כיסא|ספסל|מיטה|מקרר|תנור|ארון|מדף|גדר|שער|סולם|מראה|אמבטיה|כיור|אסלה|פסנתר)(\s|$)/;
+function isPortable(node) {
+  return ['object', 'drink', 'food'].includes(node.role) && !FIXED_OBJECT_REGEX.test(node.label);
+}
+// צורת החזקה: שותים מים, אבל מחזיקים בקבוק מים.
+function heldForm(node) {
+  const words = node.label.split(/\s+/).filter(Boolean);
+  if (['בקבוק', 'כוס', 'ספל', 'פחית'].includes(words[0]) && words[1]) return `${words[0]} ${words[1]}`;
+  return node.display;
+}
+// טבע כרקע בצורה תקינה: לאור הירח / תחת הכוכבים / ליד האש, לא "בירח".
+function naturePhrase(node) {
+  const head = node.display.split(/\s+/)[0];
+  if (head === 'ירח') return 'לאור הירח';
+  if (head === 'כוכב' || head === 'כוכבים') return 'תחת הכוכבים';
+  if (head === 'אש' || head === 'להבה') return 'ליד האש';
+  return renderPrep('ב', node.display);
+}
+
+// מילת היחס של עוגן שאינו המושא הראשי — לפי תפקידו הסמנטי בסצנה:
+// לבוש נלבש (בכובע), כלי/חפץ מלווה (עם), קבוע עומד לידו, מקום רקע (ב).
+// חפץ לעולם לא נכנס לשרשור "ב־" רק כי יש לו רמז פועל עם ב.
 function backgroundPrep(node) {
   const { label, role } = node;
   if (role === 'vehicle') return VEHICLE_RIDE_REGEX.test(label) ? 'על' : 'ב';
   if (node.mount) return 'על';
-  if (role === 'location') return 'ב';
-  if (role === 'place') return 'ליד';
-  if (role === 'event') return 'ל';
-  if (role === 'wearable' || role === 'instrument') return 'ב';
-  if (role === 'nature') return 'ב';
-  if (role === 'object') {
-    const hint = hintFor(label);
-    if (hint && hint.prep === 'ב') return 'ב';
-    if (hint && (hint.prep === 'על' || hint.prep === 'ליד')) return hint.prep;
-    return 'עם';
-  }
-  return 'עם'; // actor / animal / food / drink
+  if (role === 'location' || role === 'event') return 'ב';
+  if (role === 'place' || role === 'instrument') return 'ליד';
+  if (role === 'wearable') return 'ב';
+  if (role === 'object' && FIXED_OBJECT_REGEX.test(label)) return 'ליד';
+  return 'עם'; // object / food / drink / actor / animal
 }
 
 function definite(display) {
@@ -385,7 +401,8 @@ function joinSubjects(names) {
   return `${names.slice(0, -1).join(', ')} ו${names[names.length - 1]}`;
 }
 
-// קיבוץ משלימים לפי מילת יחס: "עם מקרן ותיק", "ביער ובגינה".
+// קיבוץ משלימים לפי מילת יחס: מילת יחס אחת שולטת ברשימה מתואמת
+// ("עם המזוודה, הדרכון והקפה", "ליד הפסנתר והדקל") — בלי שרשור "ב־X וב־Y".
 function renderComplements(items) {
   const groups = [];
   const byPrep = new Map();
@@ -400,12 +417,26 @@ function renderComplements(items) {
   return groups.map(({ prep, displays }) => {
     const [first, ...rest] = displays;
     let text = renderPrep(prep, first);
-    for (const display of rest) {
-      if (prep === 'ב' || prep === 'ל') text += ` ו${renderPrep(prep, display)}`;
-      else text += ` ו${definite(display)}`;
-    }
+    rest.forEach((display, i) => {
+      text += i === rest.length - 1 ? ` ו${definite(display)}` : `, ${definite(display)}`;
+    });
     return text;
   });
+}
+
+// תבנית פסולה: שרשור מילות יחס ("בצרור ובמשקפי ובטלפון"), חזרת ליד/עם,
+// או פועל צריכה עם חפץ ב־ ("שתיתי מים בצרור").
+export function hasInvalidStoryPattern(story = '') {
+  const text = String(story || '');
+  // שרשור = שני משלימי ב/ל מתואמים באותו משפט ("ובמשקפי ובטלפון").
+  // "ובקבוק" יחיד הוא תיאום שם תקין ברשימת החזקה, לא שרשור יחס.
+  for (const sentence of splitStorySentences(text)) {
+    const chained = sentence.split(/\s+/).filter(t => /^ו[בל]/.test(t));
+    if (chained.length >= 2) return true;
+    if ((sentence.match(/(?:^|\s)ליד\s/g) || []).length > 1) return true;
+    if ((sentence.match(/(?:^|\s)עם\s/g) || []).length > 1) return true;
+  }
+  return false;
 }
 
 function isFemininePlace(display) {
@@ -445,7 +476,7 @@ function enrichNode(node) {
   display = display.split(' ').map(w => CONSTRUCT_FIX[w] || w).join(' ');
   let min = short.split(' ').map(w => CONSTRUCT_FIX[w] || w).join(' ');
   if (role !== 'actor' && min.includes(' ')) min = min.split(' ')[0];
-  if (role === 'actor' && words.length === 2 && !/^(מר|סופר|קפטן|איש|הענק|הלו|וונדר|מייקל|סקובי|מיקי|דונלד|באגס|פו|קופידון)$/.test(words[0])) {
+  if (role === 'actor' && words.length >= 2 && !/^(מר|סופר|קפטן|איש|הענק|הלו|וונדר|מייקל|סקובי|מיקי|דונלד|באגס|פו)$/.test(words[0])) {
     min = words[1];
   }
   return { ...node, role, display, min, mount: false };
@@ -459,18 +490,17 @@ function buildScene(nodes) {
   const natures = nodes.filter(n => n.role === 'nature');
   const rest = nodes.filter(n => !['actor', 'animal', 'vehicle', 'location', 'place', 'nature'].includes(n.role));
 
-  // חיית רכיבה לצד דמות היא כלי, לא נושא שני.
   const mounts = actors.length ? animals.filter(n => MOUNT_REGEX.test(n.label)) : [];
   mounts.forEach(n => { n.mount = true; });
-  const subjectAnimals = actors.length ? [] : animals;
-  const companionAnimals = actors.length ? animals.filter(n => !n.mount) : [];
+  const subjectAnimals = actors.length || vehicles.length ? [] : animals;
+  const companionAnimals = animals.filter(n => !n.mount && !subjectAnimals.includes(n));
 
   const subjects = [...actors, ...subjectAnimals];
   const mode = subjects.length > 1 ? 'plural'
     : subjects.length === 1 && FEMALE_ACTOR_REGEX.test(subjects[0].label) ? 'fem'
     : subjects.length === 1 ? 'sing' : 'first';
 
-  // טבע מתמזג כתואר למקום הראשון; בלי מקום הוא רקע בפני עצמו.
+  // טבע מתמזג כתואר למקום הראשון; בלי מקום הוא רקע בצורתו התקינה.
   let locationPhrase = null;
   const backgroundLocations = [...locations];
   const backgroundNatures = [...natures];
@@ -486,79 +516,119 @@ function buildScene(nodes) {
     }
   }
 
-  // מושא ראשי לפועל: כלי > כלי נגינה > שתייה/מאכל > לבוש > אירוע >
-  // חפץ עם פועל טבעי > מקום > חפץ > טבע.
-  const primaryPool = [
-    ...vehicles, ...mounts,
-    ...rest.filter(n => n.role === 'instrument'),
-    ...rest.filter(n => n.role === 'drink' || n.role === 'food'),
-    ...rest.filter(n => n.role === 'wearable'),
-    ...rest.filter(n => n.role === 'event'),
-    ...rest.filter(n => n.role === 'object' && hintFor(n.label)),
-    ...backgroundLocations,
-    ...rest.filter(n => n.role === 'object'),
-    ...backgroundNatures,
-    ...companionAnimals,
-  ];
-  const primary = primaryPool[0] || null;
-
-  const complements = [];
-  const addComplement = (node) => {
-    if (node === primary) return;
-    complements.push({ prep: backgroundPrep(node), display: node.display, node });
-  };
-
-  let verb = '';
-  let primaryPhrase = '';
-  if (primary) {
-    const spec = primaryVerb(primary, mode);
-    verb = spec.verb;
-    primaryPhrase = renderPrep(spec.prep, primary.display);
-    if (backgroundLocations.includes(primary)) backgroundLocations.splice(backgroundLocations.indexOf(primary), 1);
-    if (backgroundNatures.includes(primary)) backgroundNatures.splice(backgroundNatures.indexOf(primary), 1);
-  } else if (subjects.length) {
-    verb = pickVerb({ first: 'הלכתי', sing: 'הלך', plural: 'הלכו' }, mode);
-  }
+  const wearables = rest.filter(n => n.role === 'wearable');
+  const portables = rest.filter(isPortable);
+  const hasVehicle = vehicles.length > 0 || mounts.length > 0;
+  const hasInstrument = rest.some(n => n.role === 'instrument');
 
   // בלי נושא ועם מיכל: החפצים נכנסים לתוכו, השאר לידו — סצנה, לא מנייה.
-  const container = !subjects.length
-    ? rest.filter(n => CONTAINER_REGEX.test(n.label) && n !== primary)
+  const container = !subjects.length && !hasVehicle
+    ? rest.filter(n => CONTAINER_REGEX.test(n.label))
         .sort((a, b) => (/^(תיק|מזוודה|תרמיל|ילקוט)/.test(b.label) ? 1 : 0) - (/^(תיק|מזוודה|תרמיל|ילקוט)/.test(a.label) ? 1 : 0))[0] || null
     : null;
-  const looseObjects = rest.filter(n => n !== primary && n !== container);
-  if (container && looseObjects.length >= 2 && (!primary || primary.role === 'object' || primary.role === 'instrument')) {
-    const pool = [...looseObjects.filter(n => n.role === 'object'), ...(primary ? [primary] : []), ...looseObjects.filter(n => n.role !== 'object')];
-    const inside = pool.slice(0, 2);
-    const beside = pool.slice(2);
-    const parts = ['הנחתי', inside[0].display, ...inside.slice(1).map(n => `ו${definite(n.display)}`)];
-    parts.push(renderPrep('ב', container.display));
-    if (beside.length) {
-      parts.push(renderComplements(beside.map(n => ({ prep: 'ליד', display: n.display })))[0]);
+  if (container) {
+    const loose = rest.filter(n => n !== container);
+    const insidePool = loose.filter(n => isPortable(n) && n.role === 'object');
+    if (insidePool.length >= 1 && loose.length >= 2) {
+      const inside = insidePool.slice(0, 2);
+      const beside = loose.filter(n => !inside.includes(n));
+      const parts = ['הנחתי', inside[0].display, ...inside.slice(1).map(n => `ו${definite(n.display)}`)];
+      parts.push(renderPrep('ב', container.display));
+      const tailItems = beside.map(n => ({
+        prep: n.role === 'wearable' ? 'ב' : 'ליד',
+        display: n.display,
+      }));
+      companionAnimals.forEach(n => tailItems.push({ prep: 'עם', display: n.display }));
+      backgroundLocations.filter(n => n.role === 'place')
+        .forEach(n => tailItems.push({ prep: 'ליד', display: n.display }));
+      const tail = renderComplements(tailItems);
+      backgroundNatures.forEach(n => tail.push(naturePhrase(n)));
+      if (locationPhrase) tail.push(locationPhrase);
+      backgroundLocations.filter(n => n.role !== 'place')
+        .forEach(n => tail.push(renderPrep('ב', n.display)));
+      return `${[...parts, ...tail].join(' ')}.`;
     }
-    vehicles.forEach(addComplement);
-    companionAnimals.forEach(addComplement);
-    backgroundNatures.forEach(addComplement);
-    const tail = renderComplements(complements);
-    if (locationPhrase) tail.push(locationPhrase);
-    else backgroundLocations.forEach(n => tail.push(renderPrep(n.role === 'place' ? 'ליד' : 'ב', n.display)));
-    return `${[...parts, ...tail].join(' ')}.`;
   }
 
-  [...vehicles, ...mounts].forEach(addComplement);
-  rest.forEach(addComplement);
-  companionAnimals.forEach(addComplement);
-  backgroundNatures.forEach(addComplement);
-  // מקומות רקע בסוף, כמו "בים השמשי" בסוף הדוגמה של לירי.
-  const complementPhrases = renderComplements(complements);
+  // בחירת פועל לפי כיסוי סמנטי: רכב/נגינה מובילים סצנה; שלושה חפצים
+  // ניידים ומעלה מוחזקים יחד ברשימה מתואמת ("החזקתי צרור, כפתור וטלפון")
+  // במקום פועל צריכה שגורר שרשור יחס; אחרת צריכה/לבישה/אירוע/חפץ טבעי.
+  const holdMode = !hasVehicle && !hasInstrument && portables.length >= 3;
+  let primary = null;
+  let verb = '';
+  let primaryPhrase = '';
+  const consumed = new Set();
+  if (holdMode) {
+    verb = pickVerb({ first: 'החזקתי', sing: 'החזיק', plural: 'החזיקו' }, mode);
+    const held = portables.map(heldForm);
+    primaryPhrase = held.length === 1 ? held[0]
+      : `${held.slice(0, -1).join(', ')} ו${held[held.length - 1]}`;
+    portables.forEach(n => consumed.add(n));
+  } else {
+    const primaryPool = [
+      ...vehicles, ...mounts,
+      ...rest.filter(n => n.role === 'instrument'),
+      ...rest.filter(n => n.role === 'drink' || n.role === 'food'),
+      ...wearables,
+      ...rest.filter(n => n.role === 'event'),
+      ...rest.filter(n => n.role === 'object' && hintFor(n.label)),
+      ...backgroundLocations,
+      ...rest.filter(n => n.role === 'object'),
+      ...backgroundNatures,
+      ...companionAnimals,
+    ];
+    primary = primaryPool[0] || null;
+    if (primary) {
+      const spec = primaryVerb(primary, mode);
+      verb = spec.verb;
+      primaryPhrase = primary.role === 'nature'
+        ? naturePhrase(primary)
+        : renderPrep(spec.prep, primary.display);
+      consumed.add(primary);
+      if (backgroundLocations.includes(primary)) backgroundLocations.splice(backgroundLocations.indexOf(primary), 1);
+      if (backgroundNatures.includes(primary)) backgroundNatures.splice(backgroundNatures.indexOf(primary), 1);
+    } else if (subjects.length) {
+      verb = pickVerb({ first: 'הלכתי', sing: 'הלך', plural: 'הלכו' }, mode);
+    }
+  }
+
+  // משלימים לפי תפקיד: לבוש צמוד לפועל, אחריו מלווה/ליד, רקע בסוף.
+  const wornItems = wearables.filter(n => !consumed.has(n))
+    .map(n => ({ prep: 'ב', display: n.display }));
+  const wornPhrases = renderComplements(wornItems);
+
+  const complementItems = [];
+  [...vehicles, ...mounts].forEach(n => {
+    if (!consumed.has(n)) complementItems.push({ prep: backgroundPrep(n), display: n.display });
+  });
+  rest.forEach(n => {
+    if (consumed.has(n) || n.role === 'wearable') return;
+    complementItems.push({ prep: backgroundPrep(n), display: heldForm(n) });
+  });
+  companionAnimals.forEach(n => {
+    if (!consumed.has(n)) complementItems.push({ prep: 'עם', display: n.display });
+  });
+  const prepRank = { 'עם': 0, 'ליד': 1, 'על': 2, 'ב': 3 };
+  complementItems.sort((a, b) => (prepRank[a.prep] ?? 4) - (prepRank[b.prep] ?? 4));
+  const complementPhrases = renderComplements(complementItems);
+  backgroundNatures.forEach(n => complementPhrases.push(naturePhrase(n)));
   if (locationPhrase) complementPhrases.push(locationPhrase);
   backgroundLocations.forEach(n => {
-    if (n !== primary) complementPhrases.push(renderPrep(n.role === 'place' ? 'ליד' : 'ב', n.display));
+    complementPhrases.push(renderPrep(n.role === 'place' ? 'ליד' : 'ב', n.display));
   });
 
   const parts = [];
   if (subjects.length) parts.push(joinSubjects(subjects.map(n => n.display)));
   if (verb) parts.push(verb);
-  if (primaryPhrase) parts.push(primaryPhrase);
+  // לבוש לפני מושא רכב/נגינה ("רכב בכובע על האופניים"), אחרי רשימת החזקה.
+  const wornFirst = primary && (primary.role === 'vehicle' || primary.role === 'instrument' || primary.mount);
+  if (wornFirst) {
+    parts.push(...wornPhrases);
+    if (primaryPhrase) parts.push(primaryPhrase);
+  } else {
+    if (primaryPhrase) parts.push(primaryPhrase);
+    parts.push(...wornPhrases);
+  }
   parts.push(...complementPhrases);
   return `${parts.join(' ')}.`;
 }
@@ -577,7 +647,7 @@ function buildChunkSentence(rawNodes) {
   while (countStoryWords(story) > budget) {
     const shrinkable = nodes
       .filter(n => countStoryWords(n.display) > countStoryWords(n.min))
-      .sort((a, b) => (a.role === 'actor') - (b.role === 'actor') || countStoryWords(b.display) - countStoryWords(a.display))[0];
+      .sort((a, b) => ((a.role === 'actor') * 2 + (a.role === 'wearable')) - ((b.role === 'actor') * 2 + (b.role === 'wearable')) || countStoryWords(b.display) - countStoryWords(a.display))[0];
     if (!shrinkable) break;
     shrinkable.display = shrinkable.min;
     story = buildScene(nodes);
@@ -652,6 +722,7 @@ export function isDegenerateStory(story = '') {
   const text = String(story || '');
   if (!text.trim()) return true;
   if (hasForbiddenStoryString(text)) return true;
+  if (hasInvalidStoryPattern(text)) return true;
   // סצנה ארוכה מהתקרה = מגילה, גם אם אין בה מחרוזת אסורה.
   return splitStorySentences(text).some(s => countStoryWords(s) > STORY_BUDGET.SENTENCE_CEILING);
 }
@@ -703,8 +774,9 @@ ${labels.map((label, i) => `${i + 1}. ${label}`).join('\n')}
 1. **${sentenceRule}** כ-1.5 מילים לעוגן. סה"כ עד ${totalBudget} מילים. קצר בהרבה ממניית פריט-פריט.
 2. **סצנה אחת, לא מנייה**: אחד את העוגנים לתפקידים בסצנה אחת וסדר אותם מחדש לטובתה — אנשים יחד כנושא, רכב ככלי, מקום כרקע, טבע כתואר (ים+שמש -> "בים השמשי"), חפץ כמושא או אביזר. פועל אחד עיקרי, בלי פועל לכל תחנה.
 3. כל עוגן מופיע פעם אחת בצורה מזוהה: שם מלא, או המילה המובהקת של שם ארוך ("קופסת שימורים" -> "שימורים").
-4. **בלי הסברים**: אסור להסביר למה עוגן קשור לפריט, אסור "ומיד נזכרת", אסור רשימת מכולת.
-5. אסור להמציא דמות או חפץ שלא ברשימה. עברית תקינה, אותיות עבריות בלבד, בלי אימוג'ים.
+4. **עברית תקינה וסצנה הגיונית**: פועל שמתאים לנושא ולמושא (שותים מבקבוק, לא בצרור; לובשים משקפיים; מחזיקים צרור; מתקשרים בטלפון), מילות יחס נכונות לפי סוג העוגן, בלי שרשור "ב־X וב־Y וב־Z" של חפצים לא קשורים. שלושה חפצים ניידים ומעלה מוחזקים ברשימה מתואמת תחת פועל אחד.
+5. **בלי הסברים**: אסור להסביר למה עוגן קשור לפריט, אסור "ומיד נזכרת", אסור רשימת מכולת.
+6. אסור להמציא דמות או חפץ שלא ברשימה. עברית תקינה, אותיות עבריות בלבד, בלי אימוג'ים.
 
 תקן הזהב — עוגנים: פרארי, שמש, רונאלדו, ים, סטיב גובס.
 סיפור: "רונאלדו וסטיב גובס נהגו בפרארי בים השמשי" (7 מילים, כל חמשת העוגנים, סצנה אחת).
@@ -746,6 +818,7 @@ ${labels.map((label, i) => `${i + 1}. ${label}`).join('\n')}
               && validateStoryAnchors(story, labels)
               && validateStoryBudget(story, labels)
               && !hasForbiddenStoryString(story)
+              && !hasInvalidStoryPattern(story)
               && !isDegenerateStory(story)) {
               lastStoryReasoning = String(parsed.reasoning || '').trim();
               return story.endsWith('.') || story.endsWith('!') ? story : `${story}.`;
