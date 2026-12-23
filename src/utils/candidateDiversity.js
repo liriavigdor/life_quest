@@ -48,6 +48,17 @@ export function isLiteralAnchor(candidate, contextText) {
   return titleToks.some(t => ctxToks.some(b => t === b || t.includes(b) || b.includes(t)));
 }
 
+// קנס שיבוץ לגשר־צליל לפי מקור מילת־המשחק: כותרת/מפתח הם חיבור
+// מחובר במאגר (3), מפתח־הסבר חלש יותר (5), וטוקן־טקסט־הסבר הוא
+// המוצא האחרון לפני סצנת־סימן (7) — הוא מנצח סימן (6+מיקום מאוחר
+// ברשימה) אבל לא דוחק גשר סמנטי אמיתי שמגיע כמה מקומות אחריו,
+// אחרת כותרות־צליל ארוכות שוברות תקציב סיפור (AK/K/L over עלה).
+export function phoneticAssignPenalty(candidate) {
+  if (!candidate?.phoneticBridge) return 0;
+  return candidate.phoneticSource === 'expltext' ? 7
+    : candidate.phoneticSource === 'explkey' ? 5 : 3;
+}
+
 export function candidateKey(candidate) {
   return String(candidate?.title || candidate?.anchorName || candidate?.name || '')
     .trim().toLowerCase().replace(/["'״׳]/g, '');
@@ -65,7 +76,7 @@ export function diversifyCandidates(candidates = [], limit = 3, contextText = ''
         // עם גשר אמיתי קודמת לו גם אם הגיעה מאוחר יותר ברשימה.
         .map((c, i) => ({ c, rank: i + (isLiteralAnchor(c, contextText) ? LITERAL_ANCHOR_PENALTY : 0)
           + ((c.sceneSign || c.universalPeg) ? 6 : 0)
-          + (c.phoneticBridge ? 3 : 0) }))
+          + phoneticAssignPenalty(c) }))
         .sort((a, b) => a.rank - b.rank)
         .map(x => x.c)
     : candidates;
@@ -131,7 +142,7 @@ export function assignAnchorsToList(stations = []) {
         + (isLiteralAnchor(c, contextText) ? LITERAL_ANCHOR_PENALTY : 0)
         + (hasExplanation ? 0 : 2)
         + ((c.sceneSign || c.universalPeg) ? 6 : 0)
-        + (c.phoneticBridge ? 3 : 0)
+        + phoneticAssignPenalty(c)
         + (repeatsTitleWord ? 3 : 0);
       let hard = false;
       if ((key && usedKeys.has(key)) || (url && usedUrls.has(url))) hard = true;

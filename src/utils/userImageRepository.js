@@ -1805,6 +1805,7 @@ function phoneticStemVariant(a, b) {
   const sa = stem(a), sb = stem(b);
   return sa.length >= 3 && sa === sb;
 }
+const PHONETIC_SOURCE_RANK = { title: 0, keyword: 1, explkey: 2, expltext: 3 };
 function phoneticMatchesFor(index, target) {
   const clean = String(target || '').trim().toLowerCase();
   // פריט דו־אותי (נץ->נעץ/נוצה, בז->בזק/ברז) הוא שם לגיטימי;
@@ -1872,7 +1873,11 @@ function phoneticMatchesFor(index, target) {
         if (Math.abs(chunk.length - w.length) > 1) continue;
         const cs = phoneticFormSimilarity(pf, entry.pf);
         if (cs < 0.80) continue;
-        if (phoneticStemVariant(chunk, w) || areHebrewWordsLinguisticallyLinked(chunk, w)) continue;
+        // נתח שזהה בצלילו למילת־המאגר הוא משחק־המילים החזק ביותר
+        // (דנמרק: מרק, פרמזן: רמז), לא וריאנט־גזע של הפריט: העוגן
+        // מציג את מילת־הנתח, לא את הפריט. בסיס־גזירה כבר מוחרג
+        // בבניית הנתחים (תחילי+סיומת מורפולוגית, סופי עם קידומת
+        // בת אות אחת), וקשר של הפריט השלם למילה נבדק למטה.
         sim = Math.max(sim, PHONETIC_MIN_SIM
           + 0.14 * ((cs - 0.80) / 0.20)
           + 0.04 * (chunk.length / clean.length));
@@ -1882,15 +1887,19 @@ function phoneticMatchesFor(index, target) {
     if (phoneticStemVariant(clean, w) || phoneticStemVariant(clean, entry.display)) continue;
     if (areHebrewWordsLinguisticallyLinked(clean, w)) continue;
     for (const [itemIdx, source] of [...entry.titleItems.map(i => [i, 'title']),
-                                     ...entry.kwItems.map(i => [i, 'keyword'])]) {
+                                     ...entry.kwItems.map(i => [i, 'keyword']),
+                                     ...entry.explKeyItems.map(i => [i, 'explkey']),
+                                     ...entry.explTextItems.map(i => [i, 'expltext'])]) {
       const prev = bestByItem.get(itemIdx);
-      if (!prev || sim > prev.sim || (sim === prev.sim && source === 'title' && prev.source !== 'title')) {
+      if (!prev || sim > prev.sim
+          || (sim === prev.sim && PHONETIC_SOURCE_RANK[source] < PHONETIC_SOURCE_RANK[prev.source])) {
         bestByItem.set(itemIdx, { itemIdx, punWord: entry.display, sim, source });
       }
     }
   }
   hit = [...bestByItem.values()]
-    .sort((a, b) => b.sim - a.sim || (a.source === 'title' ? -1 : 1))
+    .sort((a, b) => b.sim - a.sim
+      || PHONETIC_SOURCE_RANK[a.source] - PHONETIC_SOURCE_RANK[b.source])
     .slice(0, 32);
   if (index.phoneticCache.size > 5000) index.phoneticCache.clear();
   index.phoneticCache.set(clean, hit);
@@ -2041,9 +2050,14 @@ function getRetrievalIndex() {
   const phoneticMap = new Map();
   const addPhonetic = ([word, display], idx, source) => {
     let e = phoneticMap.get(word);
-    if (!e) { e = { word, display, titleItems: [], kwItems: [] }; phoneticMap.set(word, e); }
+    if (!e) {
+      e = { word, display, titleItems: [], kwItems: [], explKeyItems: [], explTextItems: [] };
+      phoneticMap.set(word, e);
+    }
     if (display.length < e.display.length) e.display = display;
-    const arr = source === 'title' ? e.titleItems : e.kwItems;
+    const arr = source === 'title' ? e.titleItems
+      : source === 'keyword' ? e.kwItems
+      : source === 'explkey' ? e.explKeyItems : e.explTextItems;
     if (!arr.includes(idx)) arr.push(idx);
   };
   const add = (map, key, idx) => {
@@ -2061,6 +2075,23 @@ function getRetrievalIndex() {
     for (const w of phoneticEntryWords(prepared.title)) addPhonetic(w, idx, 'title');
     for (const kw of prepared.keywordSet) {
       if (!kw.includes(' ')) for (const w of phoneticEntryWords(kw)) addPhonetic(w, idx, 'keyword');
+    }
+    // מילון־צליל מהמאגר עצמו (לופ 2026-12-23 16:46, סט AK טרי):
+    // מילות־המשחק חיו רק בכותרת/מילת־מפתח, אבל המאגר כבר מכיל
+    // אוצר־מילים עשיר בהרבה — מפתחות־הסבר (ענפים מחוברים) וטוקני
+    // טקסט־ההסבר (הסצנה שבה העוגן מופיע). שארית־סימן (פרמזן,
+    // זמיר, דנמרק, אינסטגרם) נשמעה כמו מילים שקיימות במאגר רק
+    // שם (רמז בסימן־שאלה, הזמר במיקרופון, מרק כמפתח־הסבר) ולא
+    // נבדקה מעולם. זה לא לקסיקון חדש: אותן רשומות seed, מקור
+    // מדורג מתחת לכותרת/מפתח, והסבר־הצליל מציין את משחק־המילים.
+    for (const k of prepared.explKeySet) {
+      for (const w of phoneticEntryWords(k)) addPhonetic(w, idx, 'explkey');
+    }
+    for (const tok of prepared.explTokenSet) {
+      if (tok.length >= 3 && !PHONETIC_GENERIC.has(tok)
+          && !HEBREW_STOP_WORDS.has(normalizeHebrewLetters(tok))) {
+        addPhonetic([tok, tok], idx, 'expltext');
+      }
     }
     return { item, keywords: item.keywords, title: item.title || item.name || '', tasks: item.associatedTasks, expl: item.contextExplanations };
   });
@@ -2793,13 +2824,15 @@ export function findBestUserImagesForTask(taskText = '', limit = 5, options = {}
           // מעדיפים כותרת קצרה ורשומה עשירה, כמו בבריכת היתדים.
           const titleWords = prepared.title.split(/\s+/).filter(Boolean).length;
           entry.score = 165 + Math.round(45 * (match.sim - PHONETIC_MIN_SIM) / (1 - PHONETIC_MIN_SIM))
-            + (match.source === 'title' ? 20 : 0)
+            + (match.source === 'title' ? 20 : match.source === 'keyword' ? 10
+              : match.source === 'explkey' ? 5 : 0)
             + (titleWords <= 2 ? 10 : titleWords > 3 ? -25 * (titleWords - 3) : 0)
             + (prepared.explKeys.length >= 3 && prepared.keywords.length >= 5 ? 10 : -15);
           entry.matchedVariant = match.punWord;
           entry.matchedKind = 'phonetic';
           entry.sceneSign = false;
           entry.phonetic = true;
+          entry.phoneticSource = match.source;
           entry.phoneticSim = match.sim;
           if (!existing) { scored.push(entry); scoredByItem.set(item, entry); }
         }
@@ -2829,7 +2862,7 @@ export function findBestUserImagesForTask(taskText = '', limit = 5, options = {}
     seenTitles.add(tKey);
     seenUrls.add(uKey);
 
-    const itemCopy = { ...s.item, sceneSign: Boolean(s.sceneSign), phoneticBridge: Boolean(s.phonetic), matchedKind: s.matchedKind || '' };
+    const itemCopy = { ...s.item, sceneSign: Boolean(s.sceneSign), phoneticBridge: Boolean(s.phonetic), phoneticSource: s.phoneticSource || '', matchedKind: s.matchedKind || '' };
     if (s.item.contextExplanations) {
       const canonTask = toCanonicalKey(rawClean);
       itemCopy.explanation = s.item.contextExplanations[canonTask] || s.item.contextExplanations[rawClean] || '';

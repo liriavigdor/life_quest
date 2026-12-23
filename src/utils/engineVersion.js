@@ -176,13 +176,17 @@
 // גם לעוגני אוכל/לבוש/חיה/שחקן/מקום (על העוגה, ליד הכובע), עם
 // מילת־יחס חלופית כש־ליד תפוסה; דו־פסוקיתי AJ טרי 4.8->4.5,
 // K לא־מותאם 7.0->4.8, L 5.3->4.3, בלי לקסיקון.
-export const ENGINE_VERSION = '2026-12-23.49';
+// 2026-12-23.50: מילון־צליל מהמאגר עצמו — מפתחות־הסבר וטוקני
+// טקסט־הסבר כמילות־משחק מדורגות מתחת לכותרת/מפתח, ונתח־צליל
+// מדויק (דנמרק: מרק, פרמזן: רמז) אינו נפסל כווריאנט־גזע של
+// הנתח; בסיס־גזירה מוחרג בבניית הנתחים. סט AK טרי, בלי לקסיקון.
+export const ENGINE_VERSION = '2026-12-23.50';
 
 // חתימת מקורות המנוע (orchestrator/theAuthor/candidateDiversity/
 // userImageRepository/seed/rejectedImages). שער מבני
 // (tests/tester-structural.mjs, רץ ב-prebuild) מחשב hash מהקבצים
 // ונכשל אם השתנו בלי bump של ENGINE_VERSION + עדכון החתימה כאן.
-export const ENGINE_SOURCE_HASH = 'bd0371638dbcacc71a6ba2343dc06ed3343f0db5ad4296eb3db796b4ae287be6';
+export const ENGINE_SOURCE_HASH = '52c55175aba1ff38cb97ddc4d2c01af5336c05f840ca06003ec878b35f8ac5c0';
 
 // גרסת מוצר אחת לכל התצוגות (כותרת, תחתית, מסכים) — לא מספרים קשיחים מפוזרים.
 export const APP_VERSION = '7.0';
