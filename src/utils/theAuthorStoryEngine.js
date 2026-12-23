@@ -1780,22 +1780,34 @@ function slotOptions(node, frame, usedSlots) {
     options.push({ kind: 'coobject', node,
       penalty: 1 + (stageLike ? 2 : 0) + verbObjectPenalty(frame, node) / 2 });
   }
-  if (!usedSlots.has('accompaniment')
+  if (!usedSlots.has('accompaniment') && !usedSlots.has('rel:עם')
     && ['animal', 'actor', 'food', 'drink', 'object', 'vehicle'].includes(role)
     && !CONTAINER_REGEX.test(label)) {
-    options.push({ kind: 'accompaniment', node,
+    options.push({ kind: 'accompaniment', node, rel: 'עם',
       penalty: ['animal', 'actor'].includes(role) ? 1 : 3 });
   }
+  // במה: מיכל/קבוע/מקום הם במה טבעית (קנס 0); כל חפץ אחר יכול
+  // לשמש במה אבסורדית ("ניגן בפסנתר על הקלאפר") בקנס — בלי זה
+  // למסגרת אחת יש רק מלווה+ליד כמשבצות גנריות, ושלושה עוגני־חפץ
+  // נותרים לא נכנסים לאף סצנה אחת (סיפור ריק, מגה AC 2026-12-23).
+  const stageRel = (CONTAINER_REGEX.test(label)
+    || /^(אמבטיה|כיור|קומקום)(\s|$)/.test(label)
+    || role === 'location' || role === 'event') ? 'ב'
+    : (role === 'place' || role === 'instrument'
+      || FIXED_OBJECT_REGEX.test(label)) ? 'ליד' : 'על';
+  const naturalStage = CONTAINER_REGEX.test(label) || FIXED_OBJECT_REGEX.test(label)
+    || ['location', 'place', 'event', 'instrument', 'vehicle'].includes(role)
+    || /^(שולחן|כיסא|ספסל|מיטה|מדף|מזרן|לוח|מצנם|טוסטר|מדפסת|מקרר|תנור|מיקרוגל|פסנתר|מגלשה|סולם|ארון|קולב|שעון|ספר|מחברת|צמיג|אמבטיה|כיור|קומקום|בקבוק|כוס|ספל|פחית)(\s|$)/.test(label);
   if (!usedSlots.has('location')
     // לא מערימים על־על: "ישבתי על הספה על לוח המחיק" שבור; במה
     // שנייה ב־ב/ליד אחרי על תקינה (ישבתי על הספה בבית).
-    && !(/ על /.test(frame.phrase) && !CONTAINER_REGEX.test(label)
-      && !FIXED_OBJECT_REGEX.test(label)
-      && !['location', 'place', 'event', 'instrument'].includes(role))
-    && (CONTAINER_REGEX.test(label) || FIXED_OBJECT_REGEX.test(label)
-      || ['location', 'place', 'event', 'instrument', 'vehicle'].includes(role)
-      || /^(שולחן|כיסא|ספסל|מיטה|מדף|מזרן|לוח|מצנם|טוסטר|מדפסת|מקרר|תנור|מיקרוגל|פסנתר|מגלשה|סולם|ארון|קולב|שעון|ספר|מחברת|צמיג|אמבטיה|כיור|קומקום|בקבוק|כוס|ספל|פחית)(\s|$)/.test(label))) {
-    options.push({ kind: 'location', node, penalty: 0 });
+    && !(/ על /.test(frame.phrase) && stageRel === 'על')
+    // מילת־יחס לא חוזרת באותה פסוקית ("ליד הפסנתר ליד הקלאפר"
+    // נפסל בוולידטור) — המלחין לא מרנדר תוכנית שתיפסל.
+    && !usedSlots.has(`rel:${stageRel}`)
+    && (naturalStage || role === 'object')) {
+    options.push({ kind: 'location', node, rel: stageRel,
+      penalty: naturalStage ? 0 : 2 });
   }
   if (!usedSlots.has('source') && !frame.objectAfterSource
     && /^(אכלתי|אכל|אכלה|אכלו|שתיתי|שתה|שתתה|שתו|הוצאתי|הוציא|הוציאה|הוציאו|ניקיתי|ניקה|ניקתה|שטפתי|שטף|שטפה)$/.test(frame.verb.replace(/^ו/, ''))
@@ -1805,10 +1817,10 @@ function slotOptions(node, frame, usedSlots) {
   if (!usedSlots.has('wearable') && role === 'wearable') {
     options.push({ kind: 'wearable', node, penalty: 0 });
   }
-  if (!usedSlots.has('beside')
+  if (!usedSlots.has('beside') && !usedSlots.has('rel:ליד')
     && ['object', 'animal', 'actor', 'instrument', 'vehicle'].includes(role)
     && !CONTAINER_REGEX.test(label)) {
-    options.push({ kind: 'beside', node, penalty: 2 });
+    options.push({ kind: 'beside', node, rel: 'ליד', penalty: 2 });
   }
   if (!usedSlots.has('material') && MATERIAL_REGEX.test(node.min) && role === 'object'
     && /^(תליתי|תלה|תלתה|קשרתי|קשר|קשרה|תיקנתי|תיקן|תיקנה|כתבתי|כתב|כתבה|ציירתי|צייר|ציירה|גזרתי|גזר|גזרה|ניפחתי|ניפח|ניפחה|הדלקתי|הדליק|הדליקה|לבשתי|לבש|לבשה)$/.test(frame.verb.replace(/^ו/, ''))) {
@@ -1975,6 +1987,7 @@ function buildComposedSceneUncached(nodes, objectForm = 'definite', ceilingOverr
           placed = true;
           const nextUsed = used.map(u => new Set(u));
           nextUsed[fi].add(option.kind === 'profession' ? 'object' : option.kind);
+          if (option.rel) nextUsed[fi].add(`rel:${option.rel}`);
           assignment.slots.push({ ...option, frame: fi });
           assignment.penalty += option.penalty;
           search(pos + 1, assignment, nextUsed);

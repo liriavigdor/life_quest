@@ -142,13 +142,17 @@
 // >=0.70, בלי וריאנט שורשי/גנרי), הסבר חושף את המשחק, דירוג
 // מתחת לגשר סמנטי ומעל סצנת־סימן, רזרבה חי אחרי Gemini; סט AB
 // טרי (אפס חפיפה A-AA), בלי תוספת לקסיקון.
-export const ENGINE_VERSION = '2026-12-23.41';
+// 2026-12-23.42: קיבולת מלחין סצנות — כל חפץ יכול לשמש במה
+// אבסורדית בקנס (לא רק מיכל/קבוע/מקום), ומילת־יחס לא חוזרת
+// באותה פסוקית בבנייה (ליד+ליד נפסל בוולידטור ובזבז חיפוש);
+// סיפור ריק AC 17->0 בלי תוספת לקסיקון; סט AC טרי במגה.
+export const ENGINE_VERSION = '2026-12-23.42';
 
 // חתימת מקורות המנוע (orchestrator/theAuthor/candidateDiversity/
 // userImageRepository/seed/rejectedImages). שער מבני
 // (tests/tester-structural.mjs, רץ ב-prebuild) מחשב hash מהקבצים
 // ונכשל אם השתנו בלי bump של ENGINE_VERSION + עדכון החתימה כאן.
-export const ENGINE_SOURCE_HASH = 'c05b09aa143d043b3afb84154139fb009857ae1e799ef16bcdba0ec3112757f8';
+export const ENGINE_SOURCE_HASH = 'b808aa1b6dfa7c259c1d0ea2e77de8eb45caf38046e229609cac83110722af89';
 
 // גרסת מוצר אחת לכל התצוגות (כותרת, תחתית, מסכים) — לא מספרים קשיחים מפוזרים.
 export const APP_VERSION = '7.0';
