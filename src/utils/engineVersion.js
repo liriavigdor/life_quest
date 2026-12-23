@@ -244,13 +244,18 @@
 // צרור עיצורים סוגר (גאמפ/קאמפ) שחולקת עיצור פותח וסוגר עם
 // מילת־מאגר (ג'יפ/גרף/גולף, כסף) מקבלת גשר־צליל חלש חסום לרצפת
 // הסף, במקום סצנת־סימן. סט AY טרי, בלי תוספת לקסיקון.
-export const ENGINE_VERSION = '2026-12-24.64';
+// 2026-12-24.65: ביצועי שליפה פונטית — צורה פונטית במעבר יחיד,
+// pf+ספירת עיצור/תנועה מחושבים פעם אחת בבניית האינדקס, מרחק
+// DP בשלוש שורות, וחסם־עיצורים שמדלג על DP כשהדמיון בוודאות
+// מתחת ל־0.60. פלט זהה (479 מילים AZ/K/L/AY/B, hash זהה),
+// שליפה קרה ~158ms->~60ms למילה. סט AZ טרי, בלי לקסיקון.
+export const ENGINE_VERSION = '2026-12-24.65';
 
 // חתימת מקורות המנוע (orchestrator/theAuthor/candidateDiversity/
 // userImageRepository/seed/rejectedImages). שער מבני
 // (tests/tester-structural.mjs, רץ ב-prebuild) מחשב hash מהקבצים
 // ונכשל אם השתנו בלי bump של ENGINE_VERSION + עדכון החתימה כאן.
-export const ENGINE_SOURCE_HASH = 'aa0f1c2cd12cb38bd9ed980a2d5cf7b37817e64fcd892654a225f479db5e9640';
+export const ENGINE_SOURCE_HASH = 'df85bb80642b5a4510056f82ddbc84a749b3ce317d4a2e909dca091112a424b6';
 
 // גרסת מוצר אחת לכל התצוגות (כותרת, תחתית, מסכים) — לא מספרים קשיחים מפוזרים.
 export const APP_VERSION = '7.0';

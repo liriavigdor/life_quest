@@ -1741,30 +1741,54 @@ const PHONETIC_GENERIC = new Set([
   'צעצוע','שחייה','ריצה','יוגה','קריאה','כתיבה','טיפוח','שיער','יצירה','ציור',
   'תיקון','שיעור','טיסה','אמבטיה','כביסה','איש','אישה','מבנה','דברים',
 ]);
+// מעבר יחיד שווה־ערך לשרשרת ה-regex הישנה (לופ 2026-12-24 01:16,
+// סט AZ טרי): הפרופיל הראה phoneticForm+normalize ~23% מזמן
+// השליפה כי הצורה חושבה מחדש לכל רשומת־מאגר בכל שאילתה.
+// סופיות מתנרמלות, הומופונים מתמזגים, תנועות למחלקות A/O/I.
+const PHONETIC_CHAR_MAP = {
+  'ם': 'מ', 'ן': 'נ', 'ץ': 'צ', 'ף': 'פ', 'ך': 'כ',
+  'ק': 'כ', 'ט': 'ת', 'ח': 'כ', 'ע': 'A', 'א': 'A', 'ה': 'A', 'ו': 'O', 'י': 'I',
+};
 function phoneticForm(word) {
-  return normalizeHebrewLetters(String(word || '').toLowerCase().replace(/[^א-ת]/g, ''))
-    .replace(/ק/g, 'כ').replace(/ט/g, 'ת').replace(/ח/g, 'כ').replace(/ע/g, 'א')
-    .replace(/[אה]/g, 'A').replace(/ו/g, 'O').replace(/י/g, 'I');
+  const src = String(word || '').toLowerCase();
+  let out = '';
+  for (let i = 0; i < src.length; i++) {
+    const c = src[i];
+    if (c < 'א' || c > 'ת') continue;
+    out += PHONETIC_CHAR_MAP[c] || c;
+  }
+  return out;
 }
 const isPhoneticVowel = (c) => c === 'A' || c === 'O' || c === 'I';
 function phoneticDistance(a, b) {
-  const d = Array.from({ length: a.length + 1 }, (_, i) => [i, ...Array(b.length).fill(0)]);
-  for (let j = 0; j <= b.length; j++) d[0][j] = j ? d[0][j - 1] + (isPhoneticVowel(b[j - 1]) ? 0.5 : 1) : 0;
-  for (let i = 1; i <= a.length; i++) {
-    d[i][0] = d[i - 1][0] + (isPhoneticVowel(a[i - 1]) ? 0.5 : 1);
-    for (let j = 1; j <= b.length; j++) {
-      const sub = a[i - 1] === b[j - 1] ? 0
-        : (isPhoneticVowel(a[i - 1]) && isPhoneticVowel(b[j - 1]) ? 0.5 : 1);
-      d[i][j] = Math.min(
-        d[i - 1][j] + (isPhoneticVowel(a[i - 1]) ? 0.5 : 1),
-        d[i][j - 1] + (isPhoneticVowel(b[j - 1]) ? 0.5 : 1),
-        d[i - 1][j - 1] + sub);
-      if (i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) {
-        d[i][j] = Math.min(d[i][j], d[i - 2][j - 2] + 1);
+  // שלוש שורות במקום מטריצה מלאה (לופ 2026-12-24 01:16): אותה
+  // נוסחת DP בדיוק, כולל שיכול־אותיות שצריך את שורת i-2, בלי
+  // הקצאת מערך־דו־ממדי לכל זוג מילים בסריקת המאגר.
+  const la = a.length, lb = b.length;
+  let prev2 = null;
+  let prev = new Float64Array(lb + 1);
+  let cur = new Float64Array(lb + 1);
+  for (let j = 1; j <= lb; j++) prev[j] = prev[j - 1] + (isPhoneticVowel(b[j - 1]) ? 0.5 : 1);
+  for (let i = 1; i <= la; i++) {
+    const ai = a[i - 1];
+    const delCost = isPhoneticVowel(ai) ? 0.5 : 1;
+    cur[0] = prev[0] + delCost;
+    for (let j = 1; j <= lb; j++) {
+      const bj = b[j - 1];
+      const sub = ai === bj ? 0
+        : (isPhoneticVowel(ai) && isPhoneticVowel(bj) ? 0.5 : 1);
+      let best = Math.min(
+        prev[j] + delCost,
+        cur[j - 1] + (isPhoneticVowel(bj) ? 0.5 : 1),
+        prev[j - 1] + sub);
+      if (i > 1 && j > 1 && ai === b[j - 2] && a[i - 2] === bj) {
+        best = Math.min(best, prev2[j - 2] + 1);
       }
+      cur[j] = best;
     }
+    const tmp = prev2; prev2 = prev; prev = cur; cur = tmp || new Float64Array(lb + 1);
   }
-  return d[a.length][b.length];
+  return prev[lb];
 }
 function phoneticFormSimilarity(pa, pb) {
   if (!pa || !pb) return 0;
@@ -1847,12 +1871,25 @@ function phoneticMatchesFor(index, target) {
   }
   const bestByItem = new Map();
   const cleanPf = phoneticForm(clean);
+  let cleanCons = 0;
+  for (const c of cleanPf) if (!isPhoneticVowel(c)) cleanCons++;
+  const cleanVow = cleanPf.length - cleanCons;
   for (const entry of index.phoneticEntries) {
     const w = entry.word;
     if (w === clean) continue;
     // פריט בתוך מילת־המאגר (ורד בתוך ורדים) = צורת אותו לקסמה.
     if (clean.length >= 3 && w.includes(clean)) continue;
-    let sim = phoneticBridgeSimilarity(clean, w);
+    // חסם־עיצורים: כל פעולת עריכה משנה את הפרש העיצורים לכל
+    // היותר ב־1 ובעלות >=1 לעיצור, והפרש התנועות בעלות >=0.5
+    // לתנועה — אז מרחק >= max(|Δעיצורים|, 0.5|Δתנועות|). אם
+    // החסם כבר מעל 0.4*maxLen, הדמיון בוודאות מתחת ל־0.60
+    // (מתחת גם למסגרת־הצליל) ואין טעם ב-DP; גשר־מוטמע/נתח
+    // למטה עדיין יכולים להעלות sim בלי תלות בערך המדויק.
+    const maxLen = Math.max(cleanPf.length, entry.pf.length);
+    let sim = (Math.max(Math.abs(cleanCons - entry.cons),
+        0.5 * Math.abs(cleanVow - entry.vow)) > 0.4 * maxLen)
+      ? 0
+      : phoneticFormSimilarity(cleanPf, entry.pf);
     // מילת־מפתח מוטמעת: מילת־מאגר שלמה מסתתרת בתוך פריט ארוך
     // (טיל באנטילופה, בינה בטורבינה, בצל בחבצלת, זית
     // בפורטוגזית) — שיטת מילת־המפתח הקלאסית, אבל דמיון־מילה־
@@ -1882,7 +1919,6 @@ function phoneticMatchesFor(index, target) {
     // הפונטית (ק/כ, ט/ת, ח/כ כבר מאוחדים שם).
     if (sim < PHONETIC_MIN_SIM && sim >= 0.60
         && clean.length <= 5 && w.length <= 6) {
-      if (!entry.pf) entry.pf = phoneticForm(w);
       const first = cleanPf[0], last = cleanPf[cleanPf.length - 1];
       if (first && last && !isPhoneticVowel(first) && !isPhoneticVowel(last)
           && entry.pf[0] === first && entry.pf[entry.pf.length - 1] === last) {
@@ -1892,7 +1928,6 @@ function phoneticMatchesFor(index, target) {
     // נתח־צליל: רק כשהמילה השלמה לא עברה סף, והציון חסום מתחת
     // למשחק־מילים שלם חזק (מקס ~0.84) כדי לא לגנוב גשר טוב יותר.
     if (sim < PHONETIC_MIN_SIM && chunks.length && w.length >= 3) {
-      if (!entry.pf) entry.pf = phoneticForm(w);
       for (const { chunk, pf } of chunks) {
         if (Math.abs(chunk.length - w.length) > 1) continue;
         const cs = phoneticFormSimilarity(pf, entry.pf);
@@ -2089,7 +2124,12 @@ function getRetrievalIndex() {
   const addPhonetic = ([word, display], idx, source) => {
     let e = phoneticMap.get(word);
     if (!e) {
-      e = { word, display, titleItems: [], kwItems: [], explKeyItems: [], explTextItems: [] };
+      // pf וספירת עיצור/תנועה מחושבים פעם אחת בבניית האינדקס
+      // (לופ 2026-12-24 01:16), לא מחדש לכל שאילתה.
+      const pf = phoneticForm(word);
+      let cons = 0;
+      for (const c of pf) if (!isPhoneticVowel(c)) cons++;
+      e = { word, display, pf, cons, vow: pf.length - cons, titleItems: [], kwItems: [], explKeyItems: [], explTextItems: [] };
       phoneticMap.set(word, e);
     }
     if (display.length < e.display.length) e.display = display;
