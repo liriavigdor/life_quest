@@ -127,13 +127,17 @@
 // צורת־משקל (־ה/־ת מופשט, חלול כלי, ־ָן אדם, דו־אותי קונקרטי,
 // קטל ערום סצנת־אנשים) + ־ו סופית שאולה (ריקוד/משחק/מדיה) לסצנת
 // הופעה; שער האורך <4 היה שולח אותם ליתד. סט Y טרי, בלי לקסיקון.
-export const ENGINE_VERSION = '2026-12-23.38';
+// 2026-12-23.39: הומוגרף מילת־עצירה כטוקן יחיד הוא הפריט (אם)
+// + שאריות מורפולוגיה יצרניות (נקבת־מקצוע ־ת ארוכה, מכשיר ־טר,
+// סוכן ־ימר/־וגר, צביר־ט חומר שאול, יווני ־וס/־יס, ־א ארמית,
+// ־ה נקבה שאריתית); סט Z טרי, בלי לקסיקון.
+export const ENGINE_VERSION = '2026-12-23.39';
 
 // חתימת מקורות המנוע (orchestrator/theAuthor/candidateDiversity/
 // userImageRepository/seed/rejectedImages). שער מבני
 // (tests/tester-structural.mjs, רץ ב-prebuild) מחשב hash מהקבצים
 // ונכשל אם השתנו בלי bump של ENGINE_VERSION + עדכון החתימה כאן.
-export const ENGINE_SOURCE_HASH = '4b108131d706720b2c5d54bcf4335cf9882be0b725b96c2fdac02f6d2e0fa319';
+export const ENGINE_SOURCE_HASH = 'd82f6fef9ac241d5bb8ec3af4d951b3adbb9c5cb21f183c2c98d7ccb0730ca70';
 
 // גרסת מוצר אחת לכל התצוגות (כותרת, תחתית, מסכים) — לא מספרים קשיחים מפוזרים.
 export const APP_VERSION = '7.0';
