@@ -49,7 +49,12 @@ export function isLiteralAnchor(candidate, contextText) {
   // תינוק/התינוק). מחרוזת־משנה באמצע מילה היא חטיפת־תת־מחרוזת, לא
   // זהות: "מבו" (מתוך ג'מבו) בתוך "סימבוליזם" ספר מטוס כעוגן מילולי
   // לפריט סימבוליזם (סט AP טרי, 17/2000) וגם העניש אותו בשיבוץ.
-  const edgeContains = (long, short) => long.startsWith(short) || long.endsWith(short);
+  // קצה־תחילית: מה שלפני החלק המשותף חייב להיות אותיות־תחילית
+  // עבריות (והבלמשכ, עד שתיים) — אחרת זה חרוז/משחק־מילים, לא זהות:
+  // סמבו מסתיים במבו (ג'מבו) אבל ס אינה תחילית, ועוגן־הצליל נספר
+  // מילולי והוענש בשיבוץ (סט AQ טרי: literal 15/2000, כולם זה).
+  const edgeContains = (long, short) => long.startsWith(short)
+    || (long.endsWith(short) && /^[והבלמשכ]{1,2}$/.test(long.slice(0, long.length - short.length)));
   return titleToks.some(t => ctxToks.some(b => t === b
     || (t.length > b.length && edgeContains(t, b))
     || (b.length > t.length && edgeContains(b, t))));

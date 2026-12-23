@@ -205,13 +205,18 @@
 // 2026-12-23.55: זהות מילולית מעוגנת־קצה — מחרוזת־משנה באמצע
 // מילה (מבו בתוך סימבוליזם) אינה עוגן מילולי; רק תחילית/סופית
 // מורפולוגית. סט AP טרי: literal 17/2000 כולם החטיפה הזו.
-export const ENGINE_VERSION = '2026-12-23.55';
+// 2026-12-23.56: מילת־תפקוד כפריט (איפה/מה/למה כ-bindTerm) היא יעד
+// לגיטימי לגשר־צליל — מסנן stop/modal חל רק על משפט גולמי בלי
+// bindTerm; וזהות מילולית בקצה־תחילית דורשת אותיות־תחילית עבריות
+// (סמבו/מבו הוא חרוז, לא זהות). סט AQ טרי: איפה 33/33 חלש,
+// literal סמבו 15/2000.
+export const ENGINE_VERSION = '2026-12-23.56';
 
 // חתימת מקורות המנוע (orchestrator/theAuthor/candidateDiversity/
 // userImageRepository/seed/rejectedImages). שער מבני
 // (tests/tester-structural.mjs, רץ ב-prebuild) מחשב hash מהקבצים
 // ונכשל אם השתנו בלי bump של ENGINE_VERSION + עדכון החתימה כאן.
-export const ENGINE_SOURCE_HASH = '2c79c186e1f3bfc5f16df28f5d309ef03d6ef06934630a6fedc3e0655d9970dd';
+export const ENGINE_SOURCE_HASH = '3fe64470d025a303c0a32f22a10bf1fd17a06ebdb21667f8ed3016bf3de74afb';
 
 // גרסת מוצר אחת לכל התצוגות (כותרת, תחתית, מסכים) — לא מספרים קשיחים מפוזרים.
 export const APP_VERSION = '7.0';

@@ -2803,11 +2803,17 @@ export function findBestUserImagesForTask(taskText = '', limit = 5, options = {}
   // כן מחליף ניחוש־סצנה/יתד וממלא כשגשר אמיתי מתנגש ברשימה.
   // היעד הוא הפריט כפי שנכתב (bindTerm), לא פועל/נמען במשימה.
   if (mode !== 'roots') {
+    // מילה־תפקוד כפריט עצמו (איפה/מה/למה כ-bindTerm מפורש) היא יעד
+    // לגיטימי לגשר־צליל — כמו מילה גנרית בסט AO, החסימה שייכת לצד־
+    // העוגן/למשפט גולמי, לא ליעד. בלי bindTerm המסנן נשאר, כדי
+    // שמילות־תפקוד במשפט לא יהפכו ליעדי־משחק־מילים (סט AQ טרי:
+    // איפה 33/33 חלש scene+sign, כל החלשים בסט).
     const targets = (optionsBindTerm ? optionsBindTerm.split(/\s+/) : rawTokens)
       .map(t => t.trim().toLowerCase())
       .filter(t => t.length >= 2
-        && !HEBREW_STOP_WORDS.has(normalizeHebrewLetters(t))
-        && !MODAL_AUXILIARY_WORDS.has(normalizeHebrewLetters(t)));
+        && (Boolean(optionsBindTerm)
+          || (!HEBREW_STOP_WORDS.has(normalizeHebrewLetters(t))
+            && !MODAL_AUXILIARY_WORDS.has(normalizeHebrewLetters(t)))));
     if (targets.length) {
       const scoredByItem = new Map(scored.map(s => [s.item, s]));
       for (const target of targets) {
