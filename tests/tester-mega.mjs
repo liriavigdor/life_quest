@@ -163,6 +163,23 @@ const NOUNS_J = [
   ['מזחלת'],['נעלי סקי','סקי'],['כפפות סקי','סקי'],['משקפי סקי','סקי'],['פנס כיס','כיס'],['מנעול מספרים','מספרים'],['מפתח רזרבי','רזרבי'],['מטקות'],['מצופים'],['סנפירי צלילה','צלילה'],
 ];
 
+// Set K: fresh held-out vocab authored 2026-12-23 03:16 loop, before any
+// fix this run, zero overlap with A-J nouns/tokens (script-verified).
+// Category expansion this run must not contain J/K nouns/tokens;
+// J/K measure generalization of the I-domain expansion.
+const NOUNS_K = [
+  ['כימיה'],['פיזיקה'],['ביולוגיה'],['גיאוגרפיה'],['מתמטיקה'],['אנגלית'],['עברית'],['פסיכולוגיה'],['אזרחות'],['הנדסה'],
+  ['אדום'],['תכלת'],['לבן'],['צהוב'],['סגול'],['כתום'],['ורוד'],['טורקיז'],['אפור'],['שחור'],
+  ['טרפז'],['ריבוע'],['עיגול'],['מלבן'],['אליפסה'],['מחומש'],['משושה'],['מתומן'],['חרוט'],['גליל'],
+  ['שמחה'],['עצב'],['כעס'],['פחד'],['גאווה'],['בושה'],['קנאה'],['אכזבה'],['התרגשות'],['רוגע'],
+  ['אביב'],['סתיו'],['חורף'],['ינואר'],['פברואר'],['מרץ'],['אפריל'],['יוני'],['יולי'],['אוגוסט'],
+  ['צפון'],['דרום'],['מזרח'],['קוטב'],['יבשת'],['אוקיינוס'],['מפרץ'],['מצר'],['רכס'],['מישור'],
+  ['עיתונאי'],['סופר'],['משורר'],['פסל'],['צייר'],['שחקן'],['במאי'],['זמר'],['רקדן'],['צלם'],
+  ['סלון'],['שירותים'],['מרתף'],['חצר'],['שביל'],['גדר'],['תקרה'],['פרקט'],['מדרגות'],['גג'],
+  ['טרקטור'],['משאית'],['אמבולנס'],['טנדר'],['קרוואן'],['קטנוע'],['מיניבוס'],['גוררת'],['צוללת'],['דחפור'],
+  ['אלון'],['אורן'],['דקל'],['ורד'],['סחלב'],['רקפת'],['כלנית'],['נרקיס'],['חבצלת'],['שושנה'],
+];
+
 const VERBS = ['לקנות','להזמין','להביא','לסדר','לבדוק','להכין','לשלוח','להחזיר','לתקן','לנקות','לרשום','לזכור'];
 const PEOPLE = ['לאמא','לאבא','לדנה','ליוסי','למפקד','לשכן','לחבר','לאחות','לסבתא','למנהל'];
 const TIMES = ['מחר','היום בערב','ביום שישי','בבוקר','אחרי העבודה','בשבוע הבא','לפני החג','בצהריים'];
@@ -322,8 +339,8 @@ const lists = Number((process.argv.find(a => a.startsWith('--lists=')) || '--lis
 const set = (process.argv.find(a => a.startsWith('--set=')) || '--set=both').split('=')[1];
 const examples = Number((process.argv.find(a => a.startsWith('--examples=')) || '--examples=15').split('=')[1]);
 if (set === 'D') await runSet('D (fresh held-out vocab)', NOUNS_D, lists, 42424242, examples);
-else if (set !== 'B' && set !== 'C' && set !== 'E' && set !== 'F' && set !== 'G' && set !== 'H' && set !== 'I' && set !== 'J') await runSet('A (tuning vocab)', NOUNS_A, lists, 20261222, examples);
-if (set !== 'A' && set !== 'C' && set !== 'D' && set !== 'E' && set !== 'F' && set !== 'G' && set !== 'H' && set !== 'I' && set !== 'J') await runSet('B (held-out vocab)', NOUNS_B, lists, 987654321, examples);
+else if (set !== 'B' && set !== 'C' && set !== 'E' && set !== 'F' && set !== 'G' && set !== 'H' && set !== 'I' && set !== 'J' && set !== 'K') await runSet('A (tuning vocab)', NOUNS_A, lists, 20261222, examples);
+if (set !== 'A' && set !== 'C' && set !== 'D' && set !== 'E' && set !== 'F' && set !== 'G' && set !== 'H' && set !== 'I' && set !== 'J' && set !== 'K') await runSet('B (held-out vocab)', NOUNS_B, lists, 987654321, examples);
 if (set === 'C' || set === 'both') await runSet('C (fresh held-out vocab)', NOUNS_C, lists, 555777999, examples);
 if (set === 'both') await runSet('D (fresh held-out vocab)', NOUNS_D, lists, 42424242, examples);
 if (set === 'E' || set === 'both') await runSet('E (fresh held-out vocab 2026-12-23)', NOUNS_E, lists, 135792468, examples);
@@ -332,3 +349,4 @@ if (set === 'G' || set === 'both') await runSet('G (fresh held-out vocab 2026-12
 if (set === 'H' || set === 'both') await runSet('H (fresh held-out vocab 2026-12-23 01:46)', NOUNS_H, lists, 998877665, examples);
 if (set === 'I' || set === 'both') await runSet('I (fresh held-out vocab 2026-12-23 02:16)', NOUNS_I, lists, 314159265, examples);
 if (set === 'J' || set === 'both') await runSet('J (fresh held-out vocab 2026-12-23 02:46)', NOUNS_J, lists, 271828182, examples);
+if (set === 'K' || set === 'both') await runSet('K (fresh held-out vocab 2026-12-23 03:16)', NOUNS_K, lists, 161803398, examples);
