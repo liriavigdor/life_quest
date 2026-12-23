@@ -107,13 +107,18 @@
 // סיומות אוכל שאול (־יני/־טו/־ציו/־קסה), מורפמה אחרונה של
 // צירוף שאול (־בוס רכב, ־דאנס ריקוד, ־ואר/־מבר/־טובר חודש),
 // קטלת משקל־מחלות; סט T טרי במגה, בלי תוספת לקסיקון.
-export const ENGINE_VERSION = '2026-12-23.33';
+// 2026-12-23.34: הסקה מורפולוגית סבב 8 — מורפמה אחרונה של צירוף
+// שאול היא המחלקה (־לנד/־סטן מקום, ־מן דמות, ־קאסט מדיה,
+// ־מרקט/־שופ חנות), ־מניה ארוכה מצב, סיומות כימיות (־ין/־וז/־אול/
+// ־אט/־ריד/־יט מינרל), ־נאוט/־פיל/־פוב אדם; סט U טרי במגה,
+// בלי תוספת לקסיקון.
+export const ENGINE_VERSION = '2026-12-23.34';
 
 // חתימת מקורות המנוע (orchestrator/theAuthor/candidateDiversity/
 // userImageRepository/seed/rejectedImages). שער מבני
 // (tests/tester-structural.mjs, רץ ב-prebuild) מחשב hash מהקבצים
 // ונכשל אם השתנו בלי bump של ENGINE_VERSION + עדכון החתימה כאן.
-export const ENGINE_SOURCE_HASH = 'b4d1ffd9c57e8e71c7fb2a73f04fd2b2abadd04f1efdd814995f8332c97631d1';
+export const ENGINE_SOURCE_HASH = 'bc89402f1d543fa2ebe663e8763d75e23f6f352736066d7a03f25e152a6eeac9';
 
 // גרסת מוצר אחת לכל התצוגות (כותרת, תחתית, מסכים) — לא מספרים קשיחים מפוזרים.
 export const APP_VERSION = '7.0';
