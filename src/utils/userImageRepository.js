@@ -2427,9 +2427,21 @@ export function findBestUserImagesForTask(taskText = '', limit = 5, options = {}
   const explanationKeys = (typeof options === 'object' && Array.isArray(options?.explanationKeys)) ? options.explanationKeys : [];
   // זהות הפריט כפי שנכתב: הענף בוחר עוגן, ההסבר חייב לחשוף את הפריט.
   const optionsBindTerm = (typeof options === 'object' && typeof options?.bindTerm === 'string') ? options.bindTerm.trim() : '';
+  // טוקני הפריט עצמו (bindTerm + ענף מחולץ) מול טוקני המשימה כולה:
+  // בשאילתת־משימה מלאה ("לתקן פרלוד וקטמרן") מועמד שהתאים רק לפועל/
+  // נמען/זמן אינו גשר לפריט — ההסבר שלו המציא "החיבור לפרלוד — תיקון"
+  // ונספר bridge-clean (סט AS טרי 2026-12-23 21:46, אותו שורש כמו
+  // תמונה לא־קשורה עם הסבר מתרץ אצל לירי חי). מועמד כזה יורד למחלקת
+  // סצנת־סימן חלשה עם משפט־סימן כנה. שאילתת ענף/למה/נרדפת (הפריט לא
+  // בתוך השאילתה) אינה נגועה: שם כל התאמה היא דרך הענף המחולץ.
+  const itemTokens = new Set([optionsBindTerm, ...explanationKeys]
+    .flatMap(t => String(t || '').toLowerCase().split(/\s+/)).filter(Boolean));
 
   // פירוק המשימה לקבוצות מושגים (Concept Groups)
   const rawTokens = rawClean.split(/[,\s+./\-–—!?()[\]{}'"]+/).filter(Boolean);
+  const bindTokens = optionsBindTerm.toLowerCase().split(/\s+/).filter(Boolean);
+  const queryContainsItem = bindTokens.length > 0
+    && bindTokens.every(t => rawTokens.includes(t) || rawTokens.includes(`ו${t}`));
   const conceptGroups = [];
 
   // בדיקת ביטוי מלא קודם (למשל "עמידה דום")
@@ -2609,6 +2621,7 @@ export function findBestUserImagesForTask(taskText = '', limit = 5, options = {}
     let matchedBridgeGroups = 0;
     let matchedVariant = '';
     let matchedKind = '';
+    let matchedOnItem = false;
     const KIND_RANK = { primary: 0, known: 1, synonym: 2, phonetic: 3, morph: 4 };
     // דרגות גשר: ראשי > קטגוריה/מושג > נרדפת >> ניחוש־סצנה מורפולוגי.
     const TIER = {
@@ -2633,14 +2646,14 @@ export function findBestUserImagesForTask(taskText = '', limit = 5, options = {}
       // הוא ההתאמה החזקה ביותר (אחרת מזגן חוטף את מזג אוויר).
       if (rawClean.includes(' ') && itemKeywordSet.has(rawClean)) {
         score += 900;
-        matchedKind = 'primary'; matchedVariant = rawClean;
+        matchedKind = 'primary'; matchedVariant = rawClean; matchedOnItem = true;
       }
       // מפתח הסבר בצירוף המלא = חיבור מחובר במאגר (חמנייה ל"משקפי
       // שמש") — גשר אמיתי גם בלי מילת מפתח תואמת.
       if (prepared.explKeySet.has(rawClean)
           || (optionsBindTerm && prepared.explKeySet.has(optionsBindTerm.toLowerCase()))) {
         score += 700;
-        matchedKind = 'primary';
+        matchedKind = 'primary'; matchedOnItem = true;
         matchedVariant = optionsBindTerm.toLowerCase() || rawClean;
       }
       // חוק הברזל של סוכן 1: במצב ענפים פוסלים כרטיס שנושאו (השורש) הוא החפץ עצמו!
@@ -2736,6 +2749,9 @@ export function findBestUserImagesForTask(taskText = '', limit = 5, options = {}
       }
 
       if (groupBest > 0) {
+        if (groupKind && groupKind !== 'morph'
+          && [...itemTokens].some(t => t === origLow
+            || hebrewDerivationalMatch(origLow, t))) matchedOnItem = true;
         const demote = group.demote;
         if (demote) groupBest *= demote;
         matchedGroupsCount++;
@@ -2784,6 +2800,8 @@ export function findBestUserImagesForTask(taskText = '', limit = 5, options = {}
     }
     // מועמד סצנה־מנוחשת בלבד נשמר כמילוי מסומן חלש (sceneSign) גם
     // מתחת ל-minScore, אבל לעולם לא נספר נקי ולא חוסם מקורות טובים.
+    const offItem = queryContainsItem && !matchedOnItem && matchedKind !== 'morph';
+    if (offItem) matchedKind = 'morph';
     const sceneSignOnly = matchedKind === 'morph';
     if (score > 0 && (score >= minScore || sceneSignOnly)) {
       // שובר־שוויון שני: ענף מרכזי במילות המפתח (שלוש הראשונות — מזרק:

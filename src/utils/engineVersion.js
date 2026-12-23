@@ -213,13 +213,18 @@
 // 2026-12-23.57: גרש הוא תוך־מילי במילות־שאלה (ג'מבו/ויג'נר/ליצ'י) —
 // הטוקנייזרים מסירים אותו במקום לפצל עליו (מבו/ויג/נר היו שברים,
 // לא מילים). סט AR טרי: extraction/reveals 97.7% כולם גרש.
-export const ENGINE_VERSION = '2026-12-23.57';
+// 2026-12-23.58: חטיפת־פועל בשאילתת־משימה מלאה — מועמד שהתאים רק
+// לטוקן שאינו הפריט (פועל/נמען/זמן) אינו גשר לפריט; ההסבר המציא
+// "החיבור לפרלוד — תיקון" ונספר bridge-clean. מועמד כזה יורד
+// למחלקת סצנת־סימן חלשה עם משפט־סימן כנה, וגשר־צליל/סמנטי אמיתי
+// לפריט עולה מעליו. סט AS טרי, בלי תוספת לקסיקון.
+export const ENGINE_VERSION = '2026-12-23.58';
 
 // חתימת מקורות המנוע (orchestrator/theAuthor/candidateDiversity/
 // userImageRepository/seed/rejectedImages). שער מבני
 // (tests/tester-structural.mjs, רץ ב-prebuild) מחשב hash מהקבצים
 // ונכשל אם השתנו בלי bump של ENGINE_VERSION + עדכון החתימה כאן.
-export const ENGINE_SOURCE_HASH = 'fb5497c70eb78a5b21d35d0b4e06dd36e51717d1f078fe359d398de934ffbbc1';
+export const ENGINE_SOURCE_HASH = '520ed24df66d08435ebca2b3c04e43fa89a601095dcdfab1729b90858c7f5a86';
 
 // גרסת מוצר אחת לכל התצוגות (כותרת, תחתית, מסכים) — לא מספרים קשיחים מפוזרים.
 export const APP_VERSION = '7.0';
