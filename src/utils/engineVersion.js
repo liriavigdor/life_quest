@@ -185,13 +185,19 @@
 // ליד X ו-Y, לא עם X ו-Y) חוסך מילת־יחס שנייה; סצנת חמישה
 // עוגנים נכנסת לתקציב 9 במסגרת אחת במקום חריגה/פעולה שנייה.
 // סט AL טרי, בלי תוספת לקסיקון.
-export const ENGINE_VERSION = '2026-12-23.51';
+// 2026-12-23.52: בחירת סיפור best-valid — כל ניסיונות הסצנה
+// נבנים ומהתקפים נבחר הטוב בערוצי האיכות (פסוקית שנייה כשל,
+// טרנספורמציה תקן, היפוכי סדר ומילים עלות) במקום הראשון־תקף,
+// ובונוס בעל־מקצוע במלחין (0->-2: "עם מוכר הX" הפסיד תמיד
+// בגלל מילה נוספת; מומש 15/290 אפשריים). trans/list AM טרי
+// 0.82->1.13, K/L לא־מותאמים 0.67/0.77->0.94/0.95; סט AM טרי.
+export const ENGINE_VERSION = '2026-12-23.52';
 
 // חתימת מקורות המנוע (orchestrator/theAuthor/candidateDiversity/
 // userImageRepository/seed/rejectedImages). שער מבני
 // (tests/tester-structural.mjs, רץ ב-prebuild) מחשב hash מהקבצים
 // ונכשל אם השתנו בלי bump של ENGINE_VERSION + עדכון החתימה כאן.
-export const ENGINE_SOURCE_HASH = '9fabe2e09f1a44cb4694cc40dafd44273401676f5e9354d2f17fb02447619729';
+export const ENGINE_SOURCE_HASH = 'a8225af17d524540c7b642a9d5549f9f926edc965b107c4410d360772f50a831';
 
 // גרסת מוצר אחת לכל התצוגות (כותרת, תחתית, מסכים) — לא מספרים קשיחים מפוזרים.
 export const APP_VERSION = '7.0';

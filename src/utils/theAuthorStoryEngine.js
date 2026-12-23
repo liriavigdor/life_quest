@@ -1770,8 +1770,14 @@ function slotOptions(node, frame, usedSlots) {
     && !/מפל|נהר|אגם|ים|חוף|יער|מדבר|הר|גבעה|אי(\s|$)/.test(normalizeConstructLabel(label))) {
     options.push({ kind: 'adjective', node, penalty: adjCount === 0 ? -1 : 0 });
   }
+  // בעל־מקצוע הוא טרנספורמציה (חמנייה -> מוכר החמניות), לא פריט
+  // נוסף, אבל קנס 0 הפסיד תמיד: "עם מוכר הX" עולה מילה יותר
+  // מ"עם X"/"את X" (words*0.8) וגם תופס את משבצת המושא — במדגם
+  // כותרות־מאגר רק 15/290 עוגני־מקצוע אפשריים מומשו (מגה AM
+  // 2026-12-23 17:46, trans/list 0.67-0.82). בונוס -2 מכייל מול
+  // עלות המילה הנוספת ומשאיר את החיפוש לשלם את מחיר דחיקת המושא.
   if (professionForm(label) && !usedSlots.has('object')) {
-    options.push({ kind: 'profession', node, penalty: 0 });
+    options.push({ kind: 'profession', node, penalty: -2 });
   }
   if (!usedSlots.has('object') && frame.allowObject
     && ['object', 'food', 'drink', 'animal', 'actor'].includes(role)
@@ -2421,13 +2427,32 @@ export function isValidLocalStory(story = '', labels = []) {
     && validateStoryAnchors(story, labels);
 }
 
+// היפוכי סדר תחנות: מיקום אזכור ראשון של הצורה הקצרה מול סדר
+// הרשימה. עוגן בטרנספורמציה/רמיזה לא נקוב בשם ולכן לא נספר —
+// אותו מדד כמו במגה, כדי שהבחירה והמדידה ידברו באותה שפה.
+function countStoryInversions(story = '', labels = []) {
+  const pos = labels.map(l => story.indexOf(String(l).split(/\s+/)[0].replace(/^ה/, '')));
+  let inversions = 0;
+  for (let i = 0; i < pos.length; i++) {
+    for (let j = i + 1; j < pos.length; j++) {
+      if (pos[i] >= 0 && pos[j] >= 0 && pos[i] > pos[j]) inversions++;
+    }
+  }
+  return inversions;
+}
+
 export function authorWeaveStory(items = []) {
   if (!Array.isArray(items) || items.length === 0) return '';
   const labels = items.map(journeyNode).filter(Boolean).map(n => n.label);
   if (!labels.length) return '';
-  // ניסיון ראשי, ואם נכשל ולידציה — תבניות חלופיות תקינות (צורת
-  // מושא אחרת, בלי טרנספורמציה, סדר סצנה אחר). מנייה לא מוצגת:
-  // אם אף תבנית לא עוברת, מחזירים ריק ולא סיפור־רשימה.
+  // כל הניסיונות נבנים ומהתקפים נבחר הטוב ביותר, לא הראשון התקף:
+  // צורת מושא אחרת או סדר סצנה אחר לרוב נותנים סיטואציה אחת
+  // מהודקת יותר עם יותר טרנספורמציה, והבחירה בראשון־תקף השאירה
+  // את זה על השולחן (מדגם כותרות־מאגר 2026-12-23: trans/list
+  // 0.77->0.96, דו־פסוקיתי 8->1, מילים 7.89->7.61). הניקוד הוא
+  // ערוצי האיכות עצמם: פסוקית שנייה היא כשל, טרנספורמציה היא
+  // התקן, היפוך סדר־תחנות ומילים הם עלות. מנייה לא מוצגת: אם
+  // אף תבנית לא עוברת, מחזירים ריק ולא סיפור־רשימה.
   const attempts = [
     () => journeyStationStory(items),
     () => journeyStationStory(items, { forceObjectForm: 'indefinite' }),
@@ -2437,11 +2462,21 @@ export function authorWeaveStory(items = []) {
     () => journeyStationStory([...items.slice(1), items[0]]),
   ];
   const stories = [];
-  for (const attempt of attempts) {
+  const seen = new Set();
+  let best = null;
+  attempts.forEach((attempt, index) => {
     const story = attempt();
     stories.push(story);
-    if (isValidLocalStory(story, labels)) return story;
-  }
+    if (!story || seen.has(story) || !isValidLocalStory(story, labels)) return;
+    seen.add(story);
+    const score = Math.max(0, countStoryClauses(story) - 1) * 6
+      - countStoryTransformations(story, labels) * 2
+      + countStoryInversions(story, labels)
+      + countStoryWords(story) * 0.4
+      + index * 0.01;
+    if (!best || score < best.score) best = { story, score };
+  });
+  if (best) return best.story;
   const deduped = dedupeAnchorLabels(labels);
   let ceiling = 0; let offset = 0;
   for (const size of storyChunkSizes(deduped.length)) {
