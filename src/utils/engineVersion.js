@@ -81,13 +81,16 @@
 // 2026-12-23.27: גבול־סיומת לחוקי מושג — מילה ארוכה שמתחילה בגזע
 // מוכר אינה אותו מושג (מרקרים/מזחלת/סודוקו/צמרמורת/ברזל לא נחטפים
 // למרק/מזח/סוד/צמר/ברז); סט N טרי במגה, חילוץ N/L/J עלה.
-export const ENGINE_VERSION = '2026-12-23.27';
+// 2026-12-23.28: הסקה מורפולוגית סבב 2 — משקלי סוכן (־לוג/מתקטל/
+// מהקטל/קוטל) ומופשט (קיטול/קטול/הקטלה) לפני כלל ה־מ־כלי; פריט
+// שהוא הומוגרף של מילת־עצירה (של) מקבל יתד במקום missing. סט O טרי.
+export const ENGINE_VERSION = '2026-12-23.28';
 
 // חתימת מקורות המנוע (orchestrator/theAuthor/candidateDiversity/
 // userImageRepository/seed/rejectedImages). שער מבני
 // (tests/tester-structural.mjs, רץ ב-prebuild) מחשב hash מהקבצים
 // ונכשל אם השתנו בלי bump של ENGINE_VERSION + עדכון החתימה כאן.
-export const ENGINE_SOURCE_HASH = '91f6521248175aa4c1a2a4c110162d9088362ff8894d84bfbf65e8f9d66280c2';
+export const ENGINE_SOURCE_HASH = '5397c82dc8e3611602c24e81466260078c8b94d51c1593b62c00bdb132177122';
 
 // גרסת מוצר אחת לכל התצוגות (כותרת, תחתית, מסכים) — לא מספרים קשיחים מפוזרים.
 export const APP_VERSION = '7.0';
