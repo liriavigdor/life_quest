@@ -92,13 +92,18 @@
 // (לא רשימת איותי תנועה שפספסה אקולוג/נוירולוג), ־גרף/־גרמה
 // רושם/רישום, ־ניה/־דיה/־פיה/־ביה מופשט/אמנות שאול, קטילה
 // שם־פעולה; סט Q טרי במגה, בלי תוספת לקסיקון.
-export const ENGINE_VERSION = '2026-12-23.30';
+// 2026-12-23.31: הסקה מורפולוגית סבב 5 — ־יטיס רפואי, ־טור מכשיר,
+// ־מה מופשט/אמנות, ־יום מקום/מוסד, קטיל תכונה/אדם, קטול מצב/תואר,
+// בינוני נקבה סוכנת (קוטלת/מתקטלת/־נית־אית לפני ־ית־שפה), שומר
+// גבול־סיומת לכלל הדלק המוקדם (סולריום אינו סולר); סט R טרי במגה,
+// בלי תוספת לקסיקון.
+export const ENGINE_VERSION = '2026-12-23.31';
 
 // חתימת מקורות המנוע (orchestrator/theAuthor/candidateDiversity/
 // userImageRepository/seed/rejectedImages). שער מבני
 // (tests/tester-structural.mjs, רץ ב-prebuild) מחשב hash מהקבצים
 // ונכשל אם השתנו בלי bump של ENGINE_VERSION + עדכון החתימה כאן.
-export const ENGINE_SOURCE_HASH = '8f4a9a8a42b72b1d6c2b685dbb4f044ae61df0defb261cf221089f8ef48ed091';
+export const ENGINE_SOURCE_HASH = 'a76cdd464479af7020d245d3ea85d2fd90d1f19b32d7b98bd769de0c4e75e6ae';
 
 // גרסת מוצר אחת לכל התצוגות (כותרת, תחתית, מסכים) — לא מספרים קשיחים מפוזרים.
 export const APP_VERSION = '7.0';
