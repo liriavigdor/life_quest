@@ -38,7 +38,10 @@ export function silhouetteFamilyOf(candidate) {
 // אבל היא עדיין יכולה לנצח חלופה חלשה בהרבה.
 export const LITERAL_ANCHOR_PENALTY = 4;
 const LITERAL_STOP = new Set(['לקנות', 'לקחת', 'לשלוח', 'להכין', 'לעשות', 'ללכת', 'עם', 'של', 'את', 'על', 'מחר', 'היום', 'חדש', 'חדשה']);
-const contentTokens = (x) => String(x || '').split(/[\s,.\-–—!?"'()]+/)
+// גרש תוך־מילי (הג'וקר/ג'מבו): מסירים אותו לפני הפיצול, אחרת
+// שבר־טוקן (וקר) מתאים בקצה־תחילית למילת־הקשר (בוקר) ועוגן־
+// צליל נספר מילולי ומוענש (סט AT טרי: גליציניה->הג'וקר).
+const contentTokens = (x) => String(x || '').replace(/['׳’]/g, '').split(/[\s,.\-–—!?"()]+/)
   .filter(t => t.length >= 3 && !LITERAL_STOP.has(t));
 
 export function isLiteralAnchor(candidate, contextText) {
@@ -67,8 +70,12 @@ export function isLiteralAnchor(candidate, contextText) {
 // אחרת כותרות־צליל ארוכות שוברות תקציב סיפור (AK/K/L over עלה).
 export function phoneticAssignPenalty(candidate) {
   if (!candidate?.phoneticBridge) return 0;
-  return candidate.phoneticSource === 'expltext' ? 7
-    : candidate.phoneticSource === 'explkey' ? 5 : 3;
+  // גשר־צליל חלש (דמיון <0.73: נתח־מוטמע/החלפת־עיצור) הוא
+  // רזרבה מעל סצנת־סימן, לא תחליף לגשר סמנטי חזק שמגיע מאוחר
+  // בבריכה — בלי מדרגה זו הוא דחק strong ב-L לא־מותאם.
+  const weak = candidate.phoneticSim && candidate.phoneticSim < 0.73 ? 3 : 0;
+  return weak + (candidate.phoneticSource === 'expltext' ? 7
+    : candidate.phoneticSource === 'explkey' ? 5 : 3);
 }
 
 export function candidateKey(candidate) {

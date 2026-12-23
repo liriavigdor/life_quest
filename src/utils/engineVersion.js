@@ -218,13 +218,17 @@
 // "החיבור לפרלוד — תיקון" ונספר bridge-clean. מועמד כזה יורד
 // למחלקת סצנת־סימן חלשה עם משפט־סימן כנה, וגשר־צליל/סמנטי אמיתי
 // לפריט עולה מעליו. סט AS טרי, בלי תוספת לקסיקון.
-export const ENGINE_VERSION = '2026-12-23.58';
+// 2026-12-23.59: נתח־צליל של הפריט מוטמע במילת־מאגר ארוכה
+// (רברסי: רבר בתוך שרברב) כגשר־צליל חלש מעל סצנת־סימן, וגרש
+// תוך־מילי גם ב-contentTokens של זהות מילולית (הג'וקר לא מתפצל
+// לוקר מול בוקר). סט AT טרי, בלי תוספת לקסיקון.
+export const ENGINE_VERSION = '2026-12-23.59';
 
 // חתימת מקורות המנוע (orchestrator/theAuthor/candidateDiversity/
 // userImageRepository/seed/rejectedImages). שער מבני
 // (tests/tester-structural.mjs, רץ ב-prebuild) מחשב hash מהקבצים
 // ונכשל אם השתנו בלי bump של ENGINE_VERSION + עדכון החתימה כאן.
-export const ENGINE_SOURCE_HASH = '520ed24df66d08435ebca2b3c04e43fa89a601095dcdfab1729b90858c7f5a86';
+export const ENGINE_SOURCE_HASH = '2a8a85df8c78dae0f8d063d719f770d6ca8276a2be55b6be8648e5f247b9416c';
 
 // גרסת מוצר אחת לכל התצוגות (כותרת, תחתית, מסכים) — לא מספרים קשיחים מפוזרים.
 export const APP_VERSION = '7.0';

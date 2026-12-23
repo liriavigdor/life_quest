@@ -1886,6 +1886,20 @@ function phoneticMatchesFor(index, target) {
           + 0.14 * ((cs - 0.80) / 0.20)
           + 0.04 * (chunk.length / clean.length));
       }
+      // הכיוון ההפוך של מילת־מפתח מוטמעת: נתח־צליל של הפריט
+      // מוטמע בתוך מילת־מאגר ארוכה ממנו (רברסי: רבר בתוך
+      // שרברב) — דמיון־מילה־שלמה מדלל, ונתח־מול־מילה־שלמה
+      // נפסל על הפרש אורך. הנתח חייב לכסות רוב מילת־המאגר
+      // (שארית עד 2 אותיות, הנתח 60%+ מהמילה) כדי שלא כל
+      // הברה משותפת תהיה גשר
+      // (ברס בתוך אוניברסיטה אינו משחק־מילים). ציון חסום נמוך:
+      // מנצח סצנת־סימן, לא גשר סמנטי/צליל שלם.
+      for (const { chunk, pf } of chunks) {
+        if (w.length - chunk.length < 1 || w.length - chunk.length > 2) continue;
+        if (chunk.length / w.length < 0.6) continue;
+        if (!entry.pf.includes(pf)) continue;
+        sim = Math.max(sim, PHONETIC_MIN_SIM + 0.06 * (chunk.length / w.length));
+      }
     }
     if (sim < PHONETIC_MIN_SIM) continue;
     if (phoneticStemVariant(clean, w) || phoneticStemVariant(clean, entry.display)) continue;
@@ -2889,7 +2903,7 @@ export function findBestUserImagesForTask(taskText = '', limit = 5, options = {}
     seenTitles.add(tKey);
     seenUrls.add(uKey);
 
-    const itemCopy = { ...s.item, sceneSign: Boolean(s.sceneSign), phoneticBridge: Boolean(s.phonetic), phoneticSource: s.phoneticSource || '', matchedKind: s.matchedKind || '' };
+    const itemCopy = { ...s.item, sceneSign: Boolean(s.sceneSign), phoneticBridge: Boolean(s.phonetic), phoneticSource: s.phoneticSource || '', phoneticSim: s.phoneticSim || 0, matchedKind: s.matchedKind || '' };
     if (s.item.contextExplanations) {
       const canonTask = toCanonicalKey(rawClean);
       itemCopy.explanation = s.item.contextExplanations[canonTask] || s.item.contextExplanations[rawClean] || '';
