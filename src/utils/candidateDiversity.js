@@ -45,7 +45,14 @@ export function isLiteralAnchor(candidate, contextText) {
   if (!candidate || !contextText) return false;
   const titleToks = contentTokens(candidate.title || candidate.anchorName || candidate.name || '');
   const ctxToks = contentTokens(contextText);
-  return titleToks.some(t => ctxToks.some(b => t === b || t.includes(b) || b.includes(t)));
+  // הכלה חייבת להיות מעוגנת־קצה (תחילית/סופית מורפולוגית: ספר/ספרים,
+  // תינוק/התינוק). מחרוזת־משנה באמצע מילה היא חטיפת־תת־מחרוזת, לא
+  // זהות: "מבו" (מתוך ג'מבו) בתוך "סימבוליזם" ספר מטוס כעוגן מילולי
+  // לפריט סימבוליזם (סט AP טרי, 17/2000) וגם העניש אותו בשיבוץ.
+  const edgeContains = (long, short) => long.startsWith(short) || long.endsWith(short);
+  return titleToks.some(t => ctxToks.some(b => t === b
+    || (t.length > b.length && edgeContains(t, b))
+    || (b.length > t.length && edgeContains(b, t))));
 }
 
 // קנס שיבוץ לגשר־צליל לפי מקור מילת־המשחק: כותרת/מפתח הם חיבור
