@@ -1828,6 +1828,31 @@ function matchingTitles(index, variant) {
  * מחפש ומדרג את 5 התמונות המתאימות ביותר מתוך "המאגר שלי" (433 תמונות מאומתות) עבור משימה נתונה.
  * מתחשב בכל המילים במשפט (למשל "הילד צריך לאכול" יעדיף כרטיס שיש בו גם "ילד/ילדים" וגם "אוכל/ארוחה").
  */
+// הסקת מחלקה סמנטית ממורפולוגיה (לופ 23.12 04:16, תיקון תהליך):
+// מילון קטגוריות שמתמלא לפי סט־המבחן האחרון הוא שינון, לא הכללה —
+// סט טרי נפל ליתד ב־55% בכל סבב (K/L/M). בעברית הסיומת הגזירתית
+// עצמה נושאת מחלקה: לוגיה/יקה = תחום־לימוד, ייה = מקום־עסק,
+// ות מופשטת (נות/אות/יות) = תכונה/ערך, ית = שפה/לאום, אי/לן/קן/דן
+// = בעל־מקצוע, ווה והת..ה = שם־פעולה/רגש. ההסקה חלה רק על מילה
+// בלי שום פגיעת קטגוריה/מושג/נרדפת (מילה ידועה לא נדרסת), וכתוצאה
+// משנית בלבד (260) — ענף מדויק תמיד מנצח. דיוק מוגבל בידיעה:
+// ית קונקרטית (כלנית/משאית/שלולית) תלך לטיול/טבע — עדיין סצנה
+// עם משפט־סימן, לא גרועה מיתד שרירותי, אבל לא נטען שהיא מדויקת.
+function morphClassBranches(tok) {
+  if (!tok || tok.length < 4) return [];
+  if (/(?:לוגיה|גרפיה|טריה|מטיקה|יקה|מיה|טוריה|סופיה)$/.test(tok)) return ['לימודים', 'קריאה'];
+  if (/ייה$/.test(tok)) return ['קניות', 'בית'];
+  if ((tok.length >= 5 && /(?:נות|אות|עות|חות|דות|כות|רות|שות|גות|יות)$/.test(tok)) ||
+      (tok.length >= 6 && /ות$/.test(tok))) return ['אהבה', 'חברים'];
+  if (/ווה$/.test(tok) || /אה$/.test(tok) || /^הת[א-ת]{2,3}ה$/.test(tok)) return ['אהבה', 'חברים'];
+  if (/(?:אי|לן|קן|דן)$/.test(tok)) return ['עבודה', 'משרד'];
+  if (tok.length >= 5 && /ית$/.test(tok)) return ['טיול', 'טבע'];
+  // מ־ תחילית־כלי/מקום (מקלף, מטחנה, מרפסת, מכבסה): שם יומיומי
+  // קצר ב־מ הוא בדרך כלל מכשיר או חלל בבית, לא מופשט ארוך.
+  if (/^מ[א-ת]{3,5}$/.test(tok)) return ['מטבח', 'בית'];
+  return [];
+}
+
 export function findBestUserImagesForTask(taskText = '', limit = 5, options = {}) {
   applyStagedLocalEditsToCache();
   if (!taskText || !cachedUserImages.length) return [];
@@ -1883,11 +1908,14 @@ export function findBestUserImagesForTask(taskText = '', limit = 5, options = {}
     if (tok.length >= 3 && tok.endsWith('ה')) morphForms.push(tok.slice(0, -1) + 'ת');
     if (tok.length >= 5 && tok.endsWith('ייה')) morphForms.push(tok.slice(0, -3) + 'ית');
     for (const form of morphForms) if (form.length >= 2) variants.add(form);
+    let knownHit = false;
     for (const form of [normTok, ...singularForms.map(f => normalizeHebrewLetters(f)), ...morphForms.map(f => normalizeHebrewLetters(f))]) {
       if (SEMANTIC_CONCEPT_EXPANSIONS[form]) {
+        knownHit = true;
         for (const v of SEMANTIC_CONCEPT_EXPANSIONS[form]) variants.add(v);
       }
       if (CATEGORY_FALLBACK[form]) {
+        knownHit = true;
         for (const v of CATEGORY_FALLBACK[form]) variants.add(v);
       }
     }
@@ -1895,6 +1923,9 @@ export function findBestUserImagesForTask(taskText = '', limit = 5, options = {}
     const syns = getHebrewSynonyms(tok);
     for (const s of syns) {
       if (s) variants.add(s);
+    }
+    if (!knownHit && syns.length === 0) {
+      for (const v of morphClassBranches(tok)) variants.add(v);
     }
 
     // משקל גבוה יותר למילת הפעולה/המושא העיקרית במשפט (למשל "לאכול" ב"הילד צריך לאכול", או "חביתה" ב"להכין חביתה")

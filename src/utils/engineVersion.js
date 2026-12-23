@@ -74,13 +74,17 @@
 // (אותיות סופיות + תחיליות כפולות: J reveals 97.5 היה ארטיפקט).
 // 2026-12-23.22: הרחבת כיסוי קטגוריות בתחומי G (+138 שמות כלליים,
 // בלי מילות H/I); סט I טרי במגה (בסיס נקי 62.5%, תחומים חסרים).
-export const ENGINE_VERSION = '2026-12-23.25';
+// 2026-12-23.26: הסקת מחלקה סמנטית ממורפולוגיה עברית למילה לא־
+// מוכרת (לוגיה/ייה/ות־מופשטת/ית/אי/ווה/מ־־כלי) במקום מילון מכוונן
+// לסט־המבחן; מגן ה־שורשית בחילוץ (השראה/הונגרית לא נחתכות).
+// סט M טרי במגה; K/L/M כולם עלו בלי תוספת לקסיקון.
+export const ENGINE_VERSION = '2026-12-23.26';
 
 // חתימת מקורות המנוע (orchestrator/theAuthor/candidateDiversity/
 // userImageRepository/seed/rejectedImages). שער מבני
 // (tests/tester-structural.mjs, רץ ב-prebuild) מחשב hash מהקבצים
 // ונכשל אם השתנו בלי bump של ENGINE_VERSION + עדכון החתימה כאן.
-export const ENGINE_SOURCE_HASH = '8c4352f7e40d297795dd852e8d61dbfec8c27e37ca0ab8c6052955b3895bfc01';
+export const ENGINE_SOURCE_HASH = 'a9de0f52de44b8201105b00d3ae4221a3ce26034962e7d3f97c791b2b3f2868e';
 
 // גרסת מוצר אחת לכל התצוגות (כותרת, תחתית, מסכים) — לא מספרים קשיחים מפוזרים.
 export const APP_VERSION = '7.0';

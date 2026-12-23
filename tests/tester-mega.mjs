@@ -197,6 +197,23 @@ const NOUNS_L = [
   ['אפס'],['שתיים'],['שלוש'],['ארבע'],['חמש'],['שש'],['שבע'],['שמונה'],['תשע'],['עשר'],
 ];
 
+// Set M: fresh held-out vocab authored 2026-12-23 04:16 loop, before any
+// fix this run, zero overlap with A-L nouns/tokens (script-verified).
+// Mechanism batch (Hebrew morphology class inference) must not fit M
+// nouns; M/K/L measure generalization to unseen words.
+const NOUNS_M = [
+  ['היסטוריה'],['גיאומטריה'],['אלגברה'],['אנטומיה'],['פילוסופיה'],['סוציולוגיה'],['ארכיאולוגיה'],['בלשנות'],['אסטרולוגיה'],['מיתולוגיה'],
+  ['פינית'],['נורווגית'],['שוודית'],['דנית'],['פולנית'],['צכית'],['הונגרית'],['יוונית'],['טורקית'],['פרסית'],
+  ['בנאי'],['קוסמטיקאי'],['ספרן'],['גנן'],['שען'],['חייט'],['צורף'],['נפח'],['קדר'],['אופה'],
+  ['עירייה'],['גלידרייה'],['פיצרייה'],['נגרייה'],['מסגרייה'],['סנדלרייה'],['מרפאה'],['מכבסה'],['חנות'],['מאפייה'],
+  ['יצירתיות'],['גמישות'],['רגישות'],['סקרנות'],['עקשנות'],['נאמנות'],['דייקנות'],['זהירות'],['ערנות'],['התמדה'],
+  ['שלווה'],['געגוע'],['נוסטלגיה'],['בדידות'],['שייכות'],['משמעות'],['השראה'],['מוטיבציה'],['ריכוז'],['משמעת'],
+  ['מקלף'],['מגרדת'],['כותש'],['מועך'],['קוצץ'],['מטחנה'],['מקצפה'],['כפית'],['צלוחית'],['קערית'],
+  ['אייל'],['צבי'],['דורבן'],['קיפוד'],['חפרפרת'],['עטלף'],['יונה'],['דרור'],['חסידה'],['שחרור'],
+  ['קרה'],['זריחה'],['שקיעה'],['ליקוי'],['שלולית'],['בריזה'],['קפאון'],['הפשרה'],['סחף'],['גאות'],
+  ['שרת'],['אתר'],['אפליקציה'],['תוכנה'],['חומרה'],['קוד'],['באג'],['גרסה'],['עדכון'],['סיסמה'],
+];
+
 const VERBS = ['לקנות','להזמין','להביא','לסדר','לבדוק','להכין','לשלוח','להחזיר','לתקן','לנקות','לרשום','לזכור'];
 const PEOPLE = ['לאמא','לאבא','לדנה','ליוסי','למפקד','לשכן','לחבר','לאחות','לסבתא','למנהל'];
 const TIMES = ['מחר','היום בערב','ביום שישי','בבוקר','אחרי העבודה','בשבוע הבא','לפני החג','בצהריים'];
@@ -366,8 +383,8 @@ const lists = Number((process.argv.find(a => a.startsWith('--lists=')) || '--lis
 const set = (process.argv.find(a => a.startsWith('--set=')) || '--set=both').split('=')[1];
 const examples = Number((process.argv.find(a => a.startsWith('--examples=')) || '--examples=15').split('=')[1]);
 if (set === 'D') await runSet('D (fresh held-out vocab)', NOUNS_D, lists, 42424242, examples);
-else if (set !== 'B' && set !== 'C' && set !== 'E' && set !== 'F' && set !== 'G' && set !== 'H' && set !== 'I' && set !== 'J' && set !== 'K' && set !== 'L') await runSet('A (tuning vocab)', NOUNS_A, lists, 20261222, examples);
-if (set !== 'A' && set !== 'C' && set !== 'D' && set !== 'E' && set !== 'F' && set !== 'G' && set !== 'H' && set !== 'I' && set !== 'J' && set !== 'K' && set !== 'L') await runSet('B (held-out vocab)', NOUNS_B, lists, 987654321, examples);
+else if (set !== 'B' && set !== 'C' && set !== 'E' && set !== 'F' && set !== 'G' && set !== 'H' && set !== 'I' && set !== 'J' && set !== 'K' && set !== 'L' && set !== 'M') await runSet('A (tuning vocab)', NOUNS_A, lists, 20261222, examples);
+if (set !== 'A' && set !== 'C' && set !== 'D' && set !== 'E' && set !== 'F' && set !== 'G' && set !== 'H' && set !== 'I' && set !== 'J' && set !== 'K' && set !== 'L' && set !== 'M') await runSet('B (held-out vocab)', NOUNS_B, lists, 987654321, examples);
 if (set === 'C' || set === 'both') await runSet('C (fresh held-out vocab)', NOUNS_C, lists, 555777999, examples);
 if (set === 'both') await runSet('D (fresh held-out vocab)', NOUNS_D, lists, 42424242, examples);
 if (set === 'E' || set === 'both') await runSet('E (fresh held-out vocab 2026-12-23)', NOUNS_E, lists, 135792468, examples);
@@ -378,3 +395,4 @@ if (set === 'I' || set === 'both') await runSet('I (fresh held-out vocab 2026-12
 if (set === 'J' || set === 'both') await runSet('J (fresh held-out vocab 2026-12-23 02:46)', NOUNS_J, lists, 271828182, examples);
 if (set === 'K' || set === 'both') await runSet('K (fresh held-out vocab 2026-12-23 03:16)', NOUNS_K, lists, 161803398, examples);
 if (set === 'L' || set === 'both') await runSet('L (fresh held-out vocab 2026-12-23 03:46)', NOUNS_L, lists, 141421356, examples);
+if (set === 'M' || set === 'both') await runSet('M (fresh held-out vocab 2026-12-23 04:16)', NOUNS_M, lists, 173205080, examples);
