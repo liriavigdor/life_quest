@@ -112,13 +112,17 @@
 // ־מרקט/־שופ חנות), ־מניה ארוכה מצב, סיומות כימיות (־ין/־וז/־אול/
 // ־אט/־ריד/־יט מינרל), ־נאוט/־פיל/־פוב אדם; סט U טרי במגה,
 // בלי תוספת לקסיקון.
-export const ENGINE_VERSION = '2026-12-23.34';
+// 2026-12-23.35: הקטלה חלשה/תקטולה/קטלה נקבה בהסקה מורפולוגית,
+// הסקה גם על צורת יחיד של רבים, מגן חיתוץ ה־ידיעה על שם־פעולה
+// ה...ה בחילוץ; סט V טרי (שמות משימה/מנהלה טבעיים) במגה, בלי
+// תוספת לקסיקון.
+export const ENGINE_VERSION = '2026-12-23.35';
 
 // חתימת מקורות המנוע (orchestrator/theAuthor/candidateDiversity/
 // userImageRepository/seed/rejectedImages). שער מבני
 // (tests/tester-structural.mjs, רץ ב-prebuild) מחשב hash מהקבצים
 // ונכשל אם השתנו בלי bump של ENGINE_VERSION + עדכון החתימה כאן.
-export const ENGINE_SOURCE_HASH = 'bc89402f1d543fa2ebe663e8763d75e23f6f352736066d7a03f25e152a6eeac9';
+export const ENGINE_SOURCE_HASH = 'dd9257c8f49dc7cb20cf01754d03fa6f718e5d07fc1ffc5745a1bbe98550a5b3';
 
 // גרסת מוצר אחת לכל התצוגות (כותרת, תחתית, מסכים) — לא מספרים קשיחים מפוזרים.
 export const APP_VERSION = '7.0';
