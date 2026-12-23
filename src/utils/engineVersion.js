@@ -116,13 +116,17 @@
 // הסקה גם על צורת יחיד של רבים, מגן חיתוץ ה־ידיעה על שם־פעולה
 // ה...ה בחילוץ; סט V טרי (שמות משימה/מנהלה טבעיים) במגה, בלי
 // תוספת לקסיקון.
-export const ENGINE_VERSION = '2026-12-23.35';
+// 2026-12-23.36: נרדפת אינה חוסמת הסקה מורפולוגית (עייפות/חולשה/
+// עונש נפלו ליתד בגלל נרדפות בלי ענפים) + משקלים חסרים בהסקה:
+// קטולה CוCCה, קטילה חלשה, פיעול מרובע, ־ורת, הקטל, נקטל, ־י
+// יחסי ארוך; סט W טרי במגה, בלי תוספת לקסיקון.
+export const ENGINE_VERSION = '2026-12-23.36';
 
 // חתימת מקורות המנוע (orchestrator/theAuthor/candidateDiversity/
 // userImageRepository/seed/rejectedImages). שער מבני
 // (tests/tester-structural.mjs, רץ ב-prebuild) מחשב hash מהקבצים
 // ונכשל אם השתנו בלי bump של ENGINE_VERSION + עדכון החתימה כאן.
-export const ENGINE_SOURCE_HASH = 'dd9257c8f49dc7cb20cf01754d03fa6f718e5d07fc1ffc5745a1bbe98550a5b3';
+export const ENGINE_SOURCE_HASH = '1b08ca3d1541d51d672e343bbaa4915c8436b3b0f396183fc1bc70b06e837c93';
 
 // גרסת מוצר אחת לכל התצוגות (כותרת, תחתית, מסכים) — לא מספרים קשיחים מפוזרים.
 export const APP_VERSION = '7.0';
