@@ -1082,7 +1082,7 @@ function notifyStatusListeners() {
 function normalizeHebrewLetters(str) {
   if (!str) return '';
   return str
-    .replace(/[״"'`()\[\]{}.,:;!?\-–—\/\\]+/g, '')
+    .replace(/[״׳’"'`()\[\]{}.,:;!?\-–—\/\\]+/g, '')
     .replace(/ם/g, 'מ')
     .replace(/ן/g, 'נ')
     .replace(/ץ/g, 'צ')
@@ -1656,7 +1656,7 @@ function explanationMentionsTerm(expl, term) {
   // כותרת: החזרת true כאן פסלה כל יתד והשאירה את הפריט בלי עוגן
   // בכלל (mega O: של missing 14/15). false => משפט־סימן נקשר ויתד מותר.
   if (!words.length) return false;
-  const toks = String(expl || '').split(/[^א-תa-zA-Z0-9]+/).filter(Boolean)
+  const toks = String(expl || '').replace(/['׳’]/g, '').split(/[^א-תa-zA-Z0-9]+/).filter(Boolean)
     .map(t => normalizeHebrewLetters(t.toLowerCase()));
   return words.every(w => {
     const wf = explTokenForms(normalizeHebrewLetters(w.toLowerCase()));
@@ -1785,7 +1785,7 @@ const PHONETIC_MIN_SIM = 0.66;
 // כשמה שנשאר פותח באות־תנועה (הומר אינו ומר).
 function phoneticEntryWords(text) {
   const out = [];
-  for (const tok of String(text || '').toLowerCase().split(/[^א-ת]+/).filter(Boolean)) {
+  for (const tok of String(text || '').toLowerCase().replace(/['׳’]/g, '').split(/[^א-ת]+/).filter(Boolean)) {
     if (tok.length >= 3 && !PHONETIC_GENERIC.has(tok) && !HEBREW_STOP_WORDS.has(normalizeHebrewLetters(tok))) {
       out.push([tok, tok]);
     }
@@ -2018,7 +2018,7 @@ function preparedItemFields(item) {
   // הגשר החזק ביותר, אבל סריקת כל הטקסטים לכל מועמד האטה פי 3.
   const explTokenSet = new Set();
   for (const text of Object.values(item.contextExplanations || {})) {
-    for (const tok of String(text).split(/[^א-תa-zA-Z0-9]+/).filter(Boolean)) {
+    for (const tok of String(text).replace(/['׳’]/g, '').split(/[^א-תa-zA-Z0-9]+/).filter(Boolean)) {
       const t = tok.toLowerCase();
       explTokenSet.add(t);
       if (/^[והבלמשכ]/.test(t) && t.length > 3) explTokenSet.add(t.slice(1));
@@ -2823,7 +2823,7 @@ export function findBestUserImagesForTask(taskText = '', limit = 5, options = {}
               || isRejectedImageUrl(item.imageUrl)) continue;
           const prepared = preparedItemFields(item);
           // עוגן שכותרתו/ענפו הוא הפריט עצמו הוא מילולי/סמנטי, לא משחק־מילים.
-          if (prepared.title === target || prepared.title.split(/[^א-ת]+/).includes(target)
+          if (prepared.title === target || prepared.title.replace(/['׳’]/g, '').split(/[^א-ת]+/).includes(target.replace(/['׳’]/g, ''))
               || prepared.keywordSet.has(target)) continue;
           const existing = scoredByItem.get(item);
           if (existing && !existing.sceneSign) continue; // גשר אמיתי כבר נבחר לעוגן הזה

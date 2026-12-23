@@ -210,13 +210,16 @@
 // bindTerm; וזהות מילולית בקצה־תחילית דורשת אותיות־תחילית עבריות
 // (סמבו/מבו הוא חרוז, לא זהות). סט AQ טרי: איפה 33/33 חלש,
 // literal סמבו 15/2000.
-export const ENGINE_VERSION = '2026-12-23.56';
+// 2026-12-23.57: גרש הוא תוך־מילי במילות־שאלה (ג'מבו/ויג'נר/ליצ'י) —
+// הטוקנייזרים מסירים אותו במקום לפצל עליו (מבו/ויג/נר היו שברים,
+// לא מילים). סט AR טרי: extraction/reveals 97.7% כולם גרש.
+export const ENGINE_VERSION = '2026-12-23.57';
 
 // חתימת מקורות המנוע (orchestrator/theAuthor/candidateDiversity/
 // userImageRepository/seed/rejectedImages). שער מבני
 // (tests/tester-structural.mjs, רץ ב-prebuild) מחשב hash מהקבצים
 // ונכשל אם השתנו בלי bump של ENGINE_VERSION + עדכון החתימה כאן.
-export const ENGINE_SOURCE_HASH = '3fe64470d025a303c0a32f22a10bf1fd17a06ebdb21667f8ed3016bf3de74afb';
+export const ENGINE_SOURCE_HASH = 'fb5497c70eb78a5b21d35d0b4e06dd36e51717d1f078fe359d398de934ffbbc1';
 
 // גרסת מוצר אחת לכל התצוגות (כותרת, תחתית, מסכים) — לא מספרים קשיחים מפוזרים.
 export const APP_VERSION = '7.0';
