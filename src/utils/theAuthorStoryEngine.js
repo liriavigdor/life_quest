@@ -878,6 +878,16 @@ function renderComplements(items) {
 // תבנית פסולה: שרשור מילות יחס ("בצרור ובמשקפי ובטלפון"), חזרת ליד/עם,
 // פועל צריכה עם חפץ ב־ ("שתיתי מים בצרור"), או מושא מיודע בלי "את"
 // אחרי פועל הנחה ("הניחה החוט, המדחן והפופקורן על השעון").
+const INTRANSITIVE_VERB_TOKENS = new Set([
+  'ישבתי','ישב','ישבה','ישבו','עמדתי','עמד','עמדה','עמדו','שכבתי','שכב','שכבה',
+  'נרדמתי','נרדם','נרדמה','נרדמו','הלכתי','הלך','הלכה','רצתי','רץ','רצה',
+  'נסעתי','נסע','נסעה','טסתי','טס','טסה','הפלגתי','הפליג','הפליגה','רכבתי','רכב','רכבה',
+  'נהגתי','נהג','נהגה','שחיתי','שחה','קפצתי','קפץ','רקדתי','רקד','שרתי','שר','שרה',
+  'ניגנתי','ניגן','ניגנה','התקשרתי','התקשר','התקשרה','צפיתי','צפה','צפתה',
+  'הבטתי','הביט','הביטה','אחזתי','אחז','אחזה','שילמתי','שילם','שילמה',
+  'שיחקתי','שיחק','שיחקה','טיפסתי','טיפס','נשענתי','נשען','נכנסתי','נכנס','נכנסה',
+  'ביקרתי','ביקר','ביקרה','נרטבתי','נרטב','נרטבה','צחקתי','צחק','בכיתי','בכה',
+]);
 export function hasInvalidStoryPattern(story = '') {
   const text = String(story || '');
   // שרשור = שני משלימי ב/ל מתואמים באותו משפט ("ובמשקפי ובטלפון").
@@ -898,6 +908,12 @@ export function hasInvalidStoryPattern(story = '') {
     for (const part of clauses) {
       if (part.filter(t => t === 'ליד').length > 1) return true;
       if (part.filter(t => t === 'עם').length > 1) return true;
+      // שני מושאי־את בפסוקית אחת ("הרימו את הרוכסן את הנחש") או
+      // את אחרי פועל עומד/משלים־יחס ("ישבתי על הספה את הצידנית",
+      // "שיחקתי בכדור את הלוח") — תחביר שבור, גם מסיפור Gemini.
+      const etCount = part.filter(t => t === 'את').length;
+      if (etCount >= 2) return true;
+      if (etCount === 1 && part.some(t => INTRANSITIVE_VERB_TOKENS.has(t.replace(/^ו/, '')))) return true;
     }
     // מושא מיודע בלי "את": פועל הנחה + שם מיודע, או רשימה שבה
     // פריט מתואם מיודע בלי "את" שולטת לפניה ("הנחתי שימורים והמקרן").
@@ -960,6 +976,9 @@ for (const [, first, sing, plural] of CLAUSE_HINTS) {
  'ענדתי','ענד','ענדה','ענדו','התנגבתי','התנגב','התנגבה','תייקתי','תייק','תייקה','שמעתי','שמע','שמעה',
  'ניהלתי','ניהל','ניהלה','יצאתי','יצא','יצאה','יצאו','הרחתי','הריח','הריחה','השקיתי','השקה','השקתה','השקו',
  'הרמתי','הרים','הרימה','הרימו','הזזתי','הזיז','הזיזה','הזיזו','סובבתי','סובב','סובבה','סובבו','דחפתי','דחף','דחפה','דחפו','צעקתי','צעק','צעקה','צעקו',
+ 'ישבתי','ישב','ישבה','ישבו','שכבתי','שכב','שכבה','נרדמתי','נרדם','נרדמה','נרדמו',
+ 'שחיתי','שחה','קפצתי','קפץ','רקדתי','רקד','שרתי','שר','שרה','הבטתי','הביט','הביטה',
+ 'אחזתי','אחז','אחזה','שילמתי','שילם','שילמה','טיפסתי','טיפס','נרטבתי','נרטב','נרטבה',
 ].forEach(v => VERB_TOKENS.add(v));
 function isVerbToken(token) {
   const t = String(token || '').replace(/[.,!?;:()"]/g, '');
@@ -1596,7 +1615,12 @@ function frameSpec(node, mode) {
   if (implied && role === 'object') {
     const verb = impliedVerbPhrase(node, mode);
     return { node, verb, phrase: verb, named: null,
-      allowObject: !/מקרן|מיקרופון|גיטרה|פסנתר|כינור|חליל/.test(normalizeConstructLabel(label)),
+      // מושא־את נוסף רק אחרי פועל מרומז טרנזיטיבי חשוף (פתחתי/צילמתי/
+      // גזרתי את X). פועל עם משלים משלו (צפיתי בסרט, ניקיתי שיניים,
+      // התקשרתי ל־, רכבתי, נרטבתי, שרתי, ניגנתי) כבר סגור תחבירית —
+      // "ניקיתי שיניים את המתג" הוא כשל מדוד בבאלק 2026-12-23.
+      allowObject: !verb.includes(' ')
+        && !/^(התקשר|צלצל|שר|שרה|ניגנ|רכב|נרטב)/.test(verb),
       objectPrep: /טלפון|סמארטפון/.test(label) ? 'ל' : '', strength: 5, penalty: 0 };
   }
   if (role === 'vehicle' || node.mount) {
@@ -1620,7 +1644,7 @@ function frameSpec(node, mode) {
     const spec = primaryVerb(node, mode);
     return { node, verb: spec.verb, named: node,
       phrase: `${spec.verb} ${node.min}`,
-      allowObject: false, strength: 4, penalty: 0 };
+      allowObject: false, directObject: true, strength: 4, penalty: 0 };
   }
   if (role === 'wearable') {
     const spec = primaryVerb(node, mode);
@@ -1632,8 +1656,10 @@ function frameSpec(node, mode) {
     const verb = verbOf(hint);
     return { node, verb, named: node,
       phrase: `${verb} ${renderPrep(hint.prep, node.min)}`,
-      allowObject: (hint.prep === 'ב' && ALLOW_OBJECT_VERBS.has(verb))
-        || hint.prep === 'על' || hint.prep === 'ל',
+      // רק פועל־כלי ב־ שולט במושא שני (גיהצתי במגהץ את החולצה).
+      // רמז על/ל כבר ממקם את העוגן הנקוב; את נוסף שובר את הפסוקית.
+      allowObject: hint.prep === 'ב' && ALLOW_OBJECT_VERBS.has(verb),
+      directObject: hint.prep === '' || hint.prep === 'את',
       strength: 4, penalty: 0 };
   }
   if (role === 'event') {
@@ -1652,7 +1678,7 @@ function frameSpec(node, mode) {
     const spec = primaryVerb(node, mode);
     return { node, verb: spec.verb, named: node,
       phrase: `${spec.verb} ${renderPrep(spec.prep, node.min)}`,
-      allowObject: false, strength: 2, penalty: 1 };
+      allowObject: false, directObject: true, strength: 2, penalty: 1 };
   }
   if (role === 'object') {
     // פועל סמנטי לפי מחלקת העוגן; "שיחקתי" רק למשחק אמיתי.
@@ -1660,7 +1686,14 @@ function frameSpec(node, mode) {
     const verb = verbOf(sem.forms);
     return { node, verb, named: node,
       phrase: `${verb} ${renderPrep(sem.prep, node.min)}`,
-      allowObject: sem.allowObject, strength: sem.strength, penalty: sem.penalty,
+      // העוגן הנקוב הוא כבר המושא (הרמתי את X / פתחתי מקרר) או
+      // משלים יחס (ישבתי על הספה, שיחקתי בכדור, הבטתי במראה) —
+      // מושא־את שני באותה פסוקית תמיד שבור ("הרימו את הרוכסן את
+      // הנחש", "ישבתי על הספה את הצידנית"; באלק 2026-12-23:
+      // double-את ב־6.5–18% מהסיפורים בכל סט). עוגן נוסף נכנס
+      // כמלווה/במה/תואר או בפעולה שנייה, לא כמושא שני.
+      allowObject: false, directObject: sem.prep === '' || sem.prep === 'את',
+      strength: sem.strength, penalty: sem.penalty,
       playable: sem.playable };
   }
   return null;
@@ -1719,15 +1752,26 @@ function slotOptions(node, frame, usedSlots) {
   if (professionForm(label) && !usedSlots.has('object')) {
     options.push({ kind: 'profession', node, penalty: 0 });
   }
-  if (!usedSlots.has('object') && (frame.allowObject || frame.strength <= 3)
+  if (!usedSlots.has('object') && frame.allowObject
     && ['object', 'food', 'drink', 'animal', 'actor'].includes(role)
     && !CONTAINER_REGEX.test(label)) {
     const stageLike = FIXED_OBJECT_REGEX.test(label)
       || /^(לוח|שולחן|כיסא|מיטה|מדף|קולב|מצנם|מדפסת|מקרר|תנור|פסנתר|ארון)(\s|$)/.test(label);
     options.push({ kind: 'object', node,
-      penalty: (frame.allowObject ? 0 : 2) + (role === 'actor' ? 1 : 0) + (stageLike ? 2 : 0)
+      penalty: (role === 'actor' ? 1 : 0) + (stageLike ? 2 : 0)
         + verbObjectPenalty(frame, node)
         + (frame.objectPrep === 'ל' && !['actor', 'animal'].includes(role) ? 4 : 0) });
+  }
+  // מושא מתואם תחת אותו פועל: "הרמתי את הרוכסן והנחש" — מילה אחת,
+  // תחביר תקין, ודחיסה בלי את שני. זה המחליף של משבצת המושא־את
+  // השבורה; בלי זה הסיפור נדחק לפעולה שנייה וחורג מהתקציב.
+  if (!usedSlots.has('coobject') && frame.directObject
+    && ['object', 'food', 'drink', 'animal', 'actor'].includes(role)
+    && !CONTAINER_REGEX.test(label)) {
+    const stageLike = FIXED_OBJECT_REGEX.test(label)
+      || /^(לוח|שולחן|כיסא|מיטה|מדף|קולב|מצנם|מדפסת|מקרר|תנור|פסנתר|ארון)(\s|$)/.test(label);
+    options.push({ kind: 'coobject', node,
+      penalty: 1 + (stageLike ? 2 : 0) + verbObjectPenalty(frame, node) / 2 });
   }
   if (!usedSlots.has('accompaniment')
     && ['animal', 'actor', 'food', 'drink', 'object', 'vehicle'].includes(role)
@@ -1736,12 +1780,17 @@ function slotOptions(node, frame, usedSlots) {
       penalty: ['animal', 'actor'].includes(role) ? 1 : 3 });
   }
   if (!usedSlots.has('location')
+    // לא מערימים על־על: "ישבתי על הספה על לוח המחיק" שבור; במה
+    // שנייה ב־ב/ליד אחרי על תקינה (ישבתי על הספה בבית).
+    && !(/ על /.test(frame.phrase) && !CONTAINER_REGEX.test(label)
+      && !FIXED_OBJECT_REGEX.test(label)
+      && !['location', 'place', 'event', 'instrument'].includes(role))
     && (CONTAINER_REGEX.test(label) || FIXED_OBJECT_REGEX.test(label)
       || ['location', 'place', 'event', 'instrument', 'vehicle'].includes(role)
       || /^(שולחן|כיסא|ספסל|מיטה|מדף|מזרן|לוח|מצנם|טוסטר|מדפסת|מקרר|תנור|מיקרוגל|פסנתר|מגלשה|סולם|ארון|קולב|שעון|ספר|מחברת|צמיג|אמבטיה|כיור|קומקום|בקבוק|כוס|ספל|פחית)(\s|$)/.test(label))) {
     options.push({ kind: 'location', node, penalty: 0 });
   }
-  if (!usedSlots.has('source')
+  if (!usedSlots.has('source') && !frame.objectAfterSource
     && /^(אכלתי|אכל|אכלה|אכלו|שתיתי|שתה|שתתה|שתו|הוצאתי|הוציא|הוציאה|הוציאו|ניקיתי|ניקה|ניקתה|שטפתי|שטף|שטפה)$/.test(frame.verb.replace(/^ו/, ''))
     && (CONTAINER_REGEX.test(label) || role === 'food')) {
     options.push({ kind: 'source', node, penalty: 1 });
@@ -1769,6 +1818,9 @@ function renderSlot(slot, frame, objectForm) {
       return objectForm === 'definite'
         ? `את ${definite(node.min)}` : node.min;
     }
+    case 'coobject':
+      return frame.phrase.includes(' את ')
+        ? `ו${definite(node.min)}` : `ו${node.min}`;
     case 'profession':
       return frame.objectPrep === 'ל' || slot.asObject
         ? `ל${professionPhrase(node)}` : `עם ${professionPhrase(node)}`;

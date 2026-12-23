@@ -116,6 +116,21 @@ const NOUNS_G = [
   ['סבון ידיים','ידיים'],['נייר מגבת','מגבת'],['שקית ניילון','ניילון'],['קופסת נעליים','נעליים'],['תיק איפור','איפור'],['מברשת איפור','איפור'],['ספוגית איפור','איפור'],['לק גל','לק'],['מסיר לק','לק'],['פצירת ציפורניים','ציפורניים'],
 ];
 
+// Set H: fresh held-out vocab authored 2026-12-23 01:46 loop, before any
+// fix this run, never fitted. Story-grammar batch must not fit H nouns.
+const NOUNS_H = [
+  ['טרמפולינה'],['נדנדה'],['מגלשה'],['קרוסלה'],['דוכן'],['קרקס'],['ליצן'],['קוסם'],['הליום'],['זיקוקים'],
+  ['חצוצרה'],['סקסופון'],['קלרינט'],['נבל'],['מפוחית'],['אקורדיון'],['קסילופון'],['פעמונים'],['תוף מרים'],['בנגו'],
+  ['אבטחה'],['תנועה'],['אינטרקום'],['שער'],['מחסום'],['רמזור'],['חציה'],['כיכר'],['מדרכה'],['גשר'],
+  ['משלוח'],['מעקב'],['אריזה'],['קרטון'],['פצפצים'],['שליחות'],['תיבת דואר'],['חבילה'],['גלויה'],['מזכרת'],
+  ['עובד'],['תלוש'],['השתלמות'],['פנסיה'],['הכנסה'],['החזר'],['הלוואה'],['משכנתא'],['חיסכון'],['תקציב משפחתי'],
+  ['חנוכייה'],['סביבון'],['מגילה'],['מנות'],['לולב'],['אתרוג'],['סוכה'],['הגדה'],['שופר'],['סוכות'],
+  ['מחזור'],['פלסטיק'],['במבוק'],['גירוד'],['מתגבש'],['פעמון'],['גלובוס'],['דגל'],['מטבע'],['שטר'],
+  ['קסדת אופניים'],['מנעול אופניים'],['פנס אופניים'],['משאבת אופניים'],['מושב אופניים'],['צמיג אופניים'],['שרשרת אופניים'],['פעמון אופניים'],['סל אופניים'],['תיק אופניים'],
+  ['ציפורים'],['חטיפי כלב'],['מיטת כלב'],['מתקן גירוד'],['אוכל לחתול'],['צעצוע לכלב'],['שמפו לכלב'],['ארגז חול'],['רצועת חתול'],['כלוב ציפורים'],
+  ['מפת עולם'],['מדריך טיולים'],['מטבע זר'],['ארנק מטבעות'],['בול דואר'],['כוס רב פעמית'],['קש מתכת'],['סבון מוצק'],['שקית רב פעמית'],['פח מחזור'],
+];
+
 const VERBS = ['לקנות','להזמין','להביא','לסדר','לבדוק','להכין','לשלוח','להחזיר','לתקן','לנקות','לרשום','לזכור'];
 const PEOPLE = ['לאמא','לאבא','לדנה','ליוסי','למפקד','לשכן','לחבר','לאחות','לסבתא','למנהל'];
 const TIMES = ['מחר','היום בערב','ביום שישי','בבוקר','אחרי העבודה','בשבוע הבא','לפני החג','בצהריים'];
@@ -180,7 +195,7 @@ async function runSet(name, nouns, lists, seed, examples) {
     explPresent: 0, explReveals: 0, imgOk: 0, collisions: 0, adjFam: 0,
     storyEmpty: 0, storyEnum: 0, storyOver: 0, storyBroken: 0, storyAnchorsOk: 0,
     storyWords: 0, storyTrans: 0, storyInversions: 0, lists: 0, storyLists: 0, peg: 0,
-    storyPlay: 0, storyPlayRepeat: 0, storyVerbRepeat: 0, pegTitles: new Set() };
+    storyPlay: 0, storyPlayRepeat: 0, storyVerbRepeat: 0, storyDoubleEt: 0, storyIntransEt: 0, pegTitles: new Set() };
   const fails = { extract: [], missing: [], weak: [], literal: [], noExpl: [], story: [] };
   const nounStats = new Map();
   const bump = (noun, key) => { const s = nounStats.get(noun) || { total: 0, missing: 0, weak: 0, noExpl: 0 }; s[key]++; nounStats.set(noun, s); };
@@ -237,6 +252,15 @@ async function runSet(name, nouns, lists, seed, examples) {
         const verbToks = toks.filter(t => /^ו?[א-ת]+(תי|תה|ו)$/.test(t) && t.length >= 4)
           .map(t => t.replace(/^ו/, '').replace(/(תי|תה|ו)$/, ''));
         if (new Set(verbToks).size < verbToks.length) m.storyVerbRepeat++;
+        { const etIdx = toks.map((t, i) => t === 'את' ? i : -1).filter(i => i >= 0);
+          const clauseDouble = etIdx.some((ei, k) => k > 0
+            && !toks.slice(etIdx[k - 1] + 1, ei).some(t => /^ו?\S+(תי|תה|ו)$/.test(t) && t.length >= 4));
+          if (clauseDouble) { m.storyDoubleEt++; if (fails.story.length < examples) fails.story.push(`DOUBLE-ET [${labels.join('|')}] "${story}"`); } }
+        { const intrans = new Set(['ישבתי','עמדתי','שכבתי','נרדמתי','הלכתי','רצתי','נסעתי','טסתי','הפלגתי','רכבתי','נהגתי','שחיתי','קפצתי','רקדתי','שרתי','ניגנתי','התקשרתי','צפיתי','הבטתי','אחזתי','שילמתי','שיחקתי','טיפסתי','נשענתי','נכנסתי','ביקרתי','נרטבתי']);
+          const vi = toks.findIndex(t => intrans.has(t.replace(/^ו/, '')));
+          const ei = vi >= 0 ? toks.indexOf('את', vi) : -1;
+          const verbBetween = ei > vi && toks.slice(vi + 1, ei).some(t => /^ו.+תי$/.test(t));
+          if (ei > vi && !verbBetween) { m.storyIntransEt++; if (fails.story.length < examples) fails.story.push(`INTRANS-ET [${labels.join('|')}] "${story}"`); } }
         const pos = labels.map(l => { const t = l.split(' ')[0]; const idx = story.indexOf(t.replace(/^ה/, '')); return idx; });
         for (let i = 0; i < 5; i++) for (let j = i + 1; j < 5; j++) if (pos[i] >= 0 && pos[j] >= 0 && pos[i] > pos[j]) m.storyInversions++;
       }
@@ -251,6 +275,7 @@ async function runSet(name, nouns, lists, seed, examples) {
   console.log(`explanation present: ${pc(m.explPresent, m.chosen)}  reveals branch: ${pc(m.explReveals, m.chosen)}`);
   console.log(`image file ok:       ${pc(m.imgOk, m.chosen)}`);
   console.log(`collisions: ${m.collisions} lists  adjacent silhouette: ${m.adjFam}`);
+  console.log(`story grammar: double-את ${m.storyDoubleEt} intransitive-את ${m.storyIntransEt} (of ${m.storyLists})`);
   console.log(`story template: שיחק* ${m.storyPlay} play-repeat ${m.storyPlayRepeat} verb-repeat ${m.storyVerbRepeat} (of ${m.storyLists})`);
   console.log(`story: empty ${m.storyEmpty} enum ${m.storyEnum} over-budget ${m.storyOver} broken ${m.storyBroken} anchors-ok ${pc(m.storyAnchorsOk, m.storyLists)} avgWords ${(m.storyWords / Math.max(1,m.storyLists)).toFixed(2)} trans/list ${(m.storyTrans / Math.max(1,m.storyLists)).toFixed(2)} inversions/list ${(m.storyInversions / Math.max(1,m.storyLists)).toFixed(2)} (full lists ${m.storyLists}/${m.lists})`);
   const worst = [...nounStats.entries()].filter(([,s]) => s.missing + s.weak > 0)
@@ -265,10 +290,11 @@ const lists = Number((process.argv.find(a => a.startsWith('--lists=')) || '--lis
 const set = (process.argv.find(a => a.startsWith('--set=')) || '--set=both').split('=')[1];
 const examples = Number((process.argv.find(a => a.startsWith('--examples=')) || '--examples=15').split('=')[1]);
 if (set === 'D') await runSet('D (fresh held-out vocab)', NOUNS_D, lists, 42424242, examples);
-else if (set !== 'B' && set !== 'C' && set !== 'E' && set !== 'F' && set !== 'G') await runSet('A (tuning vocab)', NOUNS_A, lists, 20261222, examples);
-if (set !== 'A' && set !== 'C' && set !== 'D' && set !== 'E' && set !== 'F' && set !== 'G') await runSet('B (held-out vocab)', NOUNS_B, lists, 987654321, examples);
+else if (set !== 'B' && set !== 'C' && set !== 'E' && set !== 'F' && set !== 'G' && set !== 'H') await runSet('A (tuning vocab)', NOUNS_A, lists, 20261222, examples);
+if (set !== 'A' && set !== 'C' && set !== 'D' && set !== 'E' && set !== 'F' && set !== 'G' && set !== 'H') await runSet('B (held-out vocab)', NOUNS_B, lists, 987654321, examples);
 if (set === 'C' || set === 'both') await runSet('C (fresh held-out vocab)', NOUNS_C, lists, 555777999, examples);
 if (set === 'both') await runSet('D (fresh held-out vocab)', NOUNS_D, lists, 42424242, examples);
 if (set === 'E' || set === 'both') await runSet('E (fresh held-out vocab 2026-12-23)', NOUNS_E, lists, 135792468, examples);
 if (set === 'F' || set === 'both') await runSet('F (fresh held-out vocab 2026-12-23 00:46)', NOUNS_F, lists, 246813579, examples);
 if (set === 'G' || set === 'both') await runSet('G (fresh held-out vocab 2026-12-23 01:16)', NOUNS_G, lists, 112233445, examples);
+if (set === 'H' || set === 'both') await runSet('H (fresh held-out vocab 2026-12-23 01:46)', NOUNS_H, lists, 998877665, examples);

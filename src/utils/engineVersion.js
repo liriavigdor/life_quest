@@ -59,13 +59,16 @@
 // 2026-12-23.19: חילוץ צירוף כללי לפי מבנה (לא רשימת ראשים מכווננת),
 // חיתוך פריט שני מחובר ב־ו, נמען־אדם בלבד נאכל, יחידוּת לרבים
 // במפת קטגוריות/ענפים, מחלקות־תחום חדשות, מאגר־יתד מלא במקום 60.
-export const ENGINE_VERSION = '2026-12-23.20';
+// 2026-12-23.21: דקדוק מושא בסיפור — מושא־את שני באותה פסוקית
+// ואת אחרי פועל עומד נסגרו בבנייה ובוולידטור (באלק: double-את
+// 26–73/400 בכל סט), בלי ערימת על־על ובלי מקור כפול; סט H טרי.
+export const ENGINE_VERSION = '2026-12-23.21';
 
 // חתימת מקורות המנוע (orchestrator/theAuthor/candidateDiversity/
 // userImageRepository/seed/rejectedImages). שער מבני
 // (tests/tester-structural.mjs, רץ ב-prebuild) מחשב hash מהקבצים
 // ונכשל אם השתנו בלי bump של ENGINE_VERSION + עדכון החתימה כאן.
-export const ENGINE_SOURCE_HASH = 'aa157b4adb9318ae72987ebcff1e8d038d386c43ce05e6b6f1758130cf3bd853';
+export const ENGINE_SOURCE_HASH = '7f871f2e025b31878660713f2436afbc63ff2a29c3a951c4c825093c5fbe26e0';
 
 // גרסת מוצר אחת לכל התצוגות (כותרת, תחתית, מסכים) — לא מספרים קשיחים מפוזרים.
 export const APP_VERSION = '7.0';
