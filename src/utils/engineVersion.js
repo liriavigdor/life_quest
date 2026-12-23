@@ -235,13 +235,18 @@
 // כל הניסיונות לסיפור ריק אף שרוטציה אחרת תקפה. כל רוטציה x
 // צורת־מושא/בלי־טרנספורמציה באותה בחירת best-valid, מקוריים
 // ראשונים. סט AW טרי, בלי תוספת לקסיקון.
-export const ENGINE_VERSION = '2026-12-23.62';
+// 2026-12-24.63: ביצועי מלחין הסצנות — branch-and-bound מדויק
+// בחיפוש השיבוץ (חסם תחתון על הציון: קנסי־מינימום לעוגן נותר +
+// קבועי־מסגרת + מינימום־מילים) ו-memoization לפונקציות־תווית
+// טהורות. סיפור ממוצע ~300ms -> ~27ms במדגם 200 כותרות־מאגר,
+// פלט זהה 200/200. סט AX טרי במגה, בלי תוספת לקסיקון.
+export const ENGINE_VERSION = '2026-12-24.63';
 
 // חתימת מקורות המנוע (orchestrator/theAuthor/candidateDiversity/
 // userImageRepository/seed/rejectedImages). שער מבני
 // (tests/tester-structural.mjs, רץ ב-prebuild) מחשב hash מהקבצים
 // ונכשל אם השתנו בלי bump של ENGINE_VERSION + עדכון החתימה כאן.
-export const ENGINE_SOURCE_HASH = '027f95e47984f4264ffbf2c1bac6131c8a6a5803a7aa37d787c4a499d442b04e';
+export const ENGINE_SOURCE_HASH = '4c6745156a6faa729cdecb35150377a6d99d49f23eb38ff6d81c4b7fee91ef95';
 
 // גרסת מוצר אחת לכל התצוגות (כותרת, תחתית, מסכים) — לא מספרים קשיחים מפוזרים.
 export const APP_VERSION = '7.0';

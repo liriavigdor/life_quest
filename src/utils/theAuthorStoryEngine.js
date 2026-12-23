@@ -36,6 +36,23 @@
 
 import { getGeminiApiKey } from './geminiLiveEngine.js';
 
+// Memoization לפונקציות־תווית טהורות (2026-12-24, סט AX): המלחין
+// קורא לאותן תוויות אלפי פעמים בחיפוש השיבוץ x גריד הרוטציות
+// (פרופיל CPU: transformAdjective/normalize/definite/countStoryWords
+// ~25% מהזמן, סיפור ממוצע ~300ms). הפונקציות טהורות בתווית, אז
+// המטמון שומר־פלט בדיוק; חסום כדי לא לגדול בלי גבול במושב ארוך.
+function memoizeLabel(fn) {
+  const cache = new Map();
+  return (label) => {
+    const key = String(label ?? '');
+    if (cache.has(key)) return cache.get(key);
+    const value = fn(label);
+    if (cache.size > 4000) cache.clear();
+    cache.set(key, value);
+    return value;
+  };
+}
+
 // ============================================================================
 // תקציב מילים קשיח
 // ============================================================================
@@ -53,10 +70,11 @@ export const STORY_BUDGET = {
 // מחרוזות שאסור שיופיעו בסיפור: שרידי מנוע התחנות הישן והסבר שזור.
 export const FORBIDDEN_STORY_STRINGS = ['ומיד נזכרת', 'הסימן החזותי', 'רואים אותו', 'המסע מתחיל ב'];
 
-export function countStoryWords(text = '') {
+const countStoryWordsUncached = (text = '') => {
   const clean = String(text || '').trim();
   return clean ? clean.split(/\s+/).length : 0;
-}
+};
+export const countStoryWords = memoizeLabel(countStoryWordsUncached);
 
 // גדלי הצ'אנקים (מספר עוגנים לסצנה) לרשימה באורך n.
 export function storyChunkSizes(n = 0) {
@@ -237,7 +255,7 @@ const CONSTRUCT_ABSOLUTE = {
 // צורת נסמך בתחילת שם עוגן ("מצלמת אבטחה", "מזוודת טרולי") שוברת
 // התאמת פועל/תפקיד אם לא מנרמלים: מצלמת לא מכילה "מצלמה".
 const CONSTRUCT_KEEP = new Set(['בית','שירות','אמת','דלת','עת','מות','אחות','בת','שבת','רשת','קשת','עצמות','גולגולת']);
-export function normalizeConstructLabel(label = '') {
+function normalizeConstructLabelUncached(label = '') {
   const words = String(label || '').trim().split(/\s+/).filter(Boolean);
   if (!words.length) return '';
   if (CONSTRUCT_ABSOLUTE[words[0]]) words[0] = CONSTRUCT_ABSOLUTE[words[0]];
@@ -250,6 +268,7 @@ export function normalizeConstructLabel(label = '') {
   }
   return words.join(' ');
 }
+export const normalizeConstructLabel = memoizeLabel(normalizeConstructLabelUncached);
 
 function classifyLabel(label = '', category = '') {
   label = normalizeConstructLabel(label);
@@ -534,7 +553,7 @@ const LABEL_ADJECTIVES = {
   'קפוא': ['קפוא', 'קפואה'], 'מושלג': ['מושלג', 'מושלגת'],
   'מעונן': ['מעונן', 'מעוננת'], 'גשום': ['גשום', 'גשומה'],
 };
-function transformAdjective(label) {
+function transformAdjectiveUncached(label) {
   label = normalizeConstructLabel(label);
   for (const [test, masc, fem] of TRANSFORM_ADJECTIVES) {
     if (test.test(label)) return { masc, fem };
@@ -550,14 +569,14 @@ function transformAdjective(label) {
   }
   return null;
 }
-function professionForm(label) {
+function professionFormUncached(label) {
   label = normalizeConstructLabel(label);
   for (const [test, form] of PROFESSION_FORMS) {
     if (test.test(label)) return form;
   }
   return null;
 }
-function impliedVerb(label) {
+function impliedVerbUncached(label) {
   label = normalizeConstructLabel(label);
   for (const [test, first, sing, fem, plural, tokens] of IMPLIED_VERBS) {
     if (test.test(label)) return { first, sing, fem, plural, tokens };
@@ -565,10 +584,14 @@ function impliedVerb(label) {
   return null;
 }
 const FEMININE_NOUNS = /^(רחפת|ספינה|אונייה|אוניה|מכונית|מיטה|אמבטיה|מגלשה|חולצה|שמלה|פרה|ג'ירפה|יונה|תרנגולת|חיפושית|צפרדע|עיר|ארץ|שמש|רוח|אש|יד|רגל|עין|דלת|חלון|כוס|צלחת|קופסה|שקית|מזוודה|תיקייה|מעטפה|מחברת|מנורה|מצלמה|תעודה|עוגה|גלידה|גבינה|ביצה|חמנייה|מטרייה|גיטרה|רכבת|משאית|מונית|כרכרה|סירה|גונדולה|צוללת|חללית|תמונה|מפה|ספה|כורסה|טירה|גינה|בריכה|מאפייה|מסעדה|מרפאה|מספרה|תחנה|חנות|מערה|מנהרה|גבעה|חומה|פירמידה|בובה|טבעת|שרשרת|מדליה|עניבה|מגבת|כרית|שמיכה)$/;
-function isFeminineDisplay(display) {
+function isFeminineDisplayUncached(display) {
   const head = String(display || '').split(/\s+/)[0];
   return FEMININE_NOUNS.test(head) || /(ה|ת)$/.test(head);
 }
+const transformAdjective = memoizeLabel(transformAdjectiveUncached);
+const professionForm = memoizeLabel(professionFormUncached);
+const impliedVerb = memoizeLabel(impliedVerbUncached);
+const isFeminineDisplay = memoizeLabel(isFeminineDisplayUncached);
 // "הרחפת המכופתרת" / "דקל משומר": המארח מקבל את העוגן השני כתואר.
 function transformedHost(host, modifier, definiteHost = true) {
   const adj = transformAdjective(modifier.label);
@@ -792,7 +815,7 @@ const INFINITIVE_NOUNS = {
 // שם פרטי דו-מילי לא מתיידע כלל: ביג בן, לא "ביג הבן" ולא "הביג"
 // (נתפס בבדיקת דפדפן חיה 2026-12-22: הסיפור חתך ל"הביג").
 const PROPER_NAME_COMPOUNDS = new Set(['ביג בן']);
-function definite(display) {
+function definiteUncached(display) {
   if (!display || display.startsWith('ה') || /['׳]/.test(display)) return display;
   if (PROPER_NAME_COMPOUNDS.has(display)) return display;
   if (INFINITIVE_NOUNS[display]) return `ה${INFINITIVE_NOUNS[display]}`;
@@ -815,6 +838,7 @@ function definite(display) {
   // המחדל שם+שם: היידוע על השם השני.
   return `${first} ה${second}${tail}`;
 }
+const definite = memoizeLabel(definiteUncached);
 
 // חיבור מילת יחס לעוגן: ב/ל נצמדות (בפרארי, בים, לישיבה),
 // עם/על/ליד עומדות לפני שם מיודע (עם התיק, ליד הפסנתר).
@@ -1988,13 +2012,41 @@ function buildComposedSceneUncached(nodes, objectForm = 'definite', ceilingOverr
 
   let best = null;
   let searchBudget = 60000;
+  const subjectWords = subjects.length
+    ? countStoryWords(subjects.map(n => n.display).join(' ')) : 0;
   for (const frames of frameSets) {
     const verbNodes = new Set(frames.map(f => f.node));
     const assignable = rest.filter(n => !verbNodes.has(n));
+    // Branch-and-bound מדויק (2026-12-24, סט AX): החיפוש רינדר כל
+    // עלה בלי חסם תחתון על הציון, וסיפור ממוצע עלה ~300ms. החסם:
+    // קנס־שיבוץ נוכחי + מינימום אפשרי לכל עוגן נותר (בעל־מקצוע -2,
+    // תואר -1, אחרת 0) + קנסי מסגרות/פועל־חוזר/מסגרת־שנייה קבועים
+    // לסט + מינימום מילים (נושאים + ביטויי־מסגרת + מילה לכל משבצת;
+    // טבע מוסיף >=0, היפוכים >=0). ענף שהחסם שלו אינו יכול לשפר
+    // ממש את הטוב־ביותר נגזם בלי לשנות את התוצאה.
+    const verbLemma = (v) => v.replace(/^ו/, '').replace(/(תי|תה|ה|ו)$/, '');
+    const repeatedVerb = frames.length > 1
+      && verbLemma(frames[0].verb) === verbLemma(frames[1].verb) ? 8 : 0;
+    const frameFixed = frames.reduce((sum, f) => sum + f.penalty, 0)
+      + repeatedVerb + (frames.length === 1 ? 0 : 9);
+    const minWords = subjectWords
+      + frames.reduce((sum, f) => sum + countStoryWords(f.phrase), 0)
+      + assignable.length;
+    if (minWords > ceiling) continue;
+    const suffixMin = new Array(assignable.length + 1).fill(0);
+    for (let i = assignable.length - 1; i >= 0; i--) {
+      const label = assignable[i].label;
+      suffixMin[i] = suffixMin[i + 1]
+        + (professionForm(label) ? -2 : transformAdjective(label) ? -1 : 0);
+    }
+    const scoreFloor = frameFixed + minWords * 0.8
+      + Math.max(0, minWords - (ceiling - 1)) * 2;
+    if (best && suffixMin[0] + scoreFloor >= best.score) continue;
     // חיפוש שיבוץ: כל עוגן לתפקיד במסגרת 1/2, תואר או בעל־מקצוע.
     const search = (pos, assignment, used) => {
       if (searchBudget-- <= 0) return;
       if (best && assignment.penalty > best.penalty + 6) return;
+      if (best && assignment.penalty + suffixMin[pos] + scoreFloor >= best.score) return;
       if (pos === assignable.length) {
         const dangling = frames.some((f, fi) => !f.named
           && (/^(שטפתי|שטף|שטפה|קשרתי|קשר|קשרה|תליתי|תלה|תלתה|הדלקתי|הדליק|הדליקה|גזרתי|גזר|גזרה|תיקנתי|תיקן|תיקנה|רידדתי|רידד|רידדה|פתחתי|פתח|פתחה|קראתי|קרא|קראה|הקלדתי|הקליד|הקלידה|כתבתי|כתב|כתבה|ציירתי|צייר|ציירה|דגתי|דג|דגה|בעטתי|בעט|בעטה|התקשרתי|התקשר|התקשרה)$/.test(f.verb)
@@ -2006,14 +2058,9 @@ function buildComposedSceneUncached(nodes, objectForm = 'definite', ceilingOverr
         if (!rendered) return;
         const words = countStoryWords(rendered.text);
         if (words > ceiling) return;
-        // חזרת אותו פועל בשתי המסגרות ("שיחקתי... ושיחקתי...",
-        // "אכלה... ואכלה...") היא תבנית, לא סיטואציה — קנס כבד
-        // שדוחף את החיפוש למסגרת עם פועל אחר.
-        const verbLemma = (v) => v.replace(/^ו/, '').replace(/(תי|תה|ה|ו)$/, '');
-        const repeatedVerb = frames.length > 1
-          && verbLemma(frames[0].verb) === verbLemma(frames[1].verb) ? 8 : 0;
-        const score = assignment.penalty + frames.reduce((s, f) => s + f.penalty, 0)
-          + repeatedVerb
+        // repeatedVerb/frameFixed חושבו פעם אחת לסט־המסגרות למעלה
+        // (חזרת אותו פועל בשתי מסגרות היא תבנית, לא סיטואציה).
+        const score = assignment.penalty + frameFixed
           // היפוך סדר־תחנות הוא הערוץ החלש שנשאר (~0.7-1.0/רשימה
           // במגה AN/K/L): משקל 1.5 הפסיד לשיבוץ־חפצים אבסורדי (~2),
           // אז המלחין סידר מחדש בחופשיות. משקל 2 הופך סדר־תחנות
@@ -2026,8 +2073,9 @@ function buildComposedSceneUncached(nodes, objectForm = 'definite', ceilingOverr
           // המחבר העדיף שתי פעולות. קנס 9 מכייל מול עלות השיבוץ
           // האמיתית (AE טרי דו־פסוקיתי 43.5%->8.0%, K/L/B
           // 34.8/30.0/39.5%->5.5/5.5/2.5%, ריק/חריגה ללא שינוי);
-          // שתי מסגרות נשארות רק כשאחת שבורה/חורגת מהתקרה.
-          + (frames.length === 1 ? 0 : 9);
+          // שתי מסגרות נשארות רק כשאחת שבורה/חורגת מהתקרה
+          // (קנס 9 כבר בתוך frameFixed).
+          ;
         if (!best || score < best.score) {
           best = { score, penalty: assignment.penalty, text: rendered.text };
         }
