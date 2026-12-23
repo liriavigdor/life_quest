@@ -169,13 +169,16 @@
 // עדשת~עדשה, ספר~סופר) בלי משפט־סימן מתרץ, וחיבור־ענף ראשי
 // (וריאנט=פריט) מציין את העוגן כחיבור במקום סימן; morph נשאר
 // סימן חלש. סט AH טרי, בלי תוספת לקסיקון.
-export const ENGINE_VERSION = '2026-12-23.47';
+// 2026-12-23.48: גשר־נתח קצר — נתח־3 במילה בינונית 5-7
+// (נילוס: ניל~נעל, אליגטור: טור~תור, נרקיס: קיס~כיס) כשהוא
+// 40%+ מהמילה ודמיון־נתח >=0.80; סט AI טרי, בלי לקסיקון.
+export const ENGINE_VERSION = '2026-12-23.48';
 
 // חתימת מקורות המנוע (orchestrator/theAuthor/candidateDiversity/
 // userImageRepository/seed/rejectedImages). שער מבני
 // (tests/tester-structural.mjs, רץ ב-prebuild) מחשב hash מהקבצים
 // ונכשל אם השתנו בלי bump של ENGINE_VERSION + עדכון החתימה כאן.
-export const ENGINE_SOURCE_HASH = '34cdab539b6bec75fbfa51fbc6ea64091410b95a9973ea816836fe05cac0ad32';
+export const ENGINE_SOURCE_HASH = '6f4c02fce1d925f62ff9387ddd1b14199e267db34e5ac95ef1e98f4705407920';
 
 // גרסת מוצר אחת לכל התצוגות (כותרת, תחתית, מסכים) — לא מספרים קשיחים מפוזרים.
 export const APP_VERSION = '7.0';

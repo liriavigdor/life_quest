@@ -1819,10 +1819,17 @@ function phoneticMatchesFor(index, target) {
   // הקלאסית עובדת על ההברה/הנתח, לא על כל המילה. נתח 4-7 אותיות
   // עם שארית 2+ מחוץ לו, דמיון־נתח >=0.80 למילת־מאגר באורך דומה;
   // נתח שהוא בסיס־גזירה (ספר+ייה) מוחרג — זו תמונת הפריט.
+  // הרחבה (לופ 15:46, סט AI טרי): אותה דילול־צליל קורה גם במילה
+  // בינונית 5-7 אותיות כשהנתח בן 3 אותיות (נילוס: ניל~נעל,
+  // אליגטור: טור~תור, נרקיס: קיס~כיס, פברואר: רוא~רועה) — שער
+  // 7+/4+ שלח אותן לסצנת־סימן בלי לבדוק את הנתח. נתח־3 מותר רק
+  // כשהוא 40%+ מהמילה (מילה עד 7), אחרת הוא רעש; דמיון >=0.80
+  // בנתח־3 פירושו זהות פונטית או החלפת־תנועה אחת, לא עיצור שונה.
   const chunks = [];
-  if (clean.length >= 7) {
-    for (let start = 0; start + 4 <= clean.length; start++) {
-      for (let len = 4; len <= 7 && start + len <= clean.length; len++) {
+  if (clean.length >= 5) {
+    for (let start = 0; start + 3 <= clean.length; start++) {
+      for (let len = 3; len <= 7 && start + len <= clean.length; len++) {
+        if (len === 3 && len / clean.length < 0.4) continue;
         if (clean.length - len < 2) continue;
         const chunk = clean.slice(start, start + len);
         const before = clean.slice(0, start);
