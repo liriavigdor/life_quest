@@ -1652,6 +1652,14 @@ export function bindRevealingExplanation(expl = '', term = '', anchorTitle = '',
   if (!cleanTerm) return cleanExpl;
   if (cleanExpl && explanationMentionsTerm(cleanExpl, cleanTerm)) return cleanExpl;
   const variant = String(matchedVariant || '').trim();
+  // גשר צליל (שיטת מילת־המפתח הקלאסית): ההסבר חייב לציין את
+  // משחק־המילים עצמו, אחרת התמונה שוב נראית לא־קשורה. הסבר שמור
+  // שכבר מזכיר את הפריט נשאר כמו שהוא (חזק יותר).
+  if (matchedKind === 'phonetic' && variant && variant !== cleanTerm) {
+    // בלי קילוף ה: בהומור/הדס היא אות־שורש (החיבור לומור שגוי).
+    const pun = `הצליל של ״${variant}״ מזכיר ״${cleanTerm}״ — החיבור ל${cleanTerm} הוא הצליל הדומה`;
+    return cleanExpl ? `${cleanExpl.replace(/[.\s]+$/, '')} — ${pun}.` : `${pun}.`;
+  }
   const hasBridge = variant && variant !== cleanTerm
     && ['primary', 'known', 'synonym'].includes(matchedKind);
   if (cleanExpl && hasBridge) {
@@ -1669,6 +1677,117 @@ export function bindRevealingExplanation(expl = '', term = '', anchorTitle = '',
   return anchor
     ? `${scene}, ליד ${anchor} — שם מסתתר ${sign}.`
     : `${scene} — שם מסתתר ${sign}.`;
+}
+
+
+// גשר צליל / משחק־מילים (לופ 2026-12-23 12:16, תיקון תהליך):
+// למילה שלא במאגר ואין לה גשר סמנטי, סצנת־מורפולוגיה מנוחשת +
+// משפט־סימן היא הערוץ החלש (AB טרי: sign 70.5%, scene+sign
+// 74.8%; K/L sign ~75%). שיטת מילת־המפתח הקלאסית נותנת גשר
+// אמיתי בלי לקסיקון: עוגן שכותרתו או מילת־המפתח שלו נשמעת כמו
+// הפריט (קואלה->קולה, הומור->הומר, טאבלט->טבליות, אישון->
+// עישון), וההסבר חושף את משחק־המילים. הדמיון נמדד על צורה
+// פונטית (הומופונים ק/כ ט/ת ח/כ ע/א מתמזגים, אותיות־תנועה
+// אה/ו/י כמחלקות־תנועה שעלות החלפתן/מחיקתן חצי מעיצור, שיכול
+// אותיות בעלות 1) — לא על שלד־שורש, שקרס ערוץ/ראש/רעש לאותו
+// שלד וייצר משחקי־מילים שקריים. סף 0.70; מילה גנרית/מופשטת
+// אינה מילת־משחק; וריאנט שורשי של הפריט עצמו (כנסייה/כנסיית)
+// מוחרג — זו תמונת הפריט, לא הפתעה. הדירוג מתחת לגשר סמנטי
+// אמיתי ומעל סצנת־סימן, ובלייב הוא רזרבה אחרי Gemini.
+const PHONETIC_GENERIC = new Set([
+  'אוכל','בית','זמן','יום','אנשים','עבודה','חיים','עולם','דבר','מקום','חדר',
+  'ילדים','טבע','אהבה','חברים','משחק','חגיגה','נסיעה','טיול','קניות','בריאות',
+  'לימודים','מוזיקה','הופעה','משפחה','ניקיון','שינה','בגדים','מטבח','גינה',
+  'צמח','תרופות','כלים','חשמל','מחשב','משרד','רכב','חוף','ים','קיץ','חורף',
+  'לילה','בוקר','שיחה','ספורט','מסמכים','דואר','כסף','בנק','שוק','מרפאה',
+  'צעצוע','שחייה','ריצה','יוגה','קריאה','כתיבה','טיפוח','שיער','יצירה','ציור',
+  'תיקון','שיעור','טיסה','אמבטיה','כביסה','איש','אישה','מבנה','דברים',
+]);
+function phoneticForm(word) {
+  return normalizeHebrewLetters(String(word || '').toLowerCase().replace(/[^א-ת]/g, ''))
+    .replace(/ק/g, 'כ').replace(/ט/g, 'ת').replace(/ח/g, 'כ').replace(/ע/g, 'א')
+    .replace(/[אה]/g, 'A').replace(/ו/g, 'O').replace(/י/g, 'I');
+}
+const isPhoneticVowel = (c) => c === 'A' || c === 'O' || c === 'I';
+function phoneticDistance(a, b) {
+  const d = Array.from({ length: a.length + 1 }, (_, i) => [i, ...Array(b.length).fill(0)]);
+  for (let j = 0; j <= b.length; j++) d[0][j] = j ? d[0][j - 1] + (isPhoneticVowel(b[j - 1]) ? 0.5 : 1) : 0;
+  for (let i = 1; i <= a.length; i++) {
+    d[i][0] = d[i - 1][0] + (isPhoneticVowel(a[i - 1]) ? 0.5 : 1);
+    for (let j = 1; j <= b.length; j++) {
+      const sub = a[i - 1] === b[j - 1] ? 0
+        : (isPhoneticVowel(a[i - 1]) && isPhoneticVowel(b[j - 1]) ? 0.5 : 1);
+      d[i][j] = Math.min(
+        d[i - 1][j] + (isPhoneticVowel(a[i - 1]) ? 0.5 : 1),
+        d[i][j - 1] + (isPhoneticVowel(b[j - 1]) ? 0.5 : 1),
+        d[i - 1][j - 1] + sub);
+      if (i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) {
+        d[i][j] = Math.min(d[i][j], d[i - 2][j - 2] + 1);
+      }
+    }
+  }
+  return d[a.length][b.length];
+}
+export function phoneticBridgeSimilarity(a, b) {
+  const pa = phoneticForm(a), pb = phoneticForm(b);
+  if (!pa || !pb) return 0;
+  return 1 - phoneticDistance(pa, pb) / Math.max(pa.length, pb.length);
+}
+const PHONETIC_MIN_SIM = 0.70;
+// טוקני כותרת/מילת־מפתח כמועמדי משחק־מילים, כולל צורה בלי
+// תחילית יחס אחת (הטורף->טורף, לכלב->כלב, בחול->חול) — אבל לא
+// כשמה שנשאר פותח באות־תנועה (הומר אינו ומר).
+function phoneticEntryWords(text) {
+  const out = [];
+  for (const tok of String(text || '').toLowerCase().split(/[^א-ת]+/).filter(Boolean)) {
+    if (tok.length >= 3 && !PHONETIC_GENERIC.has(tok) && !HEBREW_STOP_WORDS.has(normalizeHebrewLetters(tok))) {
+      out.push([tok, tok]);
+    }
+    if (tok.length >= 4 && /^[והבלמשכ]/.test(tok) && !/^[וי]/.test(tok.slice(1))) {
+      const bare = tok.slice(1);
+      // ההתאמה על הצורה בלי תחילית, אבל ההסבר מציג את המילה כפי
+      // שהיא כתובה (מקהלה/הכנסות/מערות, לא קהלה/כנסות/ערות).
+      if (bare.length >= 3 && !PHONETIC_GENERIC.has(bare)) out.push([bare, tok]);
+    }
+  }
+  return out;
+}
+// וריאנט גזעי של אותו לקסמה (כנסייה/כנסיית, רפואה/רפואי,
+// לבן/לבנה, מצלמת/מצלמה) הוא תמונת הפריט עצמו, לא משחק־מילים.
+function phoneticStemVariant(a, b) {
+  const stem = (w) => normalizeHebrewLetters(w).replace(/(?:ימ|ות|ה|ת|י)$/, '');
+  const sa = stem(a), sb = stem(b);
+  return sa.length >= 3 && sa === sb;
+}
+function phoneticMatchesFor(index, target) {
+  const clean = String(target || '').trim().toLowerCase();
+  if (clean.length < 3 || PHONETIC_GENERIC.has(clean)) return [];
+  let hit = index.phoneticCache.get(clean);
+  if (hit) return hit;
+  const bestByItem = new Map();
+  for (const entry of index.phoneticEntries) {
+    const w = entry.word;
+    if (w === clean) continue;
+    // הכלה = אותו לקסמה/צורה מורפולוגית, לא משחק־מילים מפתיע.
+    if (Math.min(w.length, clean.length) >= 3 && (w.includes(clean) || clean.includes(w))) continue;
+    const sim = phoneticBridgeSimilarity(clean, w);
+    if (sim < PHONETIC_MIN_SIM) continue;
+    if (phoneticStemVariant(clean, w) || phoneticStemVariant(clean, entry.display)) continue;
+    if (areHebrewWordsLinguisticallyLinked(clean, w)) continue;
+    for (const [itemIdx, source] of [...entry.titleItems.map(i => [i, 'title']),
+                                     ...entry.kwItems.map(i => [i, 'keyword'])]) {
+      const prev = bestByItem.get(itemIdx);
+      if (!prev || sim > prev.sim || (sim === prev.sim && source === 'title' && prev.source !== 'title')) {
+        bestByItem.set(itemIdx, { itemIdx, punWord: entry.display, sim, source });
+      }
+    }
+  }
+  hit = [...bestByItem.values()]
+    .sort((a, b) => b.sim - a.sim || (a.source === 'title' ? -1 : 1))
+    .slice(0, 32);
+  if (index.phoneticCache.size > 5000) index.phoneticCache.clear();
+  index.phoneticCache.set(clean, hit);
+  return hit;
 }
 
 // עוגן־יתד אוניברסלי (לופ 23:46): שם יומיומי שלא במאגר ולא ברשימת
@@ -1812,6 +1931,14 @@ function getRetrievalIndex() {
     if (fresh) return retrievalIndex;
   }
   const byKeyword = new Map(), byTitle = new Map(), byTask = new Map(), byExplKey = new Map();
+  const phoneticMap = new Map();
+  const addPhonetic = ([word, display], idx, source) => {
+    let e = phoneticMap.get(word);
+    if (!e) { e = { word, display, titleItems: [], kwItems: [] }; phoneticMap.set(word, e); }
+    if (display.length < e.display.length) e.display = display;
+    const arr = source === 'title' ? e.titleItems : e.kwItems;
+    if (!arr.includes(idx)) arr.push(idx);
+  };
   const add = (map, key, idx) => {
     if (!key) return;
     let arr = map.get(key);
@@ -1824,6 +1951,10 @@ function getRetrievalIndex() {
     add(byTitle, prepared.title, idx);
     for (const t of prepared.taskSet) add(byTask, t, idx);
     for (const k of prepared.explKeySet) add(byExplKey, k, idx);
+    for (const w of phoneticEntryWords(prepared.title)) addPhonetic(w, idx, 'title');
+    for (const kw of prepared.keywordSet) {
+      if (!kw.includes(' ')) for (const w of phoneticEntryWords(kw)) addPhonetic(w, idx, 'keyword');
+    }
     return { item, keywords: item.keywords, title: item.title || item.name || '', tasks: item.associatedTasks, expl: item.contextExplanations };
   });
   retrievalIndex = {
@@ -1831,6 +1962,7 @@ function getRetrievalIndex() {
     distinctKeywords: [...byKeyword.keys()],
     distinctTitles: [...byTitle.keys()],
     kwMatchCache: new Map(), titleMatchCache: new Map(),
+    phoneticEntries: [...phoneticMap.values()], phoneticCache: new Map(),
   };
   return retrievalIndex;
 }
@@ -2186,7 +2318,7 @@ export function findBestUserImagesForTask(taskText = '', limit = 5, options = {}
     // ראשי = הפריט עצמו/צורתו, ידוע = קטגוריה/מושג, נרדפת, ומורפו =
     // ניחוש סצנה מסיומת בלבד. קודם כולם היו "משני 260" וסצנת־אהבה
     // מנוחשת ניצחה גשר אמיתי (חמנייה ל"משקפי שמש") בהצטברות.
-    const KIND_RANK = { primary: 0, known: 1, synonym: 2, morph: 3 };
+    const KIND_RANK = { primary: 0, known: 1, synonym: 2, phonetic: 3, morph: 4 };
     const variants = new Map();
     const addVariant = (v, kind) => {
       if (!v) return;
@@ -2335,7 +2467,7 @@ export function findBestUserImagesForTask(taskText = '', limit = 5, options = {}
     let matchedBridgeGroups = 0;
     let matchedVariant = '';
     let matchedKind = '';
-    const KIND_RANK = { primary: 0, known: 1, synonym: 2, morph: 3 };
+    const KIND_RANK = { primary: 0, known: 1, synonym: 2, phonetic: 3, morph: 4 };
     // דרגות גשר: ראשי > קטגוריה/מושג > נרדפת >> ניחוש־סצנה מורפולוגי.
     const TIER = {
       branches: { primary: 520, known: 340, synonym: 260, morph: 90 },
@@ -2524,9 +2656,54 @@ export function findBestUserImagesForTask(taskText = '', limit = 5, options = {}
     }
   }
 
+  // גשר צליל: נוצר תמיד (חוץ ממצב שורשים־מילולי), אבל מדורג
+  // מתחת לגשר סמנטי אמיתי ומעל סצנת־סימן — לא מנצח גשר אמיתי,
+  // כן מחליף ניחוש־סצנה/יתד וממלא כשגשר אמיתי מתנגש ברשימה.
+  // היעד הוא הפריט כפי שנכתב (bindTerm), לא פועל/נמען במשימה.
+  if (mode !== 'roots') {
+    const targets = (optionsBindTerm ? optionsBindTerm.split(/\s+/) : rawTokens)
+      .map(t => t.trim().toLowerCase())
+      .filter(t => t.length >= 3
+        && !HEBREW_STOP_WORDS.has(normalizeHebrewLetters(t))
+        && !MODAL_AUXILIARY_WORDS.has(normalizeHebrewLetters(t))
+        && !PHONETIC_GENERIC.has(t));
+    if (targets.length) {
+      const scoredByItem = new Map(scored.map(s => [s.item, s]));
+      for (const target of targets) {
+        for (const match of phoneticMatchesFor(index, target)) {
+          const item = cachedUserImages[match.itemIdx];
+          if (!item || !item.imageUrl || item.imageUrl.startsWith('data:image/svg')
+              || isRejectedImageUrl(item.imageUrl)) continue;
+          const prepared = preparedItemFields(item);
+          // עוגן שכותרתו/ענפו הוא הפריט עצמו הוא מילולי/סמנטי, לא משחק־מילים.
+          if (prepared.title === target || prepared.title.split(/[^א-ת]+/).includes(target)
+              || prepared.keywordSet.has(target)) continue;
+          const existing = scoredByItem.get(item);
+          if (existing && !existing.sceneSign) continue; // גשר אמיתי כבר נבחר לעוגן הזה
+          const entry = existing || { item, matchedGroupsCount: 0, literalTitle: 0, keywordIndex: 3 };
+          // עוגן־משחק עם כותרת ארוכה/רשומה דלה שובר את תקציב
+          // הסיפור (AB: empty 2->15, over 0->12 בלי העדפה זו):
+          // מעדיפים כותרת קצרה ורשומה עשירה, כמו בבריכת היתדים.
+          const titleWords = prepared.title.split(/\s+/).filter(Boolean).length;
+          entry.score = 165 + Math.round(45 * (match.sim - PHONETIC_MIN_SIM) / (1 - PHONETIC_MIN_SIM))
+            + (match.source === 'title' ? 20 : 0)
+            + (titleWords <= 2 ? 10 : titleWords > 3 ? -25 * (titleWords - 3) : 0)
+            + (prepared.explKeys.length >= 3 && prepared.keywords.length >= 5 ? 10 : -15);
+          entry.matchedVariant = match.punWord;
+          entry.matchedKind = 'phonetic';
+          entry.sceneSign = false;
+          entry.phonetic = true;
+          entry.phoneticSim = match.sim;
+          if (!existing) { scored.push(entry); scoredByItem.set(item, entry); }
+        }
+      }
+    }
+  }
+
   scored.sort((a, b) => {
-    // גשר אמיתי תמיד לפני סצנה־מנוחשת, גם בניקוד קרוב.
-    if (a.sceneSign !== b.sceneSign) return a.sceneSign ? 1 : -1;
+    // גשר סמנטי אמיתי > גשר צליל > סצנה־מנוחשת, גם בניקוד קרוב.
+    const cls = (x) => x.sceneSign ? 2 : x.phonetic ? 1 : 0;
+    if (cls(a) !== cls(b)) return cls(a) - cls(b);
     if (b.score !== a.score) return b.score - a.score;
     // שוויון: אסוציאטיבי לפני מילולי־זהה (עיקרון לירי, ראה למעלה)
     if (a.literalTitle !== b.literalTitle) return a.literalTitle - b.literalTitle;
@@ -2545,7 +2722,7 @@ export function findBestUserImagesForTask(taskText = '', limit = 5, options = {}
     seenTitles.add(tKey);
     seenUrls.add(uKey);
 
-    const itemCopy = { ...s.item, sceneSign: Boolean(s.sceneSign), matchedKind: s.matchedKind || '' };
+    const itemCopy = { ...s.item, sceneSign: Boolean(s.sceneSign), phoneticBridge: Boolean(s.phonetic), matchedKind: s.matchedKind || '' };
     if (s.item.contextExplanations) {
       const canonTask = toCanonicalKey(rawClean);
       itemCopy.explanation = s.item.contextExplanations[canonTask] || s.item.contextExplanations[rawClean] || '';

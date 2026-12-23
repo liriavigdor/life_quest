@@ -137,13 +137,18 @@
 // (חמנייה למשקפי שמש נגישה), נרמול נסמך (משקפי->משקפיים), הסבר־
 // גשר במקום משפט־סימן, קנס פסוקית שנייה בסיפור + מדידת פסוקיות
 // במגה (strong/bridge/sign/scene), סט AA טרי (צירופים טבעיים).
-export const ENGINE_VERSION = '2026-12-23.40';
+// 2026-12-23.41: גשר צליל (משחק־מילים) למילה בלי גשר סמנטי —
+// עוגן שכותרתו/מילת־המפתח שלו נשמעת כמו הפריט (דמיון פונטי
+// >=0.70, בלי וריאנט שורשי/גנרי), הסבר חושף את המשחק, דירוג
+// מתחת לגשר סמנטי ומעל סצנת־סימן, רזרבה חי אחרי Gemini; סט AB
+// טרי (אפס חפיפה A-AA), בלי תוספת לקסיקון.
+export const ENGINE_VERSION = '2026-12-23.41';
 
 // חתימת מקורות המנוע (orchestrator/theAuthor/candidateDiversity/
 // userImageRepository/seed/rejectedImages). שער מבני
 // (tests/tester-structural.mjs, רץ ב-prebuild) מחשב hash מהקבצים
 // ונכשל אם השתנו בלי bump של ENGINE_VERSION + עדכון החתימה כאן.
-export const ENGINE_SOURCE_HASH = 'a47d768156d98c4182e749906436c695d45f51f9848e1840bfdfe78b3520c131';
+export const ENGINE_SOURCE_HASH = 'c05b09aa143d043b3afb84154139fb009857ae1e799ef16bcdba0ec3112757f8';
 
 // גרסת מוצר אחת לכל התצוגות (כותרת, תחתית, מסכים) — לא מספרים קשיחים מפוזרים.
 export const APP_VERSION = '7.0';

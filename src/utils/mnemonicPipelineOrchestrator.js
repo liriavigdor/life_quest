@@ -1303,7 +1303,8 @@ export function broadFallbackCandidates(taskText = '', branchKeyword = '', limit
       explanation: revealingExplanation(h.title || cleanTask, itemTerm, h.explanation),
       fromPool: true,
       sceneSign: Boolean(h.sceneSign),
-      source: 'thematic_pool_fallback'
+      phoneticBridge: Boolean(h.phoneticBridge),
+      source: h.phoneticBridge ? 'phonetic_bridge' : 'thematic_pool_fallback'
     }));
   const diversified = diversifyCandidates(mapped, limit, `${cleanTask} ${branch}`.trim());
   if (diversified.length < limit) {
@@ -1351,6 +1352,10 @@ export async function agent1ExtractBranchesAndSearch(taskText = '', options = {}
   // משפט־סימן (כומתה->ארגז כלים, לירי חי 2026-12-23). הם רזרבה
   // אחרונה לפני יתד, ב-agent2.
   const sceneReserveCandidates = [];
+  // גשר צליל הוא גשר אמיתי אבל חלש מגשר סמנטי: רזרבה אחרי
+  // קטלוג/נרדפות/Gemini, לפני סצנת־סימן ויתד — לא ממלא מכסה
+  // וחוסם מקור סמנטי טוב יותר, כמו סצנת־הסימן לפניו.
+  const phoneticReserveCandidates = [];
   const seenUrls = new Set();
 
   // סוכן 1 סורק את המאגר לפי ענפים מדויקים בלבד (minScore: 220 מונע זליגת מילים נרדפות חלשות כמו משאית -> רמזור!)
@@ -1359,7 +1364,8 @@ export async function agent1ExtractBranchesAndSearch(taskText = '', options = {}
   const allUserMatches = [...userMatchesBranch, ...userMatchesFull];
 
   for (const userMatch of allUserMatches) {
-    if (branchCandidates.length >= maxCandidates && sceneReserveCandidates.length >= maxCandidates) break;
+    if (branchCandidates.length >= maxCandidates && sceneReserveCandidates.length >= maxCandidates
+        && phoneticReserveCandidates.length >= maxCandidates) break;
     if (userMatch && userMatch.imageUrl && !userMatch.imageUrl.startsWith('data:image/svg') && !seenUrls.has(userMatch.imageUrl)) {
       if (!isAssociationDisliked(cleanTask, userMatch.imageUrl)) {
         seenUrls.add(userMatch.imageUrl);
@@ -1370,10 +1376,14 @@ export async function agent1ExtractBranchesAndSearch(taskText = '', options = {}
           explanation: revealingExplanation(userMatch.title || branchKeyword, itemTerm, userMatch.explanation),
           fromPool: true,
           sceneSign: Boolean(userMatch.sceneSign),
-          source: userMatch.sceneSign ? 'scene_sign_reserve' : 'user_approved'
+          phoneticBridge: Boolean(userMatch.phoneticBridge),
+          source: userMatch.sceneSign ? 'scene_sign_reserve'
+            : userMatch.phoneticBridge ? 'phonetic_bridge' : 'user_approved'
         };
         if (userMatch.sceneSign) {
           if (sceneReserveCandidates.length < maxCandidates) sceneReserveCandidates.push(entry);
+        } else if (userMatch.phoneticBridge) {
+          if (phoneticReserveCandidates.length < maxCandidates) phoneticReserveCandidates.push(entry);
         } else if (branchCandidates.length < maxCandidates) {
           branchCandidates.push(entry);
         }
@@ -1415,7 +1425,7 @@ export async function agent1ExtractBranchesAndSearch(taskText = '', options = {}
       const lemmaMatches = findBestUserImagesForTask(lemma, maxCandidates, { mode: 'branches', minScore: 220, bindTerm: itemTerm });
       for (const m of lemmaMatches) {
         if (branchCandidates.length >= maxCandidates) break;
-        if (m?.sceneSign) continue;
+        if (m?.sceneSign || m?.phoneticBridge) continue;
         if (m && m.imageUrl && !m.imageUrl.startsWith('data:image/svg') && !seenUrls.has(m.imageUrl)) {
           if (!isAssociationDisliked(cleanTask, m.imageUrl)) {
             seenUrls.add(m.imageUrl);
@@ -1472,6 +1482,7 @@ export async function agent1ExtractBranchesAndSearch(taskText = '', options = {}
       const synMatches = findBestUserImagesForTask(syn, 3, { mode: 'branches', minScore: 240, bindTerm: itemTerm });
       for (const m of synMatches) {
         if (branchCandidates.length >= 5) break;
+        if (m?.sceneSign || m?.phoneticBridge) continue;
         if (m && m.imageUrl && !m.imageUrl.startsWith('data:image/svg') && !seenUrls.has(m.imageUrl)) {
           if (!isAssociationDisliked(cleanTask, m.imageUrl)) {
             seenUrls.add(m.imageUrl);
@@ -1557,6 +1568,7 @@ export async function agent1ExtractBranchesAndSearch(taskText = '', options = {}
     aiReasoning,
     reserveAssociations,
     sceneReserveCandidates: filterGateClean(sceneReserveCandidates),
+    phoneticReserveCandidates: filterGateClean(phoneticReserveCandidates),
     branchCandidates: gateCleanCandidates,
     isComplete: gateCleanCandidates.length >= maxCandidates
   };
@@ -1620,9 +1632,11 @@ export async function agent2SearchRootAndCompleteFromWeb(agent1Result, rawTaskTe
       const broad = broadFallbackCandidates(
         cleanTask, agent1Result.branchKeyword || '', maxCandidates, seenUrls);
       // גשרים אמיתיים מה-fallback לפני רזרבת סצנה, סצנה לפני יתד.
-      const strong = broad.filter(c => !c.sceneSign && !c.universalPeg);
+      const strong = broad.filter(c => !c.sceneSign && !c.universalPeg && !c.phoneticBridge);
       const weak = broad.filter(c => c.sceneSign || c.universalPeg);
       for (const c of [...strong,
+        ...broad.filter(c => c.phoneticBridge),
+        ...(agent1Result.phoneticReserveCandidates || []),
         ...(agent1Result.sceneReserveCandidates || []).filter(c => !seenUrls.has(c.imageUrl)),
         ...weak]) {
         if (candidates.length >= maxCandidates) break;
@@ -1719,7 +1733,15 @@ export async function agent2SearchRootAndCompleteFromWeb(agent1Result, rawTaskTe
     agent1Result.visionAuditLog = visionAuditLog;
   }
 
-  // אחרי Gemini/רשת: רזרבת סצנה־מנוחשת, ורק אז יתד שרירותי.
+  // אחרי Gemini/רשת: גשר צליל, אז רזרבת סצנה־מנוחשת, ורק אז יתד.
+  if (candidates.length < maxCandidates) {
+    for (const c of agent1Result.phoneticReserveCandidates || []) {
+      if (candidates.length >= maxCandidates) break;
+      if (!c.imageUrl || seenUrls.has(c.imageUrl)) continue;
+      seenUrls.add(c.imageUrl);
+      candidates.push(c);
+    }
+  }
   if (candidates.length < maxCandidates) {
     for (const c of agent1Result.sceneReserveCandidates || []) {
       if (candidates.length >= maxCandidates) break;
