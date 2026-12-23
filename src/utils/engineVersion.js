@@ -226,13 +226,17 @@
 // קנס 6 הפסיד לגשר־צליל חלש־expltext (קנס 10) כשהסצנות ישבו
 // במיקומים 1-3, והפריט קיבל "זה הסימן ל־X" אף שהיה גשר אמיתי
 // בבריכה. סט AU טרי, בלי תוספת לקסיקון.
-export const ENGINE_VERSION = '2026-12-23.60';
+// 2026-12-23.61: היפוכי־סדר במלחין נמדדים על הטקסט המרונדר
+// (מיקום אזכור ראשון), לא על orderSeq פנימי שדחף תארים
+// וטבע־כתואר לסוף המסגרת והעניש תוכניות בסדר־תחנות תקין.
+// סט AV טרי, בלי תוספת לקסיקון.
+export const ENGINE_VERSION = '2026-12-23.61';
 
 // חתימת מקורות המנוע (orchestrator/theAuthor/candidateDiversity/
 // userImageRepository/seed/rejectedImages). שער מבני
 // (tests/tester-structural.mjs, רץ ב-prebuild) מחשב hash מהקבצים
 // ונכשל אם השתנו בלי bump של ENGINE_VERSION + עדכון החתימה כאן.
-export const ENGINE_SOURCE_HASH = '3a12d954cac4117908e0ee7757323d5423337a1857712e3264a3cbfbffb22ff5';
+export const ENGINE_SOURCE_HASH = '4ad4432ac2b4a5bf6172944af6fa5a80ec821ed39d0f01e7aa02e48867963882';
 
 // גרסת מוצר אחת לכל התצוגות (כותרת, תחתית, מסכים) — לא מספרים קשיחים מפוזרים.
 export const APP_VERSION = '7.0';

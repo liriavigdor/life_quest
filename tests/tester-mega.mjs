@@ -979,13 +979,31 @@ const NOUNS_AU = [
   ['פשתן'], ['מוהר'], ['קשמיר'], ['אנגורה'], ['מרינו'], ['אנגוב'], ['ביסק'], ['מאיוליקה'], ['ראקו'], ['תרן'],
 ];
 
+// Set AV: fresh held-out vocab authored 2026-12-23 23:16 loop, before any
+// fix this run, never fitted, zero overlap A-AU script-verified
+// (ballet/darkroom/beekeeping/cartography/clouds/numismatics/philately/
+// falconry/bookbinding/glass/casting/lacquer/basketry/sails/surveying/
+// mining/forestry).
+const NOUNS_AV = [
+  ['פליה'], ['רלווה'], ['פירואט'], ['אראבסק'], ['אטיטיוד'], ['שסה'], ['פואנטה'], ['טוטו'], ['טריקו'], ['לאוטרד'],
+  ['טנדו'], ['גליסאד'], ['קבריול'], ['בוררה'], ['סוטה'], ['אסמבלה'], ['פאסה'], ['הידרוקינון'], ['מטול'], ['פיקסר'],
+  ['אמולסיה'], ['ג\'לטין'], ['ניטראט'], ['דיכרומט'], ['סלניום'], ['סמקר'], ['דבורית'], ['מלכון'], ['חלתון'], ['צבר'],
+  ['מולוויידה'], ['רובינסון'], ['לוקסודרום'], ['אורתודרום'], ['גריד'], ['סירוס'], ['אלטוס'], ['וירגה'], ['מאמה'], ['אינקוס'],
+  ['דנר'], ['אובול'], ['ססטרציוס'], ['סולידוס'], ['טרמיס'], ['קוודרנס'], ['אונקיה'], ['ליברה'], ['טאלנט'], ['מינה'],
+  ['גרה'], ['בקע'], ['פים'], ['בולון'], ['פילטלי'], ['הנפקה'], ['גיליון'], ['בלוק'], ['שוליים'], ['שאהין'],
+  ['שלכית'], ['פורזץ'], ['ביטנה'], ['הטבעה'], ['אנילינג'], ['בורוסיליקט'], ['אופלין'], ['יציקה'], ['סיגים'], ['שטף'],
+  ['ניאלו'], ['שאמפלבה'], ['קלואזונה'], ['גריסה'], ['אורושי'], ['מאקיה'], ['ראדן'], ['קינצוגי'], ['קואן'], ['מנדלה'],
+  ['טנקה'], ['נצרים'], ['ראטן'], ['גדיל'], ['מנילה'], ['סיזל'], ['קוקוס'], ['חלוץ'], ['מזן'], ['בום'],
+  ['גאף'], ['ספינקר'], ['ג\'נואה'], ['תאודוליט'], ['טריאנגולציה'], ['פיר'], ['גיזום'], ['הרכבה'], ['יחור'], ['גדם'],
+];
+
 await initUserImageRepository();
 const lists = Number((process.argv.find(a => a.startsWith('--lists=')) || '--lists=1000').split('=')[1]);
 const set = (process.argv.find(a => a.startsWith('--set=')) || '--set=both').split('=')[1];
 const examples = Number((process.argv.find(a => a.startsWith('--examples=')) || '--examples=15').split('=')[1]);
 if (set === 'D') await runSet('D (fresh held-out vocab)', NOUNS_D, lists, 42424242, examples);
-else if (set !== 'B' && set !== 'C' && set !== 'E' && set !== 'F' && set !== 'G' && set !== 'H' && set !== 'I' && set !== 'J' && set !== 'K' && set !== 'L' && set !== 'M' && set !== 'N' && set !== 'O' && set !== 'P' && set !== 'Q' && set !== 'R' && set !== 'S' && set !== 'T' && set !== 'U' && set !== 'V' && set !== 'W' && set !== 'X' && set !== 'Y' && set !== 'Z' && set !== 'AA' && set !== 'AB' && set !== 'AC' && set !== 'AD' && set !== 'AE' && set !== 'AF' && set !== 'AG' && set !== 'AH' && set !== 'AI' && set !== 'AJ' && set !== 'AK' && set !== 'AL' && set !== 'AM' && set !== 'AN' && set !== 'AO' && set !== 'AP' && set !== 'AQ' && set !== 'AR' && set !== 'AS' && set !== 'AT' && set !== 'AU') await runSet('A (tuning vocab)', NOUNS_A, lists, 20261222, examples);
-if (set !== 'A' && set !== 'C' && set !== 'D' && set !== 'E' && set !== 'F' && set !== 'G' && set !== 'H' && set !== 'I' && set !== 'J' && set !== 'K' && set !== 'L' && set !== 'M' && set !== 'N' && set !== 'O' && set !== 'P' && set !== 'Q' && set !== 'R' && set !== 'S' && set !== 'T' && set !== 'U' && set !== 'V' && set !== 'W' && set !== 'X' && set !== 'Y' && set !== 'Z' && set !== 'AA' && set !== 'AB' && set !== 'AC' && set !== 'AD' && set !== 'AE' && set !== 'AF' && set !== 'AG' && set !== 'AH' && set !== 'AI' && set !== 'AJ' && set !== 'AK' && set !== 'AL' && set !== 'AM' && set !== 'AN' && set !== 'AO' && set !== 'AP' && set !== 'AQ' && set !== 'AR' && set !== 'AS' && set !== 'AT' && set !== 'AU') await runSet('B (held-out vocab)', NOUNS_B, lists, 987654321, examples);
+else if (set !== 'B' && set !== 'C' && set !== 'E' && set !== 'F' && set !== 'G' && set !== 'H' && set !== 'I' && set !== 'J' && set !== 'K' && set !== 'L' && set !== 'M' && set !== 'N' && set !== 'O' && set !== 'P' && set !== 'Q' && set !== 'R' && set !== 'S' && set !== 'T' && set !== 'U' && set !== 'V' && set !== 'W' && set !== 'X' && set !== 'Y' && set !== 'Z' && set !== 'AA' && set !== 'AB' && set !== 'AC' && set !== 'AD' && set !== 'AE' && set !== 'AF' && set !== 'AG' && set !== 'AH' && set !== 'AI' && set !== 'AJ' && set !== 'AK' && set !== 'AL' && set !== 'AM' && set !== 'AN' && set !== 'AO' && set !== 'AP' && set !== 'AQ' && set !== 'AR' && set !== 'AS' && set !== 'AT' && set !== 'AU' && set !== 'AV') await runSet('A (tuning vocab)', NOUNS_A, lists, 20261222, examples);
+if (set !== 'A' && set !== 'C' && set !== 'D' && set !== 'E' && set !== 'F' && set !== 'G' && set !== 'H' && set !== 'I' && set !== 'J' && set !== 'K' && set !== 'L' && set !== 'M' && set !== 'N' && set !== 'O' && set !== 'P' && set !== 'Q' && set !== 'R' && set !== 'S' && set !== 'T' && set !== 'U' && set !== 'V' && set !== 'W' && set !== 'X' && set !== 'Y' && set !== 'Z' && set !== 'AA' && set !== 'AB' && set !== 'AC' && set !== 'AD' && set !== 'AE' && set !== 'AF' && set !== 'AG' && set !== 'AH' && set !== 'AI' && set !== 'AJ' && set !== 'AK' && set !== 'AL' && set !== 'AM' && set !== 'AN' && set !== 'AO' && set !== 'AP' && set !== 'AQ' && set !== 'AR' && set !== 'AS' && set !== 'AT' && set !== 'AU' && set !== 'AV') await runSet('B (held-out vocab)', NOUNS_B, lists, 987654321, examples);
 if (set === 'C' || set === 'both') await runSet('C (fresh held-out vocab)', NOUNS_C, lists, 555777999, examples);
 if (set === 'both') await runSet('D (fresh held-out vocab)', NOUNS_D, lists, 42424242, examples);
 if (set === 'E' || set === 'both') await runSet('E (fresh held-out vocab 2026-12-23)', NOUNS_E, lists, 135792468, examples);
@@ -1031,3 +1049,4 @@ if (set === 'AR' || set === 'both') await runSet('AR (fresh held-out vocab 2026-
 if (set === 'AS' || set === 'both') await runSet('AS (fresh held-out vocab 2026-12-23 21:46)', NOUNS_AS, lists, 11235835, examples);
 if (set === 'AT') await runSet('AT (fresh held-out vocab 2026-12-23 22:16)', NOUNS_AT, lists, 11235836, examples);
 if (set === 'AU') await runSet('AU (fresh held-out vocab 2026-12-23 22:46)', NOUNS_AU, lists, 11235837, examples);
+if (set === 'AV') await runSet('AV (fresh held-out vocab 2026-12-23 23:16)', NOUNS_AV, lists, 11235838, examples);

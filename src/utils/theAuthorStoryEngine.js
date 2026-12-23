@@ -2063,7 +2063,6 @@ function buildComposedSceneUncached(nodes, objectForm = 'definite', ceilingOverr
 
   function renderPlan(frames, assignment, subjects, natures, mode, objectForm) {
     const frameTexts = [];
-    const orderSeq = subjects.map(n => n._idx);
     for (let fi = 0; fi < frames.length; fi++) {
       const frame = frames[fi];
       const slots = assignment.slots.filter(s => s.frame === fi);
@@ -2087,11 +2086,9 @@ function buildComposedSceneUncached(nodes, objectForm = 'definite', ceilingOverr
         });
       }
       parts.push(verbPhrase);
-      orderSeq.push(frame.node._idx);
       for (const slot of regular) {
         const rendered = renderSlot(slot, frame, objectForm);
         parts.push(rendered);
-        orderSeq.push(slot.node._idx);
         if (slot.kind === 'location' || slot.kind === 'accompaniment'
           || /^(לוח|שולחן|כיסא|מיטה|מדף|קולב|פסנתר|ארון|רחפת|ספינה|מכונית)(\s|$)/.test(slot.node.label)) hosts.push({
           text: effMin(slot.node),
@@ -2112,7 +2109,6 @@ function buildComposedSceneUncached(nodes, objectForm = 'definite', ceilingOverr
         const withAdj = attachAdjectives(text, hosts, adjectives);
         if (!withAdj) return null;
         text = withAdj;
-        adjectives.forEach(s => orderSeq.push(s.node._idx));
       }
       frameTexts.push(text);
     }
@@ -2136,20 +2132,31 @@ function buildComposedSceneUncached(nodes, objectForm = 'definite', ceilingOverr
         }
       }
       if (!attached) natureTail += ` ${naturePhrase(nat)}`;
-      orderSeq.push(nat._idx);
     }
     const subjectText = subjects.length
       ? `${joinSubjects(subjects.map(n => n.display))} ` : '';
     const body = frameTexts
       .map((t, i) => (i === 0 ? t : `ו${t}`))
       .join(' ');
+    const text = `${subjectText}${body}${natureTail}`.replace(/\s+/g, ' ').trim();
+    // היפוכים נמדדים על הטקסט המרונדר, לא על סדר־השיבוץ הפנימי:
+    // תארים וטבע־כתואר נצמדים למארח באמצע המסגרת, אך orderSeq
+    // דחף אותם לסוף המסגרת — המלחין העניש תוכניות שמרונדרות
+    // בסדר־תחנות תקין ובחר שיבוצים גרועים יותר (K inv 0.97).
+    // אותו מדד כמו countStoryInversions/המגה: מיקום אזכור ראשון
+    // של הצורה הקצרה; עוגן־טרנספורמציה לא־נקוב לא נספר.
+    const ordered = [...subjects, ...frames.map(f => f.node),
+      ...assignment.slots.map(s => s.node), ...natures]
+      .sort((a, b) => a._idx - b._idx);
+    const pos = ordered.map(n => text.indexOf(
+      String(n.label).split(/\s+/)[0].replace(/^ה/, '')));
     let inversions = 0;
-    for (let i = 0; i < orderSeq.length; i++) {
-      for (let j = i + 1; j < orderSeq.length; j++) {
-        if (orderSeq[i] > orderSeq[j]) inversions++;
+    for (let i = 0; i < pos.length; i++) {
+      for (let j = i + 1; j < pos.length; j++) {
+        if (pos[i] >= 0 && pos[j] >= 0 && pos[i] > pos[j]) inversions++;
       }
     }
-    return { text: `${subjectText}${body}${natureTail}`.replace(/\s+/g, ' ').trim(), inversions };
+    return { text, inversions };
   }
 }
 
