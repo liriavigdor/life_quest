@@ -96,6 +96,31 @@ export function extractTaskBranchKeyword(rawText = '') {
   }
 
   let lowerRaw = clean.toLowerCase();
+  // שומר גבול־טוקן/סיומת אחד לכל כללי החילוץ (סבב 6, 23.12
+  // 07:16): עד כה רק CONCEPT_RULES עברו conceptHit, והכללים
+  // המוקדמים (0.5) והמאוחרים (1–2.10) היו regex גולמי שחטף
+  // תת־מחרוזת בתוך לקסמה אחרת — נקודה->פייתון דרך קוד. ההגדרה
+  // הועלתה לכאן (closure על lowerRaw, מתעדכן אחרי maintainMatch)
+  // וכל הכללים עוברים אותה. גבול ידוע נשאר: שארית תקפה־צורנית
+  // שמשנה משמעות (קודם דרך קוד+ם, כספית) עדיין עוברת.
+  const VALID_SUFFIX = /^(?:|ים|ות|ה|ת|י|ך|ו|נו|כם|כן|הם|הן|ם|ן|ית|יות|יים|ון|ונים|ונות|און|יון|נית|נים|נות|אי|אית|אים|איות|יה|ייה|ייות|תי|תו|תה|תנו|תכם|תכן|תם|תן|יו|יך|יי|ינו|יכם|יכן|יהם|יהן|ותי|ותו|ותה|ותנו|ותכם|ותכן|ותם|ותן|יתי|יתו|יתה|יתנו|יתכם|יתכן|יתם|יתן|אות|דה|אין|נה|ונה|ינה|תנה)$/;
+  const conceptHit = (rx) => {
+    const globalRx = new RegExp(rx.source, rx.flags.includes('i') ? 'gi' : 'g');
+    let m;
+    while ((m = globalRx.exec(lowerRaw)) !== null) {
+      if (m[0].length === 0) { globalRx.lastIndex++; continue; }
+      const matchStart = lowerRaw[m.index] === ' ' ? m.index + 1 : m.index;
+      const tokenStart = lowerRaw.lastIndexOf(' ', matchStart - 1) + 1;
+      const prefix = lowerRaw.slice(tokenStart, matchStart);
+      if (prefix !== '' && !/^[והבלמשכ]{1,2}$/.test(prefix)) continue;
+      const matchEnd = m.index + m[0].length;
+      if (matchEnd >= lowerRaw.length || lowerRaw[matchEnd] === ' ' || m[0].endsWith(' ')) return true;
+      const nextSpace = lowerRaw.indexOf(' ', matchEnd);
+      const remainder = lowerRaw.slice(matchEnd, nextSpace === -1 ? lowerRaw.length : nextSpace);
+      if (VALID_SUFFIX.test(remainder)) return true;
+    }
+    return false;
+  };
 
   // 0. ביטויי שמירה, הקפדה, דאגה, אחריות וניהול: הליבה הסמנטית היא מושא הפעולה (לא הפועל המשני!)
   // למשל: "שומר על הסדר" -> "סדר", "שומר על הבריאות" -> "בריאות", "דואג לילדים" -> "ילדים"
@@ -112,38 +137,38 @@ export function extractTaskBranchKeyword(rawText = '') {
   // 0.5. כלל־על (באצ' 1, P0-1): ביטוי ספציפי/רב־מילתי לפני מילה בודדת,
   // גבול־מילה עברי לכלל קצר, וענף פסיבי (צבע/מדינה/טריוויה) לעולם אינו תוצאת חילוץ.
   // כל כלל חדש חייב מבחן קבלה ברשימת הרגרסיה (tests/batch1-acceptance.test.mjs).
-  if (/(?:ספרייה|ספרים|ספר\s+קריאה)/.test(lowerRaw)) return 'ספרים';
-  if (/(?:קרם\s+הגנה|בקבוק\s+קרם)/.test(lowerRaw)) return 'קרם הגנה';
-  if (/(?:שמפו)/.test(lowerRaw)) return 'שמפו';
-  if (/(?:בקבוק\s+מים)/.test(lowerRaw)) return 'מים';
-  if (/(?:כריך)/.test(lowerRaw)) return 'כריך';
-  if (/(?:בית\s+ספר|ילקוט)/.test(lowerRaw)) return 'לימודים';
+  if (conceptHit(/(?:ספרייה|ספרים|ספר\s+קריאה)/)) return 'ספרים';
+  if (conceptHit(/(?:קרם\s+הגנה|בקבוק\s+קרם)/)) return 'קרם הגנה';
+  if (conceptHit(/(?:שמפו)/)) return 'שמפו';
+  if (conceptHit(/(?:בקבוק\s+מים)/)) return 'מים';
+  if (conceptHit(/(?:כריך)/)) return 'כריך';
+  if (conceptHit(/(?:בית\s+ספר|ילקוט)/)) return 'לימודים';
   // "ללמוד ל" בלבד היה חוטף "ללמוד לקח" למבחן (תת־מחרוזת מקרית).
-  if (/(?:מבחן|בחינה|ללמוד\s+ל(?:מבחן|בחינה)|חזרה\s+למבחן)/.test(lowerRaw)) return 'מבחן';
-  if (/(?:מייל|אימייל|דואר\s+אלקטרוני)/.test(lowerRaw)) return 'מייל';
-  if (/(?:מצגת|שקפים)/.test(lowerRaw)) return 'מצגת';
-  if (/(?:גיבוי|לגבות|גבה\s+את)/.test(lowerRaw)) return 'גיבוי';
-  if (/(?:נהיגה)/.test(lowerRaw) && !/(?:רישיון\s+נהיגה)/.test(lowerRaw)) return 'נהיגה'; // שיעור נהיגה אינו שיעור בכיתה; רישיון נהיגה הוא צירוף־מסמך
+  if (conceptHit(/(?:מבחן|בחינה|ללמוד\s+ל(?:מבחן|בחינה)|חזרה\s+למבחן)/)) return 'מבחן';
+  if (conceptHit(/(?:מייל|אימייל|דואר\s+אלקטרוני)/)) return 'מייל';
+  if (conceptHit(/(?:מצגת|שקפים)/)) return 'מצגת';
+  if (conceptHit(/(?:גיבוי|לגבות|גבה\s+את)/)) return 'גיבוי';
+  if (conceptHit(/(?:נהיגה)/) && !/(?:רישיון\s+נהיגה)/.test(lowerRaw)) return 'נהיגה'; // שיעור נהיגה אינו שיעור בכיתה; רישיון נהיגה הוא צירוף־מסמך
   // שיעור ספציפי (תורה/מאלף/סקי) אינו שיעור בכיתה — נופל לכללי CONCEPT_RULES.
-  if (/(?:שיעור|הרצאה\s+באוניברסיטה)/.test(lowerRaw) && !/(?:תורה|מאלף|אילוף|סקי|שחייה|סלסה|רכיבה|טיפוס|ריקוד|יוגה)/.test(lowerRaw)) return 'שיעור';
-  if (/(?:ביצים|חביתה)/.test(lowerRaw)) return 'ביצים';
-  if (/(?:גבינה)/.test(lowerRaw)) return 'גבינה';
+  if (conceptHit(/(?:שיעור|הרצאה\s+באוניברסיטה)/) && !/(?:תורה|מאלף|אילוף|סקי|שחייה|סלסה|רכיבה|טיפוס|ריקוד|יוגה)/.test(lowerRaw)) return 'שיעור';
+  if (conceptHit(/(?:ביצים|חביתה)/)) return 'ביצים';
+  if (conceptHit(/(?:גבינה)/)) return 'גבינה';
   // שומר גבול־סיומת גם לכלל מוקדם (סבב 5): סולריום אינו סולר —
   // שארית שאינה סיומת עברית תקפה (יום) היא לקסמה אחרת, כמו
   // בשומר חוקי־המושג. דלקים/בנזין/סולר־ה נשארים דלק.
-  if (/(?:לתדלק|תדלוק|דלק|בנזין|סולר)(?:ים|ות|ה|ת|י)?(?:\s|$)/.test(lowerRaw)) return 'דלק';
-  if (/(?:חשמלאי)/.test(lowerRaw)) return 'חשמלאי';
-  if (/(?:מזוודה|מזוודת)/.test(lowerRaw)) return 'מזוודה';
-  if (/(?:שמפו)/.test(lowerRaw)) return 'שמפו';
-  if (/(?:עגבניות|עגבנייה)/.test(lowerRaw)) return 'עגבניות';
-  if (/(?:משקפי\s+שמש)/.test(lowerRaw)) return 'משקפי שמש';
-  if (/(?:בלוטות)/.test(lowerRaw)) return 'בלוטות';
-  if (/(?:קרש\s+גיהוץ)/.test(lowerRaw)) return 'גיהוץ';
-  if (/(?:בקבוק\s+קרם)/.test(lowerRaw)) return 'קרם הגנה';
-  if (/(?:צרור\s+מפתחות|מפתחות)/.test(lowerRaw)) return 'מפתחות';
-  if (/(?:קרם\s+הגנה)/.test(lowerRaw)) return 'קרם הגנה';
-  if (/(?:מטען)/.test(lowerRaw)) return 'מטען';
-  if (/(?:נייר\s+טואלט)/.test(lowerRaw)) return 'היגיינה';
+  if (conceptHit(/(?:לתדלק|תדלוק|דלק|בנזין|סולר)(?:ים|ות|ה|ת|י)?(?:\s|$)/)) return 'דלק';
+  if (conceptHit(/(?:חשמלאי)/)) return 'חשמלאי';
+  if (conceptHit(/(?:מזוודה|מזוודת)/)) return 'מזוודה';
+  if (conceptHit(/(?:שמפו)/)) return 'שמפו';
+  if (conceptHit(/(?:עגבניות|עגבנייה)/)) return 'עגבניות';
+  if (conceptHit(/(?:משקפי\s+שמש)/)) return 'משקפי שמש';
+  if (conceptHit(/(?:בלוטות)/)) return 'בלוטות';
+  if (conceptHit(/(?:קרש\s+גיהוץ)/)) return 'גיהוץ';
+  if (conceptHit(/(?:בקבוק\s+קרם)/)) return 'קרם הגנה';
+  if (conceptHit(/(?:צרור\s+מפתחות|מפתחות)/)) return 'מפתחות';
+  if (conceptHit(/(?:קרם\s+הגנה)/)) return 'קרם הגנה';
+  if (conceptHit(/(?:מטען)/)) return 'מטען';
+  if (conceptHit(/(?:נייר\s+טואלט)/)) return 'היגיינה';
   // לולאת בודק 21.12: מיפוי מושגי רחב — ביטוי משימה שלם -> ענף מאגר קיים.
   // נמדד על 32 רשימות מגוונות (tests/tester-loop.mjs); כל כלל כאן סוגר כשל מדיד.
   // צירוף סמיכות/שם+לוואי (mega C/D/E 23.12): הלוואי חטף את הענף
@@ -654,24 +679,6 @@ export function extractTaskBranchKeyword(rawText = '') {
   // לת/וקו/מורת/ל היא לקסמה אחרת — הענף נשאר המילה עצמה (יתד+שלט
   // חושף אותה) במקום עוגן של מושג זר. גבול ידוע: גזירה תקפה־צורנית
   // שמשנה משמעות (כספית/כספת/דלקת) עדיין עוברת — לא נפתר כאן.
-  const VALID_SUFFIX = /^(?:|ים|ות|ה|ת|י|ך|ו|נו|כם|כן|הם|הן|ם|ן|ית|יות|יים|ון|ונים|ונות|און|יון|נית|נים|נות|אי|אית|אים|איות|יה|ייה|ייות|תי|תו|תה|תנו|תכם|תכן|תם|תן|יו|יך|יי|ינו|יכם|יכן|יהם|יהן|ותי|ותו|ותה|ותנו|ותכם|ותכן|ותם|ותן|יתי|יתו|יתה|יתנו|יתכם|יתכן|יתם|יתן|אות|דה|אין|נה|ונה|ינה|תנה)$/;
-  const conceptHit = (rx) => {
-    const globalRx = new RegExp(rx.source, 'g');
-    let m;
-    while ((m = globalRx.exec(lowerRaw)) !== null) {
-      if (m[0].length === 0) { globalRx.lastIndex++; continue; }
-      const matchStart = lowerRaw[m.index] === ' ' ? m.index + 1 : m.index;
-      const tokenStart = lowerRaw.lastIndexOf(' ', matchStart - 1) + 1;
-      const prefix = lowerRaw.slice(tokenStart, matchStart);
-      if (prefix !== '' && !/^[והבלמשכ]{1,2}$/.test(prefix)) continue;
-      const matchEnd = m.index + m[0].length;
-      if (matchEnd >= lowerRaw.length || lowerRaw[matchEnd] === ' ' || m[0].endsWith(' ')) return true;
-      const nextSpace = lowerRaw.indexOf(' ', matchEnd);
-      const remainder = lowerRaw.slice(matchEnd, nextSpace === -1 ? lowerRaw.length : nextSpace);
-      if (VALID_SUFFIX.test(remainder)) return true;
-    }
-    return false;
-  };
   for (const [rx, branch] of CONCEPT_RULES) {
     if (conceptHit(rx)) return branch;
   }
@@ -689,91 +696,91 @@ export function extractTaskBranchKeyword(rawText = '') {
   // 1. מיפוי פעולות בית, סדר והיגיינה שבהן המהות היא פעולת הניקיון/סדר
   // פועל־ניקיון/סידור עם מושא ספציפי: הענף הוא המושא ("לנקות פרויקט",
   // "לסדר את הארון"), לא הפעולה. ניקיון/סדר רק בלי מושא או מושא־מרחב.
-  if (/(ניקיון|ספונג'?ה?|לשטוף\s+רצפה|לקרצף)/.test(lowerRaw)) return 'ניקיון';
-  if (/לנקות(?:\s+(?:את\s+ה?)?(?:בית|דירה|חדר|מטבח|אמבטיה|שירותים|רצפה|סלון|משרד))?\s*$/.test(lowerRaw)) return 'ניקיון';
-  if (/(?:^|\s)סדר(?:$|\s)|(?:^|\s)סדר\s+ב|סידור/.test(lowerRaw)) return 'סדר';
-  if (/לסדר(?:\s+(?:את\s+ה?)?(?:בית|דירה|חדר|מטבח|סלון|משרד|שולחן))?\s*$/.test(lowerRaw)) return 'סדר';
-  if (/(כביסה|לכבס|לתלות\s+כביסה|לקפל\s+כביסה)/.test(lowerRaw)) return 'כביסה';
-  if (/(מדיח|לשטוף\s+כלים|להדיח\s+כלים)/.test(lowerRaw)) return 'כלים';
+  if (conceptHit(/(ניקיון|ספונג'?ה?|לשטוף\s+רצפה|לקרצף)/)) return 'ניקיון';
+  if (conceptHit(/לנקות(?:\s+(?:את\s+ה?)?(?:בית|דירה|חדר|מטבח|אמבטיה|שירותים|רצפה|סלון|משרד))?\s*$/)) return 'ניקיון';
+  if (conceptHit(/(?:^|\s)סדר(?:$|\s)|(?:^|\s)סדר\s+ב|סידור/)) return 'סדר';
+  if (conceptHit(/לסדר(?:\s+(?:את\s+ה?)?(?:בית|דירה|חדר|מטבח|סלון|משרד|שולחן))?\s*$/)) return 'סדר';
+  if (conceptHit(/(כביסה|לכבס|לתלות\s+כביסה|לקפל\s+כביסה)/)) return 'כביסה';
+  if (conceptHit(/(מדיח|לשטוף\s+כלים|להדיח\s+כלים)/)) return 'כלים';
 
   // 2. תורים, בריאות ואנשי מקצוע מובהקים
-  if (/(רופא\s+שיניים|שיננית|שיניים|רופא)/.test(lowerRaw)) {
+  if (conceptHit(/(רופא\s+שיניים|שיננית|שיניים|רופא)/)) {
     if (lowerRaw.includes('שיננית') || lowerRaw.includes('שיניים')) return 'שיניים';
     return 'רופא';
   }
-  if (/(?:בדיקת\s+דם|בדיקות\s+דם|בדיקת\s+מעבדה)/.test(lowerRaw)) return 'בדיקת דם';
-  if (/(?:חיסון|זריקה|להזריק)/.test(lowerRaw)) return 'חיסון';
-  if (/(?:אקמול|תרופות?|כדורים?|טיפות\s+עיניים|בית\s+מרקחת|רוקח|סירופ)/.test(lowerRaw)) return 'תרופות';
-  if (/(?:בדיקת\s+ראייה|אופטומטריסט|משקפיים|מספר\s+למשקפיים)/.test(lowerRaw)) return 'משקפיים';
-  if (/(להסתפר|תספורת|מספרה|(?:^|\s)(?:ה)?ספר(?:\s|$))/.test(lowerRaw)) return 'תספורת';
-  if (/(אינסטלטור|שרברב|סתימה|נזילה|ברז\s+דולף)/.test(lowerRaw)) return 'אינסטלטור';
-  if (/(חשבון\s+חשמל|קצר\s+בחשמל|חשמל)/.test(lowerRaw)) return 'חשמל';
-  if (/(מוסך|טיפול\s+10000|טסט\s+לרכב)/.test(lowerRaw)) return 'מוסך';
-  if (/(פנצ'?ר|אופניים)/.test(lowerRaw)) {
+  if (conceptHit(/(?:בדיקת\s+דם|בדיקות\s+דם|בדיקת\s+מעבדה)/)) return 'בדיקת דם';
+  if (conceptHit(/(?:חיסון|זריקה|להזריק)/)) return 'חיסון';
+  if (conceptHit(/(?:אקמול|תרופות?|כדורים?|טיפות\s+עיניים|בית\s+מרקחת|רוקח|סירופ)/)) return 'תרופות';
+  if (conceptHit(/(?:בדיקת\s+ראייה|אופטומטריסט|משקפיים|מספר\s+למשקפיים)/)) return 'משקפיים';
+  if (conceptHit(/(להסתפר|תספורת|מספרה|(?:^|\s)(?:ה)?ספר(?:\s|$))/)) return 'תספורת';
+  if (conceptHit(/(אינסטלטור|שרברב|סתימה|נזילה|ברז\s+דולף)/)) return 'אינסטלטור';
+  if (conceptHit(/(חשבון\s+חשמל|קצר\s+בחשמל|חשמל)/)) return 'חשמל';
+  if (conceptHit(/(מוסך|טיפול\s+10000|טסט\s+לרכב)/)) return 'מוסך';
+  if (conceptHit(/(פנצ'?ר|אופניים)/)) {
     if (lowerRaw.includes('אופניים')) return 'אופניים';
     return 'פנצ\'ר';
   }
   // פגישה גנרית — רק כשאין בעל־מקצוע מובהק במשימה (ראו למעלה).
-  if (/(?:פגישה|להיפגש)/.test(lowerRaw)) return 'פגישה';
+  if (conceptHit(/(?:פגישה|להיפגש)/)) return 'פגישה';
 
   // 2.1. בירוקרטיה, כספים, משפטים ותשלומים
-  if (/(?:דוח\s+חניה|דו"ח\s+חניה|קנס|מדחן)/.test(lowerRaw)) return 'דוח חניה';
-  if (/(?:דרכון\s+ביומטרי|דרכון|משרד\s+הפנים)/.test(lowerRaw)) return 'דרכון';
-  if (/(?:חוזה|שכירות|עורך\s+דין|נוטריון)/.test(lowerRaw)) return 'חוזה';
-  if (/(?:(?:^|\s)צ'?ק(?:\s|$|ים)|המחאה|פנקס\s+המחאות)/.test(lowerRaw)) return 'המחאה';
-  if (/(?:ביטוח|ביטוח\s+מקיף|פוליסה)/.test(lowerRaw)) return 'ביטוח';
-  if (/(?:חשבון\s+בנק|הפקדה\s+בבנק|בנק)/.test(lowerRaw)) return 'בנק';
+  if (conceptHit(/(?:דוח\s+חניה|דו"ח\s+חניה|קנס|מדחן)/)) return 'דוח חניה';
+  if (conceptHit(/(?:דרכון\s+ביומטרי|דרכון|משרד\s+הפנים)/)) return 'דרכון';
+  if (conceptHit(/(?:חוזה|שכירות|עורך\s+דין|נוטריון)/)) return 'חוזה';
+  if (conceptHit(/(?:(?:^|\s)צ'?ק(?:\s|$|ים)|המחאה|פנקס\s+המחאות)/)) return 'המחאה';
+  if (conceptHit(/(?:ביטוח|ביטוח\s+מקיף|פוליסה)/)) return 'ביטוח';
+  if (conceptHit(/(?:חשבון\s+בנק|הפקדה\s+בבנק|בנק)/)) return 'בנק';
 
   // 2.2. תחזוקת בית, בעלי חיים ומעבר
-  if (/(?:קרטונים|חומרי\s+אריזה|מעבר\s+דירה|אריזה)/.test(lowerRaw)) return 'אריזה';
-  if (/(?:אוכל\s+לכלב|שק\s+אוכל|אוכל\s+לחתול)/.test(lowerRaw)) return 'כלב';
-  if (/(?:מדף|מדפים|לתלות\s+מדף)/.test(lowerRaw)) return 'מדף';
-  if (/(?:סמרטוט|ספונג'?ה|לשטוף\s+רצפה)/.test(lowerRaw)) return 'ניקיון';
+  if (conceptHit(/(?:קרטונים|חומרי\s+אריזה|מעבר\s+דירה|אריזה)/)) return 'אריזה';
+  if (conceptHit(/(?:אוכל\s+לכלב|שק\s+אוכל|אוכל\s+לחתול)/)) return 'כלב';
+  if (conceptHit(/(?:מדף|מדפים|לתלות\s+מדף)/)) return 'מדף';
+  if (conceptHit(/(?:סמרטוט|ספונג'?ה|לשטוף\s+רצפה)/)) return 'ניקיון';
 
   // 2.3. זמן, שעונים ותזמון ("סימני הזמן", "לוח זמנים", "ניהול זמן")
-  if (/(?:סימני\s+הזמן|לוח\s+זמנים|ניהול\s+זמן|קוצר\s+זמן|שעון|דדליין)/.test(lowerRaw) || /(?:^|\s)זמן(?:\s|$)/.test(lowerRaw)) {
+  if (conceptHit(/(?:סימני\s+הזמן|לוח\s+זמנים|ניהול\s+זמן|קוצר\s+זמן|שעון|דדליין)/) || conceptHit(/(?:^|\s)זמן(?:\s|$)/)) {
     return 'זמן';
   }
 
   // 2.5. פעולות בין-אישיות מול אדם פרטי/חבר יחיד ("להיפגש עם שטדלר" -> "פגישה", "להתקשר לדני" -> "שיחה")
   // אך ורק כשמדובר בשם יחיד של אדם (לא מוסד בן 2+ מילים כמו "ביטוח לאומי" או "קופת חולים"!)
-  if (/^(?:להיפגש|פגישה|לפגוש|נפגש|נפגשת|נפגשים)\s+(?:עם|את)\s+\S+$/.test(lowerRaw)) return 'פגישה';
-  if (/^(?:להתקשר|לצלצל|לדבר|שיחה)\s+(?:ל|אל\s+|עם\s+)\S+$/.test(lowerRaw)) return 'שיחה';
-  if (/^(?:לשלוח\s+הודעה|לסמס)\s+(?:ל|אל\s+)\S+$/.test(lowerRaw)) return 'הודעה';
-  if (/^(?:להזכיר|תזכורת)\s+(?:ל|אל\s+)\S+$/.test(lowerRaw)) return 'תזכורת';
-  if (/^(?:להזמין|לארח)\s+את\s+\S+$/.test(lowerRaw)) return 'אירוח';
-  if (/(?:^|\s)(?:חופשה|חופשות)(?:\s|$)/.test(lowerRaw)) return 'חופשה';
-  if (/(?:מילוי|תדלוק)\s+(?:סולר|דלק|בנזין)/.test(lowerRaw)) return 'דלק';
+  if (conceptHit(/^(?:להיפגש|פגישה|לפגוש|נפגש|נפגשת|נפגשים)\s+(?:עם|את)\s+\S+$/)) return 'פגישה';
+  if (conceptHit(/^(?:להתקשר|לצלצל|לדבר|שיחה)\s+(?:ל|אל\s+|עם\s+)\S+$/)) return 'שיחה';
+  if (conceptHit(/^(?:לשלוח\s+הודעה|לסמס)\s+(?:ל|אל\s+)\S+$/)) return 'הודעה';
+  if (conceptHit(/^(?:להזכיר|תזכורת)\s+(?:ל|אל\s+)\S+$/)) return 'תזכורת';
+  if (conceptHit(/^(?:להזמין|לארח)\s+את\s+\S+$/)) return 'אירוח';
+  if (conceptHit(/(?:^|\s)(?:חופשה|חופשות)(?:\s|$)/)) return 'חופשה';
+  if (conceptHit(/(?:מילוי|תדלוק)\s+(?:סולר|דלק|בנזין)/)) return 'דלק';
 
   // 2.6. תרבות, מופעים והופעות (למשל: "להזמין כרטיסים להופעה של עומר אדם" -> "הופעה")
-  if (/(?:כרטיסים?\s+ל)?(?:הופעה|קונצרט|מופע|הצגה|פסטיבל)/i.test(lowerRaw)) {
+  if (conceptHit(/(?:כרטיסים?\s+ל)?(?:הופעה|קונצרט|מופע|הצגה|פסטיבל)/i)) {
     if (lowerRaw.includes('הצגה')) return 'הצגה';
     if (lowerRaw.includes('קונצרט')) return 'קונצרט';
     return 'הופעה';
   }
 
   // 2.7. מזגן ומיזוג אוויר
-  if (/מזגן/.test(lowerRaw)) return 'מזגן';
+  if (conceptHit(/מזגן/)) return 'מזגן';
 
   // 2.8. ימי הולדת ומתנות ("לקנות מתנה ליום הולדת של שירה" -> "מתנה")
-  if (/(?:מתנה|יום\s+הולדת|יומולדת)/.test(lowerRaw)) {
+  if (conceptHit(/(?:מתנה|יום\s+הולדת|יומולדת)/)) {
     if (lowerRaw.includes('מתנה')) return 'מתנה';
     return 'יום הולדת';
   }
 
   // 2.9. שמיעה/האזנה למוזיקה/שיר/פודקאסט ("לשמוע את השיר של לוקאץ" -> "שיר")
-  if (/(?:לשמוע|להאזין|להקשיב).*(?:שיר|מוזיקה|אלבום|פודקאסט)/.test(lowerRaw)) {
+  if (conceptHit(/(?:לשמוע|להאזין|להקשיב).*(?:שיר|מוזיקה|אלבום|פודקאסט)/)) {
     if (lowerRaw.includes('פודקאסט')) return 'פודקאסט';
     if (lowerRaw.includes('שיר')) return 'שיר';
     return 'מוזיקה';
   }
 
   // 2.10. לימודים, ספרים וספרייה ("להחזיר 3 ספרים לספרייה העירונית" -> "ספרים")
-  if (/(?:ספרייה|ספרים|ספר\s+קריאה)/.test(lowerRaw)) return 'ספרים';
-  if (/שחמט/.test(lowerRaw)) return 'שחמט';
-  if (/(?:פייתון|תכנות|קוד|python)/i.test(lowerRaw)) return 'פייתון';
-  if (/(?:כלכלה|מיקרו\s+כלכלה|מאקרו\s+כלכלה)/.test(lowerRaw)) return 'כלכלה';
-  if (/(?:סמינריון|מרצה|תזה|עבודה\s+אקדמית)/.test(lowerRaw)) return 'סמינריון';
+  if (conceptHit(/(?:ספרייה|ספרים|ספר\s+קריאה)/)) return 'ספרים';
+  if (conceptHit(/שחמט/)) return 'שחמט';
+  if (conceptHit(/(?:פייתון|תכנות|קוד|python)/i)) return 'פייתון';
+  if (conceptHit(/(?:כלכלה|מיקרו\s+כלכלה|מאקרו\s+כלכלה)/)) return 'כלכלה';
+  if (conceptHit(/(?:סמינריון|מרצה|תזה|עבודה\s+אקדמית)/)) return 'סמינריון';
 
   // 3. תנועה עם חבר ליעד ("ללכת עם תומר לבריכה" -> "בריכה", "לנסוע עם דני לים" -> "ים")
   const motionWithPersonToPlace = clean.match(/^(?:לצאת|לרדת|לטייל|להסתובב|ללכת|לנסוע|לבוא)\s+עם\s+\S+\s+(?:אל\s+ה?|ל)(.+)$/i);

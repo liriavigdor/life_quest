@@ -97,13 +97,18 @@
 // בינוני נקבה סוכנת (קוטלת/מתקטלת/־נית־אית לפני ־ית־שפה), שומר
 // גבול־סיומת לכלל הדלק המוקדם (סולריום אינו סולר); סט R טרי במגה,
 // בלי תוספת לקסיקון.
-export const ENGINE_VERSION = '2026-12-23.31';
+// 2026-12-23.32: הסקה מורפולוגית סבב 6 — ־ריה עסק, ־ינג פעולה
+// שאולה, ־אז אמנות/תוצר, ־טק תחום, ־פון מכשיר, ־ון הקטנה,
+// תקטיל שם־פעולה, קטולה סטטוס/מופשט; שומר גבול־טוקן/סיומת אחד
+// לכל כללי החילוץ (מוקדמים ומאוחרים, לא רק CONCEPT — נקודה אינה
+// פייתון דרך קוד); סט S טרי במגה, בלי תוספת לקסיקון.
+export const ENGINE_VERSION = '2026-12-23.32';
 
 // חתימת מקורות המנוע (orchestrator/theAuthor/candidateDiversity/
 // userImageRepository/seed/rejectedImages). שער מבני
 // (tests/tester-structural.mjs, רץ ב-prebuild) מחשב hash מהקבצים
 // ונכשל אם השתנו בלי bump של ENGINE_VERSION + עדכון החתימה כאן.
-export const ENGINE_SOURCE_HASH = 'a76cdd464479af7020d245d3ea85d2fd90d1f19b32d7b98bd769de0c4e75e6ae';
+export const ENGINE_SOURCE_HASH = '55cf5f9a85e296079879062f1d4433aff3e3f79b5725f302e2f62bf78d8a0dd2';
 
 // גרסת מוצר אחת לכל התצוגות (כותרת, תחתית, מסכים) — לא מספרים קשיחים מפוזרים.
 export const APP_VERSION = '7.0';
