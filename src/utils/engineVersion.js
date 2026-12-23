@@ -62,13 +62,15 @@
 // 2026-12-23.21: דקדוק מושא בסיפור — מושא־את שני באותה פסוקית
 // ואת אחרי פועל עומד נסגרו בבנייה ובוולידטור (באלק: double-את
 // 26–73/400 בכל סט), בלי ערימת על־על ובלי מקור כפול; סט H טרי.
-export const ENGINE_VERSION = '2026-12-23.21';
+// 2026-12-23.22: הרחבת כיסוי קטגוריות בתחומי G (+138 שמות כלליים,
+// בלי מילות H/I); סט I טרי במגה (בסיס נקי 62.5%, תחומים חסרים).
+export const ENGINE_VERSION = '2026-12-23.22';
 
 // חתימת מקורות המנוע (orchestrator/theAuthor/candidateDiversity/
 // userImageRepository/seed/rejectedImages). שער מבני
 // (tests/tester-structural.mjs, רץ ב-prebuild) מחשב hash מהקבצים
 // ונכשל אם השתנו בלי bump של ENGINE_VERSION + עדכון החתימה כאן.
-export const ENGINE_SOURCE_HASH = '7f871f2e025b31878660713f2436afbc63ff2a29c3a951c4c825093c5fbe26e0';
+export const ENGINE_SOURCE_HASH = 'cf339b0fed1d0ad690a2a165df8b2dceae9c3e321d4aa301095f52ba86ad5c23';
 
 // גרסת מוצר אחת לכל התצוגות (כותרת, תחתית, מסכים) — לא מספרים קשיחים מפוזרים.
 export const APP_VERSION = '7.0';
