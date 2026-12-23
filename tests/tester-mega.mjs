@@ -6,7 +6,7 @@
 // (empty/enumeration/budget/order/broken/transformations), timing.
 // Usage: node tests/tester-mega.mjs [--lists 1000] [--set A|B|both] [--examples N]
 import { readFileSync, existsSync } from 'node:fs';
-import { initUserImageRepository, findBestUserImagesForTask, toCanonicalKey, universalFallbackAnchors } from '../src/utils/userImageRepository.js';
+import { initUserImageRepository, findBestUserImagesForTask, toCanonicalKey, universalFallbackAnchors, hebrewDerivationalMatch } from '../src/utils/userImageRepository.js';
 import { assignAnchorsToList, silhouetteFamilyOf, isLiteralAnchor } from '../src/utils/candidateDiversity.js';
 import {
   authorWeaveStory, hasEnumerationOnlyStory, hasBrokenAnchorName,
@@ -564,6 +564,21 @@ const NOUNS_AG = [
   ['שיט'], ['חתירה'], ['סקי'], ['החלקה'], ['התעמלות'], ['אתלטיקה'], ['טריאתלון'], ['פנדה'], ['טיגריס'], ['מינק'],
 ];
 
+// Set AH: fresh held-out vocab authored 2026-12-23 15:16 loop, before any fix
+// this run, never fitted. Zero overlap A-AG nouns/tokens script-verified.
+const NOUNS_AH = [
+  ['מברגה'], ['מלחציים'], ['פטישון'], ['מסורית'], ['שופין'], ['פצירה'], ['צינורית'], ['ברזייה'], ['דייסה'], ['מגדרה'],
+  ['פתיתים'], ['גולגולת'], ['שכמה'], ['אמה'], ['ציצית'], ['כיפה'], ['גלימה'], ['טוגה'], ['קימונו'], ['סארי'],
+  ['פונצו'], ['ברט'], ['פדורה'], ['גריפין'], ['דרקון'], ['קנטאור'], ['מינוטאור'], ['הידרה'], ['כימרה'], ['בזיליסק'],
+  ['קרברוס'], ['פגסוס'], ['אזוב'], ['קורנית'], ['חוביזה'], ['עולש'], ['ריגלה'], ['אספסת'], ['תלתן'], ['שעורה'],
+  ['דורה'], ['טף'], ['אמרנט'], ['ציה'], ['סייס'], ['רפתן'], ['לולן'], ['כוורן'], ['שחיין'], ['מטפס'],
+  ['גולש'], ['רוכב'], ['קברן'], ['מוהל'], ['שוחט'], ['חזן'], ['כומר'], ['נזיר'], ['אימאם'], ['קאדי'],
+  ['פטריארך'], ['קיש'], ['טארט'], ['פשטידה'], ['קולה'], ['ספרייט'], ['פנטה'], ['שייק'], ['סמוזי'], ['קומבוציה'],
+  ['איירן'], ['לאסי'], ['מצילתיים'], ['צלו'], ['נצח'], ['אינסוף'], ['ריק'], ['מלאות'], ['שקט'], ['הד'],
+  ['מבוא'], ['פרוזדור'], ['חדף'], ['עכברוש'], ['מזח'], ['מעגנה'], ['מרינה'], ['מזרקה'], ['אנדרטה'], ['מצבה'],
+  ['קבר'], ['מוזוליאום'], ['קריפטה'], ['מכרה'], ['מחצבה'], ['אסדה'], ['קמין'], ['שלד'], ['יסודות'], ['כלונסאות'],
+];
+
 const VERBS = ['לקנות','להזמין','להביא','לסדר','לבדוק','להכין','לשלוח','להחזיר','לתקן','לנקות','לרשום','לזכור'];
 const PEOPLE = ['לאמא','לאבא','לדנה','ליוסי','למפקד','לשכן','לחבר','לאחות','לסבתא','למנהל'];
 const TIMES = ['מחר','היום בערב','ביום שישי','בבוקר','אחרי העבודה','בשבוע הבא','לפני החג','בצהריים'];
@@ -602,6 +617,12 @@ const variants = (w0) => {
     for (const s of ['ימ','ות','ה','י','ת','מ','נ']) if (f.endsWith(s) && f.length - s.length >= 2) out.add(f.slice(0, -s.length));
   return out;
 };
+// Explanation reveal: a derivational relative in the stored text
+// (מקומח for קמח, עדשת for עדשה) reveals the item to a Hebrew
+// reader; tokenHit alone undercounts it (2026-12-23 15:16).
+const explHit = (text, expected) => tokenHit(text, expected) || expected.some(e =>
+  e.split(' ').every(part => String(text || '').split(/[^א-תa-zA-Z0-9]+/).filter(Boolean)
+    .some(t => hebrewDerivationalMatch(t, part))));
 const tokenHit = (text, expected) => {
   const toks = String(text || '').split(/[\s,.\-–—!?()"':;]+/).filter(Boolean);
   return expected.some(e => e.split(' ').every(part =>
@@ -682,7 +703,7 @@ async function runSet(name, nouns, lists, seed, examples) {
         // Live displays chosen.explanation (bound to the item term); the raw
       // stored contextExplanations[branch] is not what the user sees.
       const expl = a.chosen.explanation || a.chosen.contextExplanations?.[st.branch] || '';
-        if (expl) { m.explPresent++; if (tokenHit(expl, st.expected) || tokenHit(expl, [st.branch])) m.explReveals++; if (tokenHit(expl, st.expected)) m.explItem++; else if (fails.reveals.length < examples) fails.reveals.push(`"${st.task}" branch="${st.branch}" -> ${a.chosen.title} | ${expl}`); }
+        if (expl) { m.explPresent++; if (explHit(expl, st.expected) || explHit(expl, [st.branch])) m.explReveals++; if (explHit(expl, st.expected)) m.explItem++; else if (fails.reveals.length < examples) fails.reveals.push(`"${st.task}" branch="${st.branch}" -> ${a.chosen.title} | ${expl}`); }
         else { bump(st.expected[0],'noExpl'); if (fails.noExpl.length < examples) fails.noExpl.push(`"${st.task}" branch="${st.branch}" -> ${a.chosen.title}`); }
         if (imageExists(a.chosen)) m.imgOk++;
       }
@@ -750,8 +771,8 @@ const lists = Number((process.argv.find(a => a.startsWith('--lists=')) || '--lis
 const set = (process.argv.find(a => a.startsWith('--set=')) || '--set=both').split('=')[1];
 const examples = Number((process.argv.find(a => a.startsWith('--examples=')) || '--examples=15').split('=')[1]);
 if (set === 'D') await runSet('D (fresh held-out vocab)', NOUNS_D, lists, 42424242, examples);
-else if (set !== 'B' && set !== 'C' && set !== 'E' && set !== 'F' && set !== 'G' && set !== 'H' && set !== 'I' && set !== 'J' && set !== 'K' && set !== 'L' && set !== 'M' && set !== 'N' && set !== 'O' && set !== 'P' && set !== 'Q' && set !== 'R' && set !== 'S' && set !== 'T' && set !== 'U' && set !== 'V' && set !== 'W' && set !== 'X' && set !== 'Y' && set !== 'Z' && set !== 'AA' && set !== 'AB' && set !== 'AC' && set !== 'AD' && set !== 'AE' && set !== 'AF' && set !== 'AG') await runSet('A (tuning vocab)', NOUNS_A, lists, 20261222, examples);
-if (set !== 'A' && set !== 'C' && set !== 'D' && set !== 'E' && set !== 'F' && set !== 'G' && set !== 'H' && set !== 'I' && set !== 'J' && set !== 'K' && set !== 'L' && set !== 'M' && set !== 'N' && set !== 'O' && set !== 'P' && set !== 'Q' && set !== 'R' && set !== 'S' && set !== 'T' && set !== 'U' && set !== 'V' && set !== 'W' && set !== 'X' && set !== 'Y' && set !== 'Z' && set !== 'AA' && set !== 'AB' && set !== 'AC' && set !== 'AD' && set !== 'AE' && set !== 'AF' && set !== 'AG') await runSet('B (held-out vocab)', NOUNS_B, lists, 987654321, examples);
+else if (set !== 'B' && set !== 'C' && set !== 'E' && set !== 'F' && set !== 'G' && set !== 'H' && set !== 'I' && set !== 'J' && set !== 'K' && set !== 'L' && set !== 'M' && set !== 'N' && set !== 'O' && set !== 'P' && set !== 'Q' && set !== 'R' && set !== 'S' && set !== 'T' && set !== 'U' && set !== 'V' && set !== 'W' && set !== 'X' && set !== 'Y' && set !== 'Z' && set !== 'AA' && set !== 'AB' && set !== 'AC' && set !== 'AD' && set !== 'AE' && set !== 'AF' && set !== 'AG' && set !== 'AH') await runSet('A (tuning vocab)', NOUNS_A, lists, 20261222, examples);
+if (set !== 'A' && set !== 'C' && set !== 'D' && set !== 'E' && set !== 'F' && set !== 'G' && set !== 'H' && set !== 'I' && set !== 'J' && set !== 'K' && set !== 'L' && set !== 'M' && set !== 'N' && set !== 'O' && set !== 'P' && set !== 'Q' && set !== 'R' && set !== 'S' && set !== 'T' && set !== 'U' && set !== 'V' && set !== 'W' && set !== 'X' && set !== 'Y' && set !== 'Z' && set !== 'AA' && set !== 'AB' && set !== 'AC' && set !== 'AD' && set !== 'AE' && set !== 'AF' && set !== 'AG' && set !== 'AH') await runSet('B (held-out vocab)', NOUNS_B, lists, 987654321, examples);
 if (set === 'C' || set === 'both') await runSet('C (fresh held-out vocab)', NOUNS_C, lists, 555777999, examples);
 if (set === 'both') await runSet('D (fresh held-out vocab)', NOUNS_D, lists, 42424242, examples);
 if (set === 'E' || set === 'both') await runSet('E (fresh held-out vocab 2026-12-23)', NOUNS_E, lists, 135792468, examples);
@@ -783,3 +804,4 @@ if (set === 'AD' || set === 'both') await runSet('AD (fresh held-out vocab 2026-
 if (set === 'AE' || set === 'both') await runSet('AE (fresh held-out vocab 2026-12-23 13:46)', NOUNS_AE, lists, 11235821, examples);
 if (set === 'AF' || set === 'both') await runSet('AF (fresh held-out vocab 2026-12-23 14:16)', NOUNS_AF, lists, 11235822, examples);
 if (set === 'AG' || set === 'both') await runSet('AG (fresh held-out vocab 2026-12-23 14:46)', NOUNS_AG, lists, 11235823, examples);
+if (set === 'AH' || set === 'both') await runSet('AH (fresh held-out vocab 2026-12-23 15:16)', NOUNS_AH, lists, 11235824, examples);

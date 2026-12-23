@@ -165,13 +165,17 @@
 // (4-7 אותיות) שנשמע כמו מילת־מאגר (אנתרופולוג~תרופה,
 // בוגנוויליה~עוגן) כשהמילה השלמה מדוללת מתחת לסף; בסיס־גזירה
 // מוחרג, ציון חסום מתחת למשחק־מילים שלם; סט AG טרי.
-export const ENGINE_VERSION = '2026-12-23.46';
+// 2026-12-23.47: קשירת הסבר — אזכור גזרתי חושף (מקומח~קמח,
+// עדשת~עדשה, ספר~סופר) בלי משפט־סימן מתרץ, וחיבור־ענף ראשי
+// (וריאנט=פריט) מציין את העוגן כחיבור במקום סימן; morph נשאר
+// סימן חלש. סט AH טרי, בלי תוספת לקסיקון.
+export const ENGINE_VERSION = '2026-12-23.47';
 
 // חתימת מקורות המנוע (orchestrator/theAuthor/candidateDiversity/
 // userImageRepository/seed/rejectedImages). שער מבני
 // (tests/tester-structural.mjs, רץ ב-prebuild) מחשב hash מהקבצים
 // ונכשל אם השתנו בלי bump של ENGINE_VERSION + עדכון החתימה כאן.
-export const ENGINE_SOURCE_HASH = '358671390819c96142ed7560bd5e7a8f646f8a24430e91ea0165b59fa8e0b914';
+export const ENGINE_SOURCE_HASH = '34cdab539b6bec75fbfa51fbc6ea64091410b95a9973ea816836fe05cac0ad32';
 
 // גרסת מוצר אחת לכל התצוגות (כותרת, תחתית, מסכים) — לא מספרים קשיחים מפוזרים.
 export const APP_VERSION = '7.0';

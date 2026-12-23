@@ -31,7 +31,8 @@ import {
   isAssociationDisliked,
   toCanonicalKey,
   getCuratedArchetypeTitles,
-  universalFallbackAnchors
+  universalFallbackAnchors,
+  hebrewDerivationalMatch
 } from './userImageRepository.js';
 import { generateDynamicFallbackCard } from './fallbackCard.js';
 import { isRejectedImageUrl, filterGateClean } from '../data/rejectedImages.js';
@@ -1265,7 +1266,7 @@ export function revealingExplanation(anchorName = '', itemTitle = '', stored = '
     const itemWords = explanationTokens(item).filter(t => !EXPLANATION_STOP.has(t));
     const storedToks = explanationTokens(cleanStored);
     const mentionsItem = itemWords.length > 0 && itemWords.every(w =>
-      storedToks.some(t => explanationTokenMatches(t, w)));
+      storedToks.some(t => explanationTokenMatches(t, w) || hebrewDerivationalMatch(t, w)));
     if (mentionsItem || !item) return cleanStored;
     const bare = item.replace(/^ה(?=[א-ת]{2,})/, '');
     return `${cleanStored.replace(/[.\s]+$/, '')} — וזה הסימן ל${bare}.`;

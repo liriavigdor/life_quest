@@ -1621,6 +1621,35 @@ function explTokenForms(tok) {
   }
   return forms;
 }
+// אזכור גזרתי (לופ 2026-12-23 15:16): הסבר שמור שמזכיר קרוב־גזירה
+// של הפריט כבר חושף אותו — מקומח לקמח, עדשת לעדשה (נסמך), ספר
+// לסופר, מנעול למנעולן, נורות למנורה, גדר למגדרה, סבתא לסבא —
+// אבל בדיקת טוקן־מדויק פספסה את כולם והוסיפה משפט־סימן מתרץ
+// על הסבר שכבר חושף (sign-clean 6.8-10.8% בכל סט, גם B מותאם).
+// המנגנון: שלד גזרתי — קילוף קידומות/סיומות מורפולוגיות והסרת
+// ו/י פנימיות (אותיות־תנועה), בלי למזג א/ע או ח/כ (ראש != רעש).
+// התאמה: שלדים שווים, הכלה, או תת־רצף בהפרש <=2 (סבא בתוך
+// סבתא) — לא החלפת אות (קמח != קמה). שלד קצר מ־3 לא מתאים.
+function derivationalSkeleton(w0) {
+  let w = normalizeHebrewLetters(String(w0 || '').toLowerCase());
+  for (let i = 0; i < 2; i++) {
+    if (/^[והבלמשכ]/.test(w) && w.length - 1 >= 3) w = w.slice(1); else break;
+  }
+  for (let i = 0; i < 2; i++) {
+    const m = w.match(/(?:ים|ות|ית|ה|ת|ן|י)$/);
+    if (m && w.length - m[0].length >= 3) w = w.slice(0, -m[0].length); else break;
+  }
+  if (w.length > 3) w = w[0] + w.slice(1).replace(/[וי]/g, '');
+  return w;
+}
+const isSubsequence = (a, b) => { let i = 0; for (const ch of b) if (ch === a[i]) i++; return i === a.length; };
+export function hebrewDerivationalMatch(a, b) {
+  const sa = derivationalSkeleton(a), sb = derivationalSkeleton(b);
+  if (sa.length < 3 || sb.length < 3 || sa[0] !== sb[0]) return false;
+  if (sa === sb || sa.includes(sb) || sb.includes(sa)) return true;
+  const [short, long] = sa.length <= sb.length ? [sa, sb] : [sb, sa];
+  return long.length - short.length <= 2 && isSubsequence(short, long);
+}
 function explanationMentionsTerm(expl, term) {
   const words = String(term || '').split(/[\s,\-–—]+/).filter(w => w.length >= 2 && !EXPL_STOP.has(w));
   // מונח שכלו מילת־עצירה (של = צעיף, עם = אנשים) אינו "מוזכר" בכל
@@ -1631,7 +1660,8 @@ function explanationMentionsTerm(expl, term) {
     .map(t => normalizeHebrewLetters(t.toLowerCase()));
   return words.every(w => {
     const wf = explTokenForms(normalizeHebrewLetters(w.toLowerCase()));
-    return toks.some(t => [...explTokenForms(t)].some(f => wf.has(f)));
+    return toks.some(t => [...explTokenForms(t)].some(f => wf.has(f))
+      || hebrewDerivationalMatch(t, w));
   });
 }
 function signClause(term) {
@@ -1660,15 +1690,23 @@ export function bindRevealingExplanation(expl = '', term = '', anchorTitle = '',
     const pun = `הצליל של ״${variant}״ מזכיר ״${cleanTerm}״ — החיבור ל${cleanTerm} הוא הצליל הדומה`;
     return cleanExpl ? `${cleanExpl.replace(/[.\s]+$/, '')} — ${pun}.` : `${pun}.`;
   }
-  const hasBridge = variant && variant !== cleanTerm
+  // וריאנט שווה לפריט עצמו בענף ראשי/ידוע/נרדפת הוא חיבור־ענף
+  // מפורש במאגר (פרפר לאביב, ינשוף לחוכמה, מערוך לקמח) — הגשר
+  // הוא העוגן עצמו, וההסבר מציין אותו כחיבור במקום משפט־סימן
+  // מתרץ. סצנת־מורפולוגיה מנוחשת (morph) נשארת סימן חלש.
+  const anchor = String(anchorTitle || '').trim();
+  const selfBridge = variant && variant === cleanTerm && anchor && anchor !== cleanTerm
     && ['primary', 'known', 'synonym'].includes(matchedKind);
+  const hasBridge = variant && (variant !== cleanTerm || selfBridge)
+    && ['primary', 'known', 'synonym'].includes(matchedKind);
+  const bridgeTail = selfBridge ? anchor : variant;
   if (cleanExpl && hasBridge) {
-    return `${cleanExpl.replace(/[.\s]+$/, '')} — החיבור ל${cleanTerm.replace(/^ה(?=[א-ת]{2,})/, '')} — ${variant}.`;
+    return `${cleanExpl.replace(/[.\s]+$/, '')} — החיבור ל${cleanTerm.replace(/^ה(?=[א-ת]{2,})/, '')} — ${bridgeTail}.`;
   }
   if (cleanExpl) return `${cleanExpl.replace(/[.\s]+$/, '')} — ${signClause(cleanTerm)}.`;
   const scene = CATEGORY_SCENES[matchedVariant] || 'בתמונה הזו';
-  const anchor = String(anchorTitle || '').trim();
   if (hasBridge) {
+    if (selfBridge) return `${scene} — החיבור ל${cleanTerm.replace(/^ה(?=[א-ת]{2,})/, '')} — ${anchor}.`;
     return anchor
       ? `${scene}, ליד ${anchor} — החיבור ל${cleanTerm.replace(/^ה(?=[א-ת]{2,})/, '')} — ${variant}.`
       : `${scene} — החיבור ל${cleanTerm.replace(/^ה(?=[א-ת]{2,})/, '')} — ${variant}.`;
