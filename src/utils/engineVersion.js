@@ -88,13 +88,17 @@
 // (־יזם דוקטרינה, ־טיה/־כיה/־גיה/־זיה/־ציה מופשט, ־טורה תחום,
 // ־סקופ/־מטר מכשיר, ־יסט אדם, סוכן ־ָן בלי ו/י — לא הקטנת ־ון,
 // ־ציק הקטנת־אדם); סט P טרי במגה, בלי תוספת לקסיקון.
-export const ENGINE_VERSION = '2026-12-23.29';
+// 2026-12-23.30: הסקה מורפולוגית סבב 4 — ־לוג עצמה היא הסיומת
+// (לא רשימת איותי תנועה שפספסה אקולוג/נוירולוג), ־גרף/־גרמה
+// רושם/רישום, ־ניה/־דיה/־פיה/־ביה מופשט/אמנות שאול, קטילה
+// שם־פעולה; סט Q טרי במגה, בלי תוספת לקסיקון.
+export const ENGINE_VERSION = '2026-12-23.30';
 
 // חתימת מקורות המנוע (orchestrator/theAuthor/candidateDiversity/
 // userImageRepository/seed/rejectedImages). שער מבני
 // (tests/tester-structural.mjs, רץ ב-prebuild) מחשב hash מהקבצים
 // ונכשל אם השתנו בלי bump של ENGINE_VERSION + עדכון החתימה כאן.
-export const ENGINE_SOURCE_HASH = '7da14388f3f75fdd0a3d177c20f187fc87b59f2aacb81702cb7b375df610b3c6';
+export const ENGINE_SOURCE_HASH = '8f4a9a8a42b72b1d6c2b685dbb4f044ae61df0defb261cf221089f8ef48ed091';
 
 // גרסת מוצר אחת לכל התצוגות (כותרת, תחתית, מסכים) — לא מספרים קשיחים מפוזרים.
 export const APP_VERSION = '7.0';

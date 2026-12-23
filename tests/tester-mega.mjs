@@ -263,6 +263,26 @@ const NOUNS_P = [
   ['כורך'], ['דפס'], ['חרט'], ['מזגג'], ['רפד'], ['סייד'], ['טייח'], ['מסגר'], ['שרברב'], ['רצען'],
 ];
 
+// Set Q: fresh held-out vocab authored 2026-12-23 06:16 loop, before any
+// fix this run, zero overlap with A-P nouns/tokens (script-verified).
+// Stresses general mechanisms: ketila verbal nouns, loan abstract/art
+// -nia/-dia/-phia, -graph/-gram, -log persons, tiktil/kitul abstracts,
+// maktal places, katlan trait persons, loan concrete food, -tzia
+// abstracts, hitkatlut process nouns. Mechanism batch must not fit Q
+// nouns; Q/K/L/B measure generalization.
+const NOUNS_Q = [
+  ['ספירה'], ['שמירה'], ['חקירה'], ['סקירה'], ['מכירה'], ['חתימה'], ['שליחה'], ['בחינה'], ['רכישה'], ['סליחה'],
+  ['סימפוניה'], ['הרמוניה'], ['אירוניה'], ['מלודיה'], ['קומדיה'], ['טרגדיה'], ['פרודיה'], ['אוטופיה'], ['דיסטופיה'], ['קלסטרופוביה'],
+  ['סיסמוגרף'], ['קרדיוגרף'], ['טלגרף'], ['פונוגרף'], ['הולוגרמה'], ['דיאגרמה'], ['אנגרמה'], ['טלגרמה'], ['פיקטוגרמה'], ['כוריאוגרף'],
+  ['ביולוג'], ['גאולוג'], ['זואולוג'], ['אקולוג'], ['נוירולוג'], ['קרדיולוג'], ['דרמטולוג'], ['אורולוג'], ['גינקולוג'], ['אופטלמולוג'],
+  ['תכנון'], ['תיקון'], ['ניתוח'], ['פיתוח'], ['טיפוח'], ['גידול'], ['חיבור'], ['סיפור'], ['ביקור'], ['טיפול'],
+  ['מקלט'], ['מקדש'], ['מזבח'], ['משכן'], ['מקווה'], ['מעבדה'], ['מחלקה'], ['מחסה'], ['מבצר'], ['מעון'],
+  ['עקשן'], ['ביישן'], ['קמצן'], ['ותרן'], ['סלחן'], ['פחדן'], ['גאוותן'], ['חמדן'], ['רגזן'], ['שתקן'],
+  ['טורטייה'], ['נאצוס'], ['גוואקמולי'], ['צימצורי'], ['טפנד'], ['ברוסקטה'], ['פניני'], ['ריזוטו'], ['פאייה'], ['בוריטו'],
+  ['אינטואיציה'], ['אמביציה'], ['קואליציה'], ['אופוזיציה'], ['אינפלציה'], ['דפלציה'], ['סטגנציה'], ['ביורוקרטיה'], ['אריסטוקרטיה'], ['טכנוקרטיה'],
+  ['התלבטות'], ['התארגנות'], ['התבוננות'], ['התמודדות'], ['התגברות'], ['התפשטות'], ['התכווצות'], ['התרחבות'], ['התקררות'], ['התחממות'],
+];
+
 const VERBS = ['לקנות','להזמין','להביא','לסדר','לבדוק','להכין','לשלוח','להחזיר','לתקן','לנקות','לרשום','לזכור'];
 const PEOPLE = ['לאמא','לאבא','לדנה','ליוסי','למפקד','לשכן','לחבר','לאחות','לסבתא','למנהל'];
 const TIMES = ['מחר','היום בערב','ביום שישי','בבוקר','אחרי העבודה','בשבוע הבא','לפני החג','בצהריים'];
@@ -432,8 +452,8 @@ const lists = Number((process.argv.find(a => a.startsWith('--lists=')) || '--lis
 const set = (process.argv.find(a => a.startsWith('--set=')) || '--set=both').split('=')[1];
 const examples = Number((process.argv.find(a => a.startsWith('--examples=')) || '--examples=15').split('=')[1]);
 if (set === 'D') await runSet('D (fresh held-out vocab)', NOUNS_D, lists, 42424242, examples);
-else if (set !== 'B' && set !== 'C' && set !== 'E' && set !== 'F' && set !== 'G' && set !== 'H' && set !== 'I' && set !== 'J' && set !== 'K' && set !== 'L' && set !== 'M' && set !== 'N' && set !== 'O' && set !== 'P') await runSet('A (tuning vocab)', NOUNS_A, lists, 20261222, examples);
-if (set !== 'A' && set !== 'C' && set !== 'D' && set !== 'E' && set !== 'F' && set !== 'G' && set !== 'H' && set !== 'I' && set !== 'J' && set !== 'K' && set !== 'L' && set !== 'M' && set !== 'N' && set !== 'O' && set !== 'P') await runSet('B (held-out vocab)', NOUNS_B, lists, 987654321, examples);
+else if (set !== 'B' && set !== 'C' && set !== 'E' && set !== 'F' && set !== 'G' && set !== 'H' && set !== 'I' && set !== 'J' && set !== 'K' && set !== 'L' && set !== 'M' && set !== 'N' && set !== 'O' && set !== 'P' && set !== 'Q') await runSet('A (tuning vocab)', NOUNS_A, lists, 20261222, examples);
+if (set !== 'A' && set !== 'C' && set !== 'D' && set !== 'E' && set !== 'F' && set !== 'G' && set !== 'H' && set !== 'I' && set !== 'J' && set !== 'K' && set !== 'L' && set !== 'M' && set !== 'N' && set !== 'O' && set !== 'P' && set !== 'Q') await runSet('B (held-out vocab)', NOUNS_B, lists, 987654321, examples);
 if (set === 'C' || set === 'both') await runSet('C (fresh held-out vocab)', NOUNS_C, lists, 555777999, examples);
 if (set === 'both') await runSet('D (fresh held-out vocab)', NOUNS_D, lists, 42424242, examples);
 if (set === 'E' || set === 'both') await runSet('E (fresh held-out vocab 2026-12-23)', NOUNS_E, lists, 135792468, examples);
@@ -448,3 +468,4 @@ if (set === 'M' || set === 'both') await runSet('M (fresh held-out vocab 2026-12
 if (set === 'N' || set === 'both') await runSet('N (fresh held-out vocab 2026-12-23 04:46)', NOUNS_N, lists, 223606797, examples);
 if (set === 'O' || set === 'both') await runSet('O (fresh held-out vocab 2026-12-23 05:16)', NOUNS_O, lists, 264575131, examples);
 if (set === 'P' || set === 'both') await runSet('P (fresh held-out vocab 2026-12-23 05:46)', NOUNS_P, lists, 987123654, examples);
+if (set === 'Q' || set === 'both') await runSet('Q (fresh held-out vocab 2026-12-23 06:16)', NOUNS_Q, lists, 31415926, examples);
