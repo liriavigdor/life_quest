@@ -155,13 +155,19 @@
 // קנס 4 היה זול מעלות שיבוץ אבסורדי במסגרת אחת, אז הסיפור
 // התפצל לשתי פעולות מנויות (דו־פסוקיתי AE טרי 43.5%->8.0%,
 // K/L/B ->5.5/5.5/2.5%, בלי ריק/חריגה נוספים); סט AE טרי.
-export const ENGINE_VERSION = '2026-12-23.44';
+// 2026-12-23.45: העדפת טרנספורמציה בתוך מסגרת אחת — תואר־
+// טרנספורמציה ראשון בבונוס (0.5->-1, הפסיד למשבצות־אפס אף
+// שחוסך מילה) ותואר שני מוערם על אותו מארח ("הלוח המחשמל
+// הצבעוני"), אותו תואר פעמיים חסום; trans/list AF טרי
+// 0.73->0.79, K/L לא־מותאמים 0.72/0.66->0.79/0.72, בלי
+// ריק/חריגה נוספים; סט AF טרי, בלי תוספת לקסיקון.
+export const ENGINE_VERSION = '2026-12-23.45';
 
 // חתימת מקורות המנוע (orchestrator/theAuthor/candidateDiversity/
 // userImageRepository/seed/rejectedImages). שער מבני
 // (tests/tester-structural.mjs, רץ ב-prebuild) מחשב hash מהקבצים
 // ונכשל אם השתנו בלי bump של ENGINE_VERSION + עדכון החתימה כאן.
-export const ENGINE_SOURCE_HASH = '789a0d9a29d9fe557ce22cda19e195d2ca16a3cae44825512185b486db67ee74';
+export const ENGINE_SOURCE_HASH = 'bdae50b167a78d9f28d4303b5bc29ed88ba7aa349837b67688895d10e165496b';
 
 // גרסת מוצר אחת לכל התצוגות (כותרת, תחתית, מסכים) — לא מספרים קשיחים מפוזרים.
 export const APP_VERSION = '7.0';

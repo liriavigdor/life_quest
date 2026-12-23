@@ -1751,10 +1751,19 @@ function slotOptions(node, frame, usedSlots) {
   const options = [];
   const { role, label } = node;
   const adj = transformAdjective(label);
-  if (adj && !usedSlots.has('adjective')
+  // טרנספורמציה היא צורת הכיסוי המועדפת (תקן לירי: עוגן הופך
+  // לתואר של מארח, לא פריט נוסף ברשימה), אבל קנס 0.5 הפסיד
+  // למשבצות־אפס (מושא/במה טבעית/לבוש) אף שתואר חוסך מילה —
+  // trans/list נשאר 0.66-0.73 בכל הסטים אחרי כיול המסגרת
+  // האחת (AE/AF/K/L/B). בונוס לתואר ראשון, ותואר שני מוערם
+  // על אותו מארח ("הלוח המחשמל הצבעוני" — ערימת תארים מיודעים
+  // תקינה בעברית) במקום ליד/ליווי אבסורדי בשתי מילים; אותו
+  // תואר פעמיים באותה מסגרת חסום.
+  const adjCount = usedSlots.has('adjective2') ? 2 : usedSlots.has('adjective') ? 1 : 0;
+  if (adj && adjCount < 2 && !usedSlots.has(`adj:${adj.masc}`)
     && !['location', 'place', 'event'].includes(role)
     && !/מפל|נהר|אגם|ים|חוף|יער|מדבר|הר|גבעה|אי(\s|$)/.test(normalizeConstructLabel(label))) {
-    options.push({ kind: 'adjective', node, penalty: 0.5 });
+    options.push({ kind: 'adjective', node, penalty: adjCount === 0 ? -1 : 0 });
   }
   if (professionForm(label) && !usedSlots.has('object')) {
     options.push({ kind: 'profession', node, penalty: 0 });
@@ -1990,7 +1999,13 @@ function buildComposedSceneUncached(nodes, objectForm = 'definite', ceilingOverr
           .sort((a, b) => a.penalty - b.penalty).slice(0, 5)) {
           placed = true;
           const nextUsed = used.map(u => new Set(u));
-          nextUsed[fi].add(option.kind === 'profession' ? 'object' : option.kind);
+          if (option.kind === 'adjective') {
+            nextUsed[fi].add(used[fi].has('adjective') ? 'adjective2' : 'adjective');
+            const a = transformAdjective(option.node.label);
+            if (a) nextUsed[fi].add(`adj:${a.masc}`);
+          } else {
+            nextUsed[fi].add(option.kind === 'profession' ? 'object' : option.kind);
+          }
           if (option.rel) nextUsed[fi].add(`rel:${option.rel}`);
           assignment.slots.push({ ...option, frame: fi });
           assignment.penalty += option.penalty;
