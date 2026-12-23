@@ -1302,6 +1302,7 @@ export function broadFallbackCandidates(taskText = '', branchKeyword = '', limit
       emoji: h.emoji || '⭐',
       explanation: revealingExplanation(h.title || cleanTask, itemTerm, h.explanation),
       fromPool: true,
+      sceneSign: Boolean(h.sceneSign),
       source: 'thematic_pool_fallback'
     }));
   const diversified = diversifyCandidates(mapped, limit, `${cleanTask} ${branch}`.trim());
@@ -1345,6 +1346,11 @@ export async function agent1ExtractBranchesAndSearch(taskText = '', options = {}
 
   // 1. חיפוש ראשוני ומיידי ב"המאגר שלי" (433 תמונות מאומתות) לפני פנייה ל-Gemini!
   const branchCandidates = [];
+  // מועמדי סצנה־מנוחשת (sceneSign) אינם ממלאים את המכסה: קודם הם
+  // חסמו למה/קטלוג/נרדפות/Gemini והשאירו תמונה לא־קשורה עם
+  // משפט־סימן (כומתה->ארגז כלים, לירי חי 2026-12-23). הם רזרבה
+  // אחרונה לפני יתד, ב-agent2.
+  const sceneReserveCandidates = [];
   const seenUrls = new Set();
 
   // סוכן 1 סורק את המאגר לפי ענפים מדויקים בלבד (minScore: 220 מונע זליגת מילים נרדפות חלשות כמו משאית -> רמזור!)
@@ -1353,18 +1359,24 @@ export async function agent1ExtractBranchesAndSearch(taskText = '', options = {}
   const allUserMatches = [...userMatchesBranch, ...userMatchesFull];
 
   for (const userMatch of allUserMatches) {
-    if (branchCandidates.length >= maxCandidates) break;
+    if (branchCandidates.length >= maxCandidates && sceneReserveCandidates.length >= maxCandidates) break;
     if (userMatch && userMatch.imageUrl && !userMatch.imageUrl.startsWith('data:image/svg') && !seenUrls.has(userMatch.imageUrl)) {
       if (!isAssociationDisliked(cleanTask, userMatch.imageUrl)) {
         seenUrls.add(userMatch.imageUrl);
-        branchCandidates.push({
+        const entry = {
           anchorName: userMatch.title || branchKeyword,
           imageUrl: userMatch.imageUrl,
           emoji: userMatch.emoji || '⭐',
           explanation: revealingExplanation(userMatch.title || branchKeyword, itemTerm, userMatch.explanation),
           fromPool: true,
-          source: 'user_approved'
-        });
+          sceneSign: Boolean(userMatch.sceneSign),
+          source: userMatch.sceneSign ? 'scene_sign_reserve' : 'user_approved'
+        };
+        if (userMatch.sceneSign) {
+          if (sceneReserveCandidates.length < maxCandidates) sceneReserveCandidates.push(entry);
+        } else if (branchCandidates.length < maxCandidates) {
+          branchCandidates.push(entry);
+        }
       }
     }
   }
@@ -1403,6 +1415,7 @@ export async function agent1ExtractBranchesAndSearch(taskText = '', options = {}
       const lemmaMatches = findBestUserImagesForTask(lemma, maxCandidates, { mode: 'branches', minScore: 220, bindTerm: itemTerm });
       for (const m of lemmaMatches) {
         if (branchCandidates.length >= maxCandidates) break;
+        if (m?.sceneSign) continue;
         if (m && m.imageUrl && !m.imageUrl.startsWith('data:image/svg') && !seenUrls.has(m.imageUrl)) {
           if (!isAssociationDisliked(cleanTask, m.imageUrl)) {
             seenUrls.add(m.imageUrl);
@@ -1543,6 +1556,7 @@ export async function agent1ExtractBranchesAndSearch(taskText = '', options = {}
     branchKeyword,
     aiReasoning,
     reserveAssociations,
+    sceneReserveCandidates: filterGateClean(sceneReserveCandidates),
     branchCandidates: gateCleanCandidates,
     isComplete: gateCleanCandidates.length >= maxCandidates
   };
@@ -1603,8 +1617,19 @@ export async function agent2SearchRootAndCompleteFromWeb(agent1Result, rawTaskTe
   // אם הוגדר skipWeb (למשל ב-Pass 1 המהיר): לא פונים לרשת לעולם ולא מחכים!
   if (options.skipWeb) {
     if (candidates.length < maxCandidates) {
-      candidates.push(...broadFallbackCandidates(
-        cleanTask, agent1Result.branchKeyword || '', maxCandidates - candidates.length, seenUrls));
+      const broad = broadFallbackCandidates(
+        cleanTask, agent1Result.branchKeyword || '', maxCandidates, seenUrls);
+      // גשרים אמיתיים מה-fallback לפני רזרבת סצנה, סצנה לפני יתד.
+      const strong = broad.filter(c => !c.sceneSign && !c.universalPeg);
+      const weak = broad.filter(c => c.sceneSign || c.universalPeg);
+      for (const c of [...strong,
+        ...(agent1Result.sceneReserveCandidates || []).filter(c => !seenUrls.has(c.imageUrl)),
+        ...weak]) {
+        if (candidates.length >= maxCandidates) break;
+        if (seenUrls.has(c.imageUrl)) continue;
+        seenUrls.add(c.imageUrl);
+        candidates.push(c);
+      }
     }
     return filterGateClean(candidates).slice(0, maxCandidates);
   }
@@ -1694,7 +1719,15 @@ export async function agent2SearchRootAndCompleteFromWeb(agent1Result, rawTaskTe
     agent1Result.visionAuditLog = visionAuditLog;
   }
 
-  // אחרי Gemini/רשת: עדיין חסר — עוגן־יתד מהמאגר לפני placeholder.
+  // אחרי Gemini/רשת: רזרבת סצנה־מנוחשת, ורק אז יתד שרירותי.
+  if (candidates.length < maxCandidates) {
+    for (const c of agent1Result.sceneReserveCandidates || []) {
+      if (candidates.length >= maxCandidates) break;
+      if (!c.imageUrl || seenUrls.has(c.imageUrl)) continue;
+      seenUrls.add(c.imageUrl);
+      candidates.push(c);
+    }
+  }
   if (candidates.length < maxCandidates) {
     const used = new Set(candidates.map(c => c.imageUrl).filter(Boolean));
     for (const peg of universalFallbackAnchors(agent1Result.branchKeyword || cleanTask, maxCandidates - candidates.length, used, extractTaskItemTerm(cleanTask) || cleanTask)) {

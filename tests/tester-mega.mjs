@@ -10,7 +10,7 @@ import { initUserImageRepository, findBestUserImagesForTask, toCanonicalKey, uni
 import { assignAnchorsToList, silhouetteFamilyOf, isLiteralAnchor } from '../src/utils/candidateDiversity.js';
 import {
   authorWeaveStory, hasEnumerationOnlyStory, hasBrokenAnchorName,
-  countStoryWords, storyWordBudget, countStoryTransformations, validateStoryAnchors,
+  countStoryWords, storyWordBudget, countStoryTransformations, validateStoryAnchors, countStoryClauses,
 } from '../src/utils/theAuthorStoryEngine.js';
 
 const orch = readFileSync(new URL('../src/utils/mnemonicPipelineOrchestrator.js', import.meta.url), 'utf8');
@@ -443,6 +443,25 @@ const NOUNS_Z = [
   ['נווט'], ['מכונאי'], ['חשמלאית'], ['רצף'], ['רתך'], ['לווייתן'], ['כריש'], ['תמנון'], ['מדוזה'], ['סרטן'],
 ];
 
+// Set AA: fresh held-out phrases authored 2026-12-23 11:12 loop, before
+// any fix this run, after לירי's live complaint (כומתה/משקפי שמש:
+// unrelated image + sign-clause explanation counted "clean"). Natural
+// compound shopping nouns — phrases never in A-Z (script-verified);
+// component tokens overlap A-Z as in real lists, declared. Measures
+// sign-clause / scene-fallback quality, not fitted vocabulary.
+const NOUNS_AA = [
+  ['אפוד מגן','אפוד'],['חגורת הצלה','חגורה'],['מצוף ים','מצוף'],['גלגל הצלה','גלגל'],['משקפת לילה','משקפת'],['פנס יד','פנס'],['אולר שוויצרי','אולר'],['מצית גז','מצית'],['נר נשמה','נר'],['קטורת'],
+  ['שמן אתרי','שמן'],['קרם גילוח','קרם'],['סכין גילוח','סכין'],['מכונת תספורת','מכונה'],['מברשת נעליים','מברשת'],['משחת נעליים','משחה'],['שרוך נעל','שרוך'],['סוליית גומי','סוליה'],['עקב גבוה','עקב'],['מגף גומי','מגף'],
+  ['כפכף'],['סנדל עור','סנדל'],['נעלי ספורט','נעליים'],['חליפת טרנינג','חליפה'],['מכנס קצר','מכנס'],['חולצת טריקו','חולצה'],['סווטשירט'],['זקט עור','זקט'],['מעיל גשם','מעיל'],['מטריית חוף','מטרייה'],
+  ['כיסא חוף','כיסא'],['מגבת רחצה','מגבת'],['חלוק רחצה','חלוק'],['כובע רחצה','כובע'],['משקפי צלילה','משקפיים'],['שנורקל צלילה','שנורקל'],['חליפת גלישה','חליפה'],['גלשן גלים','גלשן'],['חסקת הצלה','חסקה'],['סירת גומי','סירה'],
+  ['מנוע סירה','מנוע'],['עוגן סירה','עוגן'],['חבל עגינה','חבל'],['מפרש ראשי','מפרש'],['תרמיל גב','תרמיל'],['אוהל משפחתי','אוהל'],['מזרן מתנפח','מזרן'],['כרית צוואר','כרית'],['שמיכת פוך','שמיכה'],['סדין גומי','סדין'],
+  ['ציפית כרית','ציפית'],['וילון אטום','וילון'],['תריס גלילה','תריס'],['ידית חלון','ידית'],['מנעול דלת','מנעול'],['מפתח רזרבה','מפתח'],['שרשרת ביטחון','שרשרת'],['עינית דלת','עינית'],['פעמון דלת','פעמון'],['אינטרקום וידאו','אינטרקום'],
+  ['מצלמת אבטחה','מצלמה'],['גלאי תנועה','גלאי'],['אזעקת רכב','אזעקה'],['שלט רחוק','שלט'],['סוללת ליתיום','סוללה'],['מטען מהיר','מטען'],['מפצל חשמל','מפצל'],['שקע כפול','שקע'],['תקע חשמל','תקע'],['מנורת קריאה','מנורה'],
+  ['אהיל בד','אהיל'],['שעון קיר עגול','שעון'],['מראה עגולה','מראה'],['מסגרת תמונה','מסגרת'],['אלבום תמונות','אלבום'],['מצלמת פילם','מצלמה'],['עדשת מצלמה','עדשה'],['חצובת מצלמה','חצובה'],['תיק מצלמה','תיק'],['דיסק קשיח חיצוני','דיסק'],
+  ['מקלדת מכנית','מקלדת'],['עכבר גיימינג','עכבר'],['מסך קעור','מסך'],['רמקול בלוטות','רמקול'],['אוזניות קשת','אוזניות'],['מיקרופון שולחני','מיקרופון'],['מצלמת אינטרנט','מצלמה'],['כיסא גיימינג','כיסא'],['שולחן מתכוונן','שולחן'],['פונפון'],
+  ['דבק חם','דבק'],['סרט מדבקה','סרט'],['בשמים'],['בגד חורף','בגד'],['כובע צמר','כובע'],['צעיף משי','צעיף'],['כפפות עבודה','כפפות'],['משקפי מגן','משקפיים'],['אטמי אוזניים','אטמים'],['מסכת אבק','מסכה'],
+];
+
 const VERBS = ['לקנות','להזמין','להביא','לסדר','לבדוק','להכין','לשלוח','להחזיר','לתקן','לנקות','לרשום','לזכור'];
 const PEOPLE = ['לאמא','לאבא','לדנה','ליוסי','למפקד','לשכן','לחבר','לאחות','לסבתא','למנהל'];
 const TIMES = ['מחר','היום בערב','ביום שישי','בבוקר','אחרי העבודה','בשבוע הבא','לפני החג','בצהריים'];
@@ -482,7 +501,7 @@ const variants = (w0) => {
   return out;
 };
 const tokenHit = (text, expected) => {
-  const toks = String(text || '').split(/[\s,.\-–—!?()"']+/).filter(Boolean);
+  const toks = String(text || '').split(/[\s,.\-–—!?()"':;]+/).filter(Boolean);
   return expected.some(e => e.split(' ').every(part =>
     toks.some(t => [...variants(t)].some(v => variants(part).has(v) || (Math.min(v.length, part.length) >= 4 && (v.includes(part) || part.includes(v)))))));
 };
@@ -518,8 +537,13 @@ async function runSet(name, nouns, lists, seed, examples) {
     explPresent: 0, explReveals: 0, explItem: 0, imgOk: 0, collisions: 0, adjFam: 0,
     storyEmpty: 0, storyEnum: 0, storyOver: 0, storyBroken: 0, storyAnchorsOk: 0,
     storyWords: 0, storyTrans: 0, storyInversions: 0, lists: 0, storyLists: 0, peg: 0,
-    storyPlay: 0, storyPlayRepeat: 0, storyVerbRepeat: 0, storyDoubleEt: 0, storyIntransEt: 0, pegTitles: new Set() };
-  const fails = { extract: [], missing: [], weak: [], literal: [], noExpl: [], story: [] };
+    storyPlay: 0, storyPlayRepeat: 0, storyVerbRepeat: 0, storyDoubleEt: 0, storyIntransEt: 0, pegTitles: new Set(),
+    // Honest quality split (לירי live 2026-12-23 11:12): scene+sign was
+    // counted "clean" while the image was unrelated and the explanation
+    // only rationalized it ("זה הסימן לכומתה"). Strong = clean with a
+    // real stored bridge explanation; signClean = clean only via sign.
+    strongClean: 0, signClean: 0, bridgeClean: 0, signClause: 0, sceneSign: 0, storyTwoClause: 0, storyClauses: 0 };
+  const fails = { extract: [], missing: [], weak: [], literal: [], noExpl: [], story: [], reveals: [] };
   const nounStats = new Map();
   const bump = (noun, key) => { const s = nounStats.get(noun) || { total: 0, missing: 0, weak: 0, noExpl: 0 }; s[key]++; nounStats.set(noun, s); };
   const t0 = performance.now();
@@ -543,16 +567,20 @@ async function runSet(name, nouns, lists, seed, examples) {
       if (tokenHit(st.branch, st.expected)) m.extractHit++;
       else if (fails.extract.length < examples) fails.extract.push(`"${st.task}" branch="${st.branch}" expected=${st.expected.join('/')}`);
       const n = st.candidates.length;
+      const chosenExpl = a.chosen?.explanation || '';
+      const hasSign = /הסימן ל|מסתתר הסימן/.test(chosenExpl);
+      if (a.chosen && hasSign) m.signClause++;
       if (!a.chosen || n === 0) { m.missing++; bump(st.expected[0],'missing'); if (fails.missing.length < examples) fails.missing.push(`"${st.task}" branch="${st.branch}"`); }
-      else if (n < 3 || a.weakAnchor || a.chosen.universalPeg) { m.weak++; if (a.chosen.universalPeg) { m.peg++; m.pegTitles.add(a.chosen.title); } bump(st.expected[0],'weak'); if (fails.weak.length < examples) fails.weak.push(`"${st.task}" branch="${st.branch}" n=${n} -> ${a.chosen.title}`); }
-      else m.clean++;
+      else if (n < 3 || a.weakAnchor || a.chosen.universalPeg || a.chosen.sceneSign) { m.weak++; if (a.chosen.universalPeg) { m.peg++; m.pegTitles.add(a.chosen.title); } bump(st.expected[0],'weak'); if (fails.weak.length < examples) fails.weak.push(`"${st.task}" branch="${st.branch}" n=${n} scene=${Boolean(a.chosen.sceneSign)} -> ${a.chosen.title}`); }
+      else { m.clean++; if (hasSign) m.signClean++; else if (/החיבור ל/.test(chosenExpl)) m.bridgeClean++; else m.strongClean++; }
+      if (a.chosen && (hasSign || a.chosen.sceneSign || a.chosen.universalPeg)) m.sceneSign++;
       if (a.chosen) {
         m.chosen++;
         if (isLiteralAnchor(a.chosen, `${st.branch} ${st.task}`)) { m.literal++; if (fails.literal.length < examples) fails.literal.push(`"${st.task}" -> ${a.chosen.title}`); }
         // Live displays chosen.explanation (bound to the item term); the raw
       // stored contextExplanations[branch] is not what the user sees.
       const expl = a.chosen.explanation || a.chosen.contextExplanations?.[st.branch] || '';
-        if (expl) { m.explPresent++; if (tokenHit(expl, st.expected) || tokenHit(expl, [st.branch])) m.explReveals++; if (tokenHit(expl, st.expected)) m.explItem++; }
+        if (expl) { m.explPresent++; if (tokenHit(expl, st.expected) || tokenHit(expl, [st.branch])) m.explReveals++; if (tokenHit(expl, st.expected)) m.explItem++; else if (fails.reveals.length < examples) fails.reveals.push(`"${st.task}" branch="${st.branch}" -> ${a.chosen.title} | ${expl}`); }
         else { bump(st.expected[0],'noExpl'); if (fails.noExpl.length < examples) fails.noExpl.push(`"${st.task}" branch="${st.branch}" -> ${a.chosen.title}`); }
         if (imageExists(a.chosen)) m.imgOk++;
       }
@@ -561,7 +589,7 @@ async function runSet(name, nouns, lists, seed, examples) {
     if (labels.length === 5) {
       m.storyLists++;
       const story = authorWeaveStory(labels);
-      if (!story) m.storyEmpty++;
+      if (!story) { m.storyEmpty++; if (fails.story.length < examples) fails.story.push(`EMPTY [${labels.join('|')}]`); }
       else {
         if (hasEnumerationOnlyStory(story)) { m.storyEnum++; if (fails.story.length < examples) fails.story.push(`ENUM [${labels.join('|')}] "${story}"`); }
         if (countStoryWords(story) > storyWordBudget(labels)) { m.storyOver++; if (fails.story.length < examples) fails.story.push(`OVER ${countStoryWords(story)}w [${labels.join('|')}] "${story}"`); }
@@ -569,6 +597,9 @@ async function runSet(name, nouns, lists, seed, examples) {
         if (validateStoryAnchors(story, labels)) m.storyAnchorsOk++;
         m.storyWords += countStoryWords(story);
         m.storyTrans += countStoryTransformations(story, labels);
+        const clauses = countStoryClauses(story);
+        m.storyClauses += clauses;
+        if (clauses >= 2) { m.storyTwoClause++; if (fails.story.length < examples) fails.story.push(`TWO-CLAUSE [${labels.join('|')}] "${story}"`); }
         // order inversions: first-mention positions of short forms
         const toks = story.replace(/[.,]/g, ' ').split(/\s+/).filter(Boolean);
         const playCount = toks.filter(t => /^ו?שיחק/.test(t)).length;
@@ -596,12 +627,14 @@ async function runSet(name, nouns, lists, seed, examples) {
   console.log(`\n=== MEGA set ${name}: ${m.lists} lists, ${m.items} items, ${(ms / 1000).toFixed(1)}s (${(ms / m.items).toFixed(1)}ms/item) ===`);
   console.log(`extraction hit:      ${pc(m.extractHit, m.items)}`);
   console.log(`clean/weak/missing:  ${pc(m.clean, m.items)} / ${m.weak} (peg ${m.peg}, distinct peg titles ${m.pegTitles.size}) / ${m.missing}`);
+  console.log(`quality split:       strong-clean ${pc(m.strongClean, m.items)}  bridge-clean ${pc(m.bridgeClean, m.items)}  sign-clean ${pc(m.signClean, m.items)}  sign-clause ${pc(m.signClause, m.chosen)}  scene+sign/peg ${pc(m.sceneSign, m.chosen)} (lower better)`);
   console.log(`literal chosen:      ${pc(m.literal, m.chosen)} (lower better)`);
   console.log(`explanation present: ${pc(m.explPresent, m.chosen)}  reveals branch: ${pc(m.explReveals, m.chosen)}  reveals ITEM: ${pc(m.explItem, m.chosen)}`);
   console.log(`image file ok:       ${pc(m.imgOk, m.chosen)}`);
   console.log(`collisions: ${m.collisions} lists  adjacent silhouette: ${m.adjFam}`);
   console.log(`story grammar: double-את ${m.storyDoubleEt} intransitive-את ${m.storyIntransEt} (of ${m.storyLists})`);
   console.log(`story template: שיחק* ${m.storyPlay} play-repeat ${m.storyPlayRepeat} verb-repeat ${m.storyVerbRepeat} (of ${m.storyLists})`);
+  console.log(`story clauses: two-clause ${pc(m.storyTwoClause, m.storyLists)} avgClauses ${(m.storyClauses / Math.max(1,m.storyLists)).toFixed(2)} (lower better)`);
   console.log(`story: empty ${m.storyEmpty} enum ${m.storyEnum} over-budget ${m.storyOver} broken ${m.storyBroken} anchors-ok ${pc(m.storyAnchorsOk, m.storyLists)} avgWords ${(m.storyWords / Math.max(1,m.storyLists)).toFixed(2)} trans/list ${(m.storyTrans / Math.max(1,m.storyLists)).toFixed(2)} inversions/list ${(m.storyInversions / Math.max(1,m.storyLists)).toFixed(2)} (full lists ${m.storyLists}/${m.lists})`);
   const worst = [...nounStats.entries()].filter(([,s]) => s.missing + s.weak > 0)
     .sort((a,b) => (b[1].missing*2+b[1].weak) - (a[1].missing*2+a[1].weak)).slice(0, 30);
@@ -615,8 +648,8 @@ const lists = Number((process.argv.find(a => a.startsWith('--lists=')) || '--lis
 const set = (process.argv.find(a => a.startsWith('--set=')) || '--set=both').split('=')[1];
 const examples = Number((process.argv.find(a => a.startsWith('--examples=')) || '--examples=15').split('=')[1]);
 if (set === 'D') await runSet('D (fresh held-out vocab)', NOUNS_D, lists, 42424242, examples);
-else if (set !== 'B' && set !== 'C' && set !== 'E' && set !== 'F' && set !== 'G' && set !== 'H' && set !== 'I' && set !== 'J' && set !== 'K' && set !== 'L' && set !== 'M' && set !== 'N' && set !== 'O' && set !== 'P' && set !== 'Q' && set !== 'R' && set !== 'S' && set !== 'T' && set !== 'U' && set !== 'V' && set !== 'W' && set !== 'X' && set !== 'Y' && set !== 'Z') await runSet('A (tuning vocab)', NOUNS_A, lists, 20261222, examples);
-if (set !== 'A' && set !== 'C' && set !== 'D' && set !== 'E' && set !== 'F' && set !== 'G' && set !== 'H' && set !== 'I' && set !== 'J' && set !== 'K' && set !== 'L' && set !== 'M' && set !== 'N' && set !== 'O' && set !== 'P' && set !== 'Q' && set !== 'R' && set !== 'S' && set !== 'T' && set !== 'U' && set !== 'V' && set !== 'W' && set !== 'X' && set !== 'Y' && set !== 'Z') await runSet('B (held-out vocab)', NOUNS_B, lists, 987654321, examples);
+else if (set !== 'B' && set !== 'C' && set !== 'E' && set !== 'F' && set !== 'G' && set !== 'H' && set !== 'I' && set !== 'J' && set !== 'K' && set !== 'L' && set !== 'M' && set !== 'N' && set !== 'O' && set !== 'P' && set !== 'Q' && set !== 'R' && set !== 'S' && set !== 'T' && set !== 'U' && set !== 'V' && set !== 'W' && set !== 'X' && set !== 'Y' && set !== 'Z' && set !== 'AA') await runSet('A (tuning vocab)', NOUNS_A, lists, 20261222, examples);
+if (set !== 'A' && set !== 'C' && set !== 'D' && set !== 'E' && set !== 'F' && set !== 'G' && set !== 'H' && set !== 'I' && set !== 'J' && set !== 'K' && set !== 'L' && set !== 'M' && set !== 'N' && set !== 'O' && set !== 'P' && set !== 'Q' && set !== 'R' && set !== 'S' && set !== 'T' && set !== 'U' && set !== 'V' && set !== 'W' && set !== 'X' && set !== 'Y' && set !== 'Z' && set !== 'AA') await runSet('B (held-out vocab)', NOUNS_B, lists, 987654321, examples);
 if (set === 'C' || set === 'both') await runSet('C (fresh held-out vocab)', NOUNS_C, lists, 555777999, examples);
 if (set === 'both') await runSet('D (fresh held-out vocab)', NOUNS_D, lists, 42424242, examples);
 if (set === 'E' || set === 'both') await runSet('E (fresh held-out vocab 2026-12-23)', NOUNS_E, lists, 135792468, examples);
@@ -641,3 +674,4 @@ if (set === 'W' || set === 'both') await runSet('W (fresh held-out vocab 2026-12
 if (set === 'X' || set === 'both') await runSet('X (fresh held-out vocab 2026-12-23 09:46)', NOUNS_X, lists, 11235814, examples);
 if (set === 'Y' || set === 'both') await runSet('Y (fresh held-out vocab 2026-12-23 10:16)', NOUNS_Y, lists, 11235815, examples);
 if (set === 'Z' || set === 'both') await runSet('Z (fresh held-out vocab 2026-12-23 10:46)', NOUNS_Z, lists, 11235816, examples);
+if (set === 'AA' || set === 'both') await runSet('AA (fresh held-out phrases 2026-12-23 11:12)', NOUNS_AA, lists, 11235817, examples);

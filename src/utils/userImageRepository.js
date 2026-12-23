@@ -1641,14 +1641,30 @@ function signClause(term) {
   const bare = clean.replace(/^ה(?=[א-ת]{2,})/, '');
   return `וזה הסימן ל${bare}`;
 }
-export function bindRevealingExplanation(expl = '', term = '', anchorTitle = '', matchedVariant = '') {
+// הסבר חייב לציין את הגשר, לא לתרץ תמונה לא־קשורה (לירי חי
+// 2026-12-23 11:12: "התמונה לא קשורה בכלל וההסבר כאילו מנסה לתרץ
+// את זה"). כשיש ענף אמיתי משותף (ראשי/קטגוריה/מושג/נרדפת) ההסבר
+// מציין אותו במפורש כחיבור; משפט־סימן נשאר רק למוצא אחרון
+// (סצנת־מורפולוגיה/יתד) ומסומן חלש בערוצי האיכות.
+export function bindRevealingExplanation(expl = '', term = '', anchorTitle = '', matchedVariant = '', matchedKind = '') {
   const cleanTerm = String(term || '').trim();
   const cleanExpl = String(expl || '').trim();
   if (!cleanTerm) return cleanExpl;
   if (cleanExpl && explanationMentionsTerm(cleanExpl, cleanTerm)) return cleanExpl;
+  const variant = String(matchedVariant || '').trim();
+  const hasBridge = variant && variant !== cleanTerm
+    && ['primary', 'known', 'synonym'].includes(matchedKind);
+  if (cleanExpl && hasBridge) {
+    return `${cleanExpl.replace(/[.\s]+$/, '')} — החיבור ל${cleanTerm.replace(/^ה(?=[א-ת]{2,})/, '')} — ${variant}.`;
+  }
   if (cleanExpl) return `${cleanExpl.replace(/[.\s]+$/, '')} — ${signClause(cleanTerm)}.`;
   const scene = CATEGORY_SCENES[matchedVariant] || 'בתמונה הזו';
   const anchor = String(anchorTitle || '').trim();
+  if (hasBridge) {
+    return anchor
+      ? `${scene}, ליד ${anchor} — החיבור ל${cleanTerm.replace(/^ה(?=[א-ת]{2,})/, '')} — ${variant}.`
+      : `${scene} — החיבור ל${cleanTerm.replace(/^ה(?=[א-ת]{2,})/, '')} — ${variant}.`;
+  }
   const sign = signClause(cleanTerm).replace(/^וזה הסימן/, 'הסימן');
   return anchor
     ? `${scene}, ליד ${anchor} — שם מסתתר ${sign}.`
@@ -1750,15 +1766,30 @@ const preparedItemCache = new WeakMap();
 function preparedItemFields(item) {
   const srcTitle = item.title || item.name || '';
   const cached = preparedItemCache.get(item);
-  if (cached && cached.srcTitle === srcTitle && cached.srcKeywords === item.keywords && cached.srcTasks === item.associatedTasks) {
+  if (cached && cached.srcTitle === srcTitle && cached.srcKeywords === item.keywords && cached.srcTasks === item.associatedTasks && cached.srcExpl === item.contextExplanations) {
     return cached;
   }
   const keywords = Array.isArray(item.keywords) ? item.keywords.map(k => String(k).trim().toLowerCase()) : [];
   const tasks = Array.isArray(item.associatedTasks) ? item.associatedTasks.map(t => String(t).trim().toLowerCase()) : [];
+  // מפתחות הסבר הם חיבורי־ענף מחוברים במאגר (חמנייה ל"משקפי שמש"),
+  // אבל לא היו באינדקס השליפה: גשר אמיתי היה בלתי־נגיש אם מילת
+  // המפתח לא חזרה עליו (לירי חי 2026-12-23 11:12, ברווז ל"משקפי שמש").
+  const explKeys = Object.keys(item.contextExplanations || {}).map(k => String(k).trim().toLowerCase()).filter(Boolean);
+  // טוקני טקסט ההסברים, מחושבים פעם אחת: הסבר שמזכיר את הפריט הוא
+  // הגשר החזק ביותר, אבל סריקת כל הטקסטים לכל מועמד האטה פי 3.
+  const explTokenSet = new Set();
+  for (const text of Object.values(item.contextExplanations || {})) {
+    for (const tok of String(text).split(/[^א-תa-zA-Z0-9]+/).filter(Boolean)) {
+      const t = tok.toLowerCase();
+      explTokenSet.add(t);
+      if (/^[והבלמשכ]/.test(t) && t.length > 3) explTokenSet.add(t.slice(1));
+    }
+  }
   const prepared = {
-    srcTitle, srcKeywords: item.keywords, srcTasks: item.associatedTasks,
+    srcTitle, srcKeywords: item.keywords, srcTasks: item.associatedTasks, srcExpl: item.contextExplanations,
     title: srcTitle.trim().toLowerCase(),
-    keywords, keywordSet: new Set(keywords), taskSet: new Set(tasks)
+    keywords, keywordSet: new Set(keywords), taskSet: new Set(tasks),
+    explKeys, explKeySet: new Set(explKeys), explTokenSet
   };
   preparedItemCache.set(item, prepared);
   return prepared;
@@ -1776,11 +1807,11 @@ function getRetrievalIndex() {
       const snap = retrievalIndex.snapshot[i];
       if (snap.item !== items[i] || snap.keywords !== items[i].keywords ||
           snap.title !== (items[i].title || items[i].name || '') ||
-          snap.tasks !== items[i].associatedTasks) { fresh = false; break; }
+          snap.tasks !== items[i].associatedTasks || snap.expl !== items[i].contextExplanations) { fresh = false; break; }
     }
     if (fresh) return retrievalIndex;
   }
-  const byKeyword = new Map(), byTitle = new Map(), byTask = new Map();
+  const byKeyword = new Map(), byTitle = new Map(), byTask = new Map(), byExplKey = new Map();
   const add = (map, key, idx) => {
     if (!key) return;
     let arr = map.get(key);
@@ -1792,10 +1823,11 @@ function getRetrievalIndex() {
     for (const kw of prepared.keywordSet) add(byKeyword, kw, idx);
     add(byTitle, prepared.title, idx);
     for (const t of prepared.taskSet) add(byTask, t, idx);
-    return { item, keywords: item.keywords, title: item.title || item.name || '', tasks: item.associatedTasks };
+    for (const k of prepared.explKeySet) add(byExplKey, k, idx);
+    return { item, keywords: item.keywords, title: item.title || item.name || '', tasks: item.associatedTasks, expl: item.contextExplanations };
   });
   retrievalIndex = {
-    itemsRef: items, snapshot, byKeyword, byTitle, byTask,
+    itemsRef: items, snapshot, byKeyword, byTitle, byTask, byExplKey,
     distinctKeywords: [...byKeyword.keys()],
     distinctTitles: [...byTitle.keys()],
     kwMatchCache: new Map(), titleMatchCache: new Map(),
@@ -2150,7 +2182,18 @@ export function findBestUserImagesForTask(taskText = '', limit = 5, options = {}
     const normStripped = normTok;
     if (MODAL_AUXILIARY_WORDS.has(normStripped) && rawTokens.length > 1) continue;
 
-    const variants = new Set([tok]);
+    // מקור הוריאנט הוא איכות הגשר (לירי חי 2026-12-23 11:12):
+    // ראשי = הפריט עצמו/צורתו, ידוע = קטגוריה/מושג, נרדפת, ומורפו =
+    // ניחוש סצנה מסיומת בלבד. קודם כולם היו "משני 260" וסצנת־אהבה
+    // מנוחשת ניצחה גשר אמיתי (חמנייה ל"משקפי שמש") בהצטברות.
+    const KIND_RANK = { primary: 0, known: 1, synonym: 2, morph: 3 };
+    const variants = new Map();
+    const addVariant = (v, kind) => {
+      if (!v) return;
+      const prev = variants.get(v);
+      if (!prev || KIND_RANK[kind] < KIND_RANK[prev]) variants.set(v, kind);
+    };
+    addVariant(tok, 'primary');
     // יחידוּת (לופ 23.12): רבים (סיכות/טושים/מעטפות/מגנטים) לא
     // פגשו את מפת הקטגוריות/הענפים שכתובים ביחיד, ונפלו ליתד.
     // צורות יחיד מועמדות הן וריאנטים משניים בלבד; מים/חיים/פנים
@@ -2161,7 +2204,7 @@ export function findBestUserImagesForTask(taskText = '', limit = 5, options = {}
       else if (/ות$/.test(tok)) singularForms.push(tok.slice(0, -2) + 'ה', tok.slice(0, -2) + 'ת', tok.slice(0, -2));
       else if (/ים$/.test(tok)) singularForms.push(tok.slice(0, -2), tok.slice(0, -2) + 'ה');
     }
-    for (const form of singularForms) if (form.length >= 2) variants.add(form);
+    for (const form of singularForms) if (form.length >= 2) addVariant(form, 'primary');
     // צורות מורפולוגיות (לופ 23.12 01:16): צורת נסמך (קערת ערבוב,
     // חגורת בטן, מנורת שולחן) לא פגשה את הענף/הקטגוריה בצורת נפרד
     // (קערה/חגורה/מנורה) ונפלה ליתד, ולהפך. וריאנטים משניים בלבד —
@@ -2170,22 +2213,29 @@ export function findBestUserImagesForTask(taskText = '', limit = 5, options = {}
     if (tok.length >= 4 && tok.endsWith('ת')) morphForms.push(tok.slice(0, -1) + 'ה');
     if (tok.length >= 3 && tok.endsWith('ה')) morphForms.push(tok.slice(0, -1) + 'ת');
     if (tok.length >= 5 && tok.endsWith('ייה')) morphForms.push(tok.slice(0, -3) + 'ית');
-    for (const form of morphForms) if (form.length >= 2) variants.add(form);
+    // צורת נסמך רבים ־י היא אותו לקסמה (משקפי שמש = משקפיים, נעלי
+    // ספורט = נעליים, גרבי צמר = גרביים): בלי הנרמול ראש הצירוף לא
+    // פגש שום ענף והלוואי ניחש סצנה. ־יים/־ים שתיהן מועמדות.
+    if (tok.length >= 4 && tok.endsWith('י') && !tok.endsWith('יי')) {
+      morphForms.push(tok.slice(0, -1) + 'יים', tok.slice(0, -1) + 'ים');
+    }
+    if (tok.length >= 4 && tok.startsWith('ה')) morphForms.push(tok.slice(1));
+    for (const form of morphForms) if (form.length >= 2) addVariant(form, 'primary');
     let knownHit = false;
     for (const form of [normTok, ...singularForms.map(f => normalizeHebrewLetters(f)), ...morphForms.map(f => normalizeHebrewLetters(f))]) {
       if (SEMANTIC_CONCEPT_EXPANSIONS[form]) {
         knownHit = true;
-        for (const v of SEMANTIC_CONCEPT_EXPANSIONS[form]) variants.add(v);
+        for (const v of SEMANTIC_CONCEPT_EXPANSIONS[form]) addVariant(v, 'known');
       }
       if (CATEGORY_FALLBACK[form]) {
         knownHit = true;
-        for (const v of CATEGORY_FALLBACK[form]) variants.add(v);
+        for (const v of CATEGORY_FALLBACK[form]) addVariant(v, 'known');
       }
     }
     // הרחבה סמנטית עשירה ממילון המילים הנרדפות (Thesaurus)
     const syns = getHebrewSynonyms(tok);
     for (const s of syns) {
-      if (s) variants.add(s);
+      if (s) addVariant(s, 'synonym');
     }
     // נרדפת אינה מחלקה: היא לקסמה אחרת שעלולה להיות בלי ענפים
     // משלה (עייפות->תשישות/לאות, חולשה->רפיון, עונש->סנקציה),
@@ -2197,7 +2247,7 @@ export function findBestUserImagesForTask(taskText = '', limit = 5, options = {}
       // הסיומת היצרנית היא של היחיד, ־ים/־ות רק מסתירים אותה.
       let morph = morphClassBranches(tok);
       if (!morph.length) for (const f of singularForms) { morph = morphClassBranches(f); if (morph.length) break; }
-      for (const v of morph) variants.add(v);
+      for (const v of morph) addVariant(v, 'morph');
     }
 
     // משקל גבוה יותר למילת הפעולה/המושא העיקרית במשפט (למשל "לאכול" ב"הילד צריך לאכול", או "חביתה" ב"להכין חביתה")
@@ -2210,21 +2260,22 @@ export function findBestUserImagesForTask(taskText = '', limit = 5, options = {}
     conceptGroups.push({
       original: tok,
       weight: isPredicateOrObject ? 1.5 : 1.0,
-      variants: Array.from(variants)
+      variants: Array.from(variants.entries())
     });
   }
 
   if (conceptGroups.length === 0) {
     // צירוף שכל טוקניו מילות־עצירה (מי פה) לא נשאר בלי וריאנטים:
     // מחפשים קטגוריה לכל טוקן גולמי.
-    const fallbackVariants = new Set([rawClean, ...(SEMANTIC_CONCEPT_EXPANSIONS[normalizeHebrewLetters(rawClean)] || [])]);
+    const fallbackVariants = new Map([[rawClean, 'primary']]);
+    for (const v of SEMANTIC_CONCEPT_EXPANSIONS[normalizeHebrewLetters(rawClean)] || []) fallbackVariants.set(v, 'known');
     for (const tok of rawTokens) {
-      for (const v of CATEGORY_FALLBACK[normalizeHebrewLetters(tok)] || []) fallbackVariants.add(v);
+      for (const v of CATEGORY_FALLBACK[normalizeHebrewLetters(tok)] || []) fallbackVariants.set(v, 'known');
     }
     conceptGroups.push({
       original: rawClean,
       weight: 1.0,
-      variants: Array.from(fallbackVariants)
+      variants: Array.from(fallbackVariants.entries())
     });
   }
 
@@ -2233,16 +2284,20 @@ export function findBestUserImagesForTask(taskText = '', limit = 5, options = {}
     group.demote = DEMOTED_BRANCH_WEIGHTS[group.origLow];
     const seenVariants = new Set();
     group.preparedVariants = [];
-    for (const variant of group.variants) {
-      const vLow = variant.toLowerCase();
+    const kindOrder = { primary: 0, known: 0, synonym: 0, morph: 0 };
+    for (const [variant, kind] of group.variants) {
+      const vLow = String(variant).toLowerCase();
       if (PASSIVE_BRANCHES.has(vLow) || seenVariants.has(vLow)) continue;
       seenVariants.add(vLow);
-      group.preparedVariants.push({ vLow, isPrimaryTerm: vLow === group.origLow || vLow === rawClean });
+      group.preparedVariants.push({
+        vLow, kind, order: kindOrder[kind]++,
+        isPrimaryTerm: kind === 'primary' || vLow === group.origLow || vLow === rawClean,
+      });
     }
     const hasPrimary = group.preparedVariants.some(v => v.isPrimaryTerm);
     group.maxBest = mode === 'roots' ? (hasPrimary ? 400 : 200)
-      : mode === 'branches' ? (hasPrimary ? 520 : 260)
-      : (hasPrimary ? 500 : 260);
+      : mode === 'branches' ? (hasPrimary ? 520 : 340)
+      : (hasPrimary ? 500 : 340);
   }
   const rawHasMisdar = rawClean.includes('מסדר') && !rawClean.includes('לסדר');
   const rawEggGuard = rawClean.includes('ביצים') || rawClean.includes('חביתה') || rawClean.includes('לאכול') || rawClean.includes('ארוחה');
@@ -2255,10 +2310,13 @@ export function findBestUserImagesForTask(taskText = '', limit = 5, options = {}
   const candidateIdx = new Set();
   const addFrom = (map, key) => { const arr = map.get(key); if (arr) for (const i of arr) candidateIdx.add(i); };
   addFrom(index.byKeyword, rawClean);
+  addFrom(index.byExplKey, rawClean);
+  if (optionsBindTerm) addFrom(index.byExplKey, optionsBindTerm.toLowerCase());
   if (mode !== 'branches') addFrom(index.byTask, rawClean);
   for (const group of conceptGroups) {
-    for (const { vLow } of group.preparedVariants) {
+    for (const { vLow, kind } of group.preparedVariants) {
       if (mode !== 'roots') for (const kw of matchingKeywords(index, vLow)) addFrom(index.byKeyword, kw);
+      if (mode !== 'roots' && kind === 'primary') addFrom(index.byExplKey, vLow);
       if (mode !== 'branches') for (const title of matchingTitles(index, vLow)) addFrom(index.byTitle, title);
     }
   }
@@ -2274,7 +2332,16 @@ export function findBestUserImagesForTask(taskText = '', limit = 5, options = {}
 
     let score = 0;
     let matchedGroupsCount = 0;
+    let matchedBridgeGroups = 0;
     let matchedVariant = '';
+    let matchedKind = '';
+    const KIND_RANK = { primary: 0, known: 1, synonym: 2, morph: 3 };
+    // דרגות גשר: ראשי > קטגוריה/מושג > נרדפת >> ניחוש־סצנה מורפולוגי.
+    const TIER = {
+      branches: { primary: 520, known: 340, synonym: 260, morph: 90 },
+      all: { primary: 500, known: 340, synonym: 260, morph: 90 },
+      fuzzy: { primary: 380, known: 240, synonym: 170, morph: 60 },
+    };
 
     // שלושת חוקי הברזל הקוגניטיביים של LifeQuest:
     // חוק 1: התאמה ישירה דרך ענף או משימה משויכת במאגר (עדיפות עליונה)
@@ -2292,6 +2359,15 @@ export function findBestUserImagesForTask(taskText = '', limit = 5, options = {}
       // הוא ההתאמה החזקה ביותר (אחרת מזגן חוטף את מזג אוויר).
       if (rawClean.includes(' ') && itemKeywordSet.has(rawClean)) {
         score += 900;
+        matchedKind = 'primary'; matchedVariant = rawClean;
+      }
+      // מפתח הסבר בצירוף המלא = חיבור מחובר במאגר (חמנייה ל"משקפי
+      // שמש") — גשר אמיתי גם בלי מילת מפתח תואמת.
+      if (prepared.explKeySet.has(rawClean)
+          || (optionsBindTerm && prepared.explKeySet.has(optionsBindTerm.toLowerCase()))) {
+        score += 700;
+        matchedKind = 'primary';
+        matchedVariant = optionsBindTerm.toLowerCase() || rawClean;
       }
       // חוק הברזל של סוכן 1: במצב ענפים פוסלים כרטיס שנושאו (השורש) הוא החפץ עצמו!
       if (itemTitle === rawClean) {
@@ -2302,6 +2378,7 @@ export function findBestUserImagesForTask(taskText = '', limit = 5, options = {}
     // 2. בדיקת התאמה מול כל קבוצת מושגים במשפט לפי 3 חוקי הברזל
     for (const group of conceptGroups) {
       let groupBest = 0;
+      let groupKind = '';
       const origLow = group.origLow;
 
       // חוק ענפים של סוכן 1: פסילת הצגת החפץ עצמו
@@ -2310,8 +2387,9 @@ export function findBestUserImagesForTask(taskText = '', limit = 5, options = {}
         continue;
       }
 
-      for (const { vLow, isPrimaryTerm } of group.preparedVariants) {
+      for (const { vLow, isPrimaryTerm, kind, order } of group.preparedVariants) {
         const groupBestBefore = groupBest;
+        let matchedKw = '';
 
         // איסור התאמה שגויה בין "מסדר" לבין "סדר" של כביסה/ניקיון
         if (rawHasMisdar && vLow !== 'מסדר' && itemKeywordSet.has('סדר') && !itemKeywordSet.has('מסדר')) {
@@ -2330,27 +2408,35 @@ export function findBestUserImagesForTask(taskText = '', limit = 5, options = {}
             groupBest = Math.max(groupBest, isPrimaryTerm ? 300 : 150);
           }
         } else if (mode === 'branches') {
-          // סוכן 1: ענפים ומהות משותפת בלבד
-          if (itemKeywordSet.has(vLow)) {
-            // חוק 1: ענף מובהק ישיר במאגר — עדיפות עליונה!
-            groupBest = Math.max(groupBest, isPrimaryTerm ? 520 : 260);
+          // סוכן 1: ענפים ומהות משותפת בלבד, מדורגים לפי מקור הוריאנט.
+          // מפתח הסבר תואם הוא חיבור מחובר — אותה דרגה כמו מילת מפתח.
+          if (itemKeywordSet.has(vLow) || prepared.explKeySet.has(vLow)) {
+            // ספציפיות ענף: מקרר (נדיר) הוא גשר, אוכל/בית (בכל מקום)
+            // הוא סצנה גנרית — בונוס לפי נדירות במאגר, לא רשימה.
+            const freq = (index.byKeyword.get(vLow) || []).length;
+            const specificity = Math.max(0, Math.min(60, 70 - freq * 4)) + (kind === 'known' ? Math.max(0, 30 - (order || 0) * 15) : 0);
+            groupBest = Math.max(groupBest, TIER.branches[kind] + specificity);
           } else {
-            // חוק 2: מהות משותפת ישירה (התאמה לשורש או ענף קרוב)
             for (const kw of itemKeywords) {
               if (kw === vLow || (vLow.length >= 3 && kw.length >= 3 && hebrewWordMatches(vLow, kw))) {
-                groupBest = Math.max(groupBest, isPrimaryTerm ? 380 : 170);
+                groupBest = Math.max(groupBest, TIER.fuzzy[kind]);
+                matchedKw = kw;
                 break;
               }
             }
           }
         } else {
           // מצב משולב רגיל (Default / All):
-          if (itemKeywordSet.has(vLow)) {
-            // חוק 1: ענף ישיר במאגר — עדיפות עליונה מעל הכל!
-            groupBest = Math.max(groupBest, isPrimaryTerm ? 500 : 260);
-          } else if (itemKeywords.some(kw => kw === vLow || (vLow.length >= 3 && kw.length >= 3 && hebrewWordMatches(vLow, kw)))) {
-            // חוק 2: מהות משותפת ישירה (עוסקים באותו רעיון מהותי, כמו קשר/גשר/חיבור)
-            groupBest = Math.max(groupBest, isPrimaryTerm ? 380 : 180);
+          if (itemKeywordSet.has(vLow) || prepared.explKeySet.has(vLow)) {
+            const freq = (index.byKeyword.get(vLow) || []).length;
+            const specificity = Math.max(0, Math.min(60, 70 - freq * 4)) + (kind === 'known' ? Math.max(0, 30 - (order || 0) * 15) : 0);
+            groupBest = Math.max(groupBest, TIER.all[kind] + specificity);
+          } else if (itemKeywords.some(kw => {
+            const hit = kw === vLow || (vLow.length >= 3 && kw.length >= 3 && hebrewWordMatches(vLow, kw));
+            if (hit) matchedKw = kw;
+            return hit;
+          })) {
+            groupBest = Math.max(groupBest, TIER.fuzzy[kind]);
           } else if (itemTitle === vLow) {
             // חוק 3: התמונה מציגה את האובייקט עצמו במילה — עדיפות אחרונה, גיבוי בטוח
             groupBest = Math.max(groupBest, isPrimaryTerm ? 220 : 110);
@@ -2358,9 +2444,19 @@ export function findBestUserImagesForTask(taskText = '', limit = 5, options = {}
             groupBest = Math.max(groupBest, isPrimaryTerm ? 180 : 90);
           }
         }
-        if (groupBest > groupBestBefore && vLow !== origLow &&
-            (!matchedVariant || (CATEGORY_SCENES[vLow] && !CATEGORY_SCENES[matchedVariant]))) {
-          matchedVariant = vLow;
+        if (groupBest > groupBestBefore) {
+          if (!groupKind || KIND_RANK[kind] < KIND_RANK[groupKind]) groupKind = kind;
+          // ענף הגשר הוא מילת המפתח/הוריאנט שדרכו נבחר העוגן — גם
+          // כשהוא ראש הצירוף עצמו (שמש בתוך משקפי שמש) או ענף קרוב
+          // (משקפת שחייה), כדי שההסבר יציין חיבור ולא סימן.
+          const bridgeVariant = matchedKw || vLow;
+          if (kind !== 'morph' &&
+              (!matchedVariant || matchedKind === 'morph'
+                || (CATEGORY_SCENES[bridgeVariant] && !CATEGORY_SCENES[matchedVariant]))) {
+            matchedVariant = bridgeVariant;
+          } else if (!matchedVariant) {
+            matchedVariant = bridgeVariant;
+          }
         }
         if (groupBest >= group.maxBest) break;
       }
@@ -2369,13 +2465,19 @@ export function findBestUserImagesForTask(taskText = '', limit = 5, options = {}
         const demote = group.demote;
         if (demote) groupBest *= demote;
         matchedGroupsCount++;
+        if (groupKind && groupKind !== 'morph') matchedBridgeGroups++;
+        if (groupKind && (!matchedKind || KIND_RANK[groupKind] < KIND_RANK[matchedKind])) {
+          matchedKind = groupKind;
+        }
         score += groupBest * group.weight;
       }
     }
 
-    // בונוס סינרגיה עצום לכרטיס שעונה על 2+ מושגים מהמשימה בו-זמנית (למשל "ילד" + "לאכול" -> רונלד מקדונלד / פו הדב / המיניונים)
-    if (matchedGroupsCount >= 2) {
-      score += matchedGroupsCount * 260;
+    // בונוס סינרגיה רק לגשרים אמיתיים בשני מושגים; שתי סצנות מנוחשות
+    // (אהבה+חברים לשני טוקנים) אינן סינרגיה — הן ניצחו גשר אמיתי
+    // בהצטברות (כוסות יין ל"משקפי שמש", לירי חי 2026-12-23).
+    if (matchedBridgeGroups >= 2) {
+      score += matchedBridgeGroups * 260;
     }
 
     // עיקרון לירי (2026-12-22): אנחנו חוקקים זיכרון, לא מציגים בתמונה
@@ -2400,8 +2502,16 @@ export function findBestUserImagesForTask(taskText = '', limit = 5, options = {}
       const revealingKeys = [...explanationKeys, rawClean, ...conceptGroups.map(g => g.origLow)];
       if (explOf(revealingKeys)) score += 40;
       else if (explOf(conceptGroups.flatMap(g => g.preparedVariants.map(v => v.vLow)))) score += 10;
+      // מפתח הסבר שווה לפריט = הסבר שמזכיר אותו (חמנייה ל"משקפי
+      // שמש") — בונוס בתוך הדרגה בלי סריקת טקסט לכל מועמד.
+      const bindForExpl = (optionsBindTerm || rawClean).toLowerCase();
+      if (prepared.explKeySet.has(bindForExpl)) score += 150;
+      else if (bindForExpl.split(/\s+/).every(t => prepared.explTokenSet.has(t))) score += 120;
     }
-    if (score > 0 && score >= minScore) {
+    // מועמד סצנה־מנוחשת בלבד נשמר כמילוי מסומן חלש (sceneSign) גם
+    // מתחת ל-minScore, אבל לעולם לא נספר נקי ולא חוסם מקורות טובים.
+    const sceneSignOnly = matchedKind === 'morph';
+    if (score > 0 && (score >= minScore || sceneSignOnly)) {
       // שובר־שוויון שני: ענף מרכזי במילות המפתח (שלוש הראשונות — מזרק:
       // 'חיסון' ראשון, קומקום: 'תה' שני) קודם לחיבור שנוסף בסוף הרשימה
       // (פלסטר, לימון). מעבר לכך המיקום אינו אות איכות, אז לא מדרגים בו.
@@ -2410,11 +2520,13 @@ export function findBestUserImagesForTask(taskText = '', limit = 5, options = {}
         const idx = itemKeywords.indexOf(g.origLow);
         if (idx >= 0 && idx < keywordIndex) keywordIndex = idx;
       }
-      scored.push({ item, score, matchedGroupsCount, literalTitle, keywordIndex, matchedVariant });
+      scored.push({ item, score, matchedGroupsCount, literalTitle, keywordIndex, matchedVariant, matchedKind, sceneSign: sceneSignOnly });
     }
   }
 
   scored.sort((a, b) => {
+    // גשר אמיתי תמיד לפני סצנה־מנוחשת, גם בניקוד קרוב.
+    if (a.sceneSign !== b.sceneSign) return a.sceneSign ? 1 : -1;
     if (b.score !== a.score) return b.score - a.score;
     // שוויון: אסוציאטיבי לפני מילולי־זהה (עיקרון לירי, ראה למעלה)
     if (a.literalTitle !== b.literalTitle) return a.literalTitle - b.literalTitle;
@@ -2433,10 +2545,25 @@ export function findBestUserImagesForTask(taskText = '', limit = 5, options = {}
     seenTitles.add(tKey);
     seenUrls.add(uKey);
 
-    const itemCopy = { ...s.item };
+    const itemCopy = { ...s.item, sceneSign: Boolean(s.sceneSign), matchedKind: s.matchedKind || '' };
     if (s.item.contextExplanations) {
       const canonTask = toCanonicalKey(rawClean);
       itemCopy.explanation = s.item.contextExplanations[canonTask] || s.item.contextExplanations[rawClean] || '';
+      if (!itemCopy.explanation && optionsBindTerm) {
+        itemCopy.explanation = s.item.contextExplanations[optionsBindTerm]
+          || s.item.contextExplanations[toCanonicalKey(optionsBindTerm)] || '';
+      }
+      if (!itemCopy.explanation) {
+        // הסבר שמור שמזכיר את הפריט עצמו עדיף על הסבר־ענף כללי —
+        // רק כשאינדקס הטוקנים מאשר שיש כזה, בלי סריקה עיוורת.
+        const mentionTerm = optionsBindTerm || rawClean;
+        const preparedTop = preparedItemFields(s.item);
+        if (mentionTerm.toLowerCase().split(/\s+/).every(t => preparedTop.explTokenSet.has(t))) {
+          const mentioning = Object.values(s.item.contextExplanations)
+            .find(t => explanationMentionsTerm(t, mentionTerm));
+          if (mentioning) itemCopy.explanation = mentioning;
+        }
+      }
       if (!itemCopy.explanation) {
         for (const k of explanationKeys) {
           if (s.item.contextExplanations[k] || s.item.contextExplanations[toCanonicalKey(k)]) {
@@ -2444,6 +2571,11 @@ export function findBestUserImagesForTask(taskText = '', limit = 5, options = {}
             break;
           }
         }
+      }
+      if (!itemCopy.explanation && s.matchedVariant) {
+        // הסבר שמור לענף שדרכו נבחר העוגן (משקפי שחייה לברווז).
+        itemCopy.explanation = s.item.contextExplanations[s.matchedVariant]
+          || s.item.contextExplanations[toCanonicalKey(s.matchedVariant)] || '';
       }
       if (!itemCopy.explanation) {
         // הסבר לפי ענף־על (נפילה קטגוריאלית) עדיף על בלי הסבר.
@@ -2493,7 +2625,9 @@ export function findBestUserImagesForTask(taskText = '', limit = 5, options = {}
         (rawTokens.length <= 3 ? rawClean : '');
       itemCopy.explanation = bindRevealingExplanation(
         itemCopy.explanation || '', bindTerm,
-        s.item.title || s.item.name || '', s.matchedVariant || '');
+        s.item.title || s.item.name || '', s.matchedVariant || '', s.matchedKind || '');
+      itemCopy.explanationKind = /הסימן ל|מסתתר הסימן/.test(itemCopy.explanation) ? 'sign'
+        : /החיבור ל/.test(itemCopy.explanation) ? 'bridge' : 'stored';
     }
 
     uniqueResults.push(itemCopy);

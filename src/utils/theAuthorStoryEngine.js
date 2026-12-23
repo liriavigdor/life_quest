@@ -985,6 +985,13 @@ function isVerbToken(token) {
   return VERB_TOKENS.has(t) || (t.startsWith('ו') && VERB_TOKENS.has(t.slice(1)));
 }
 
+// מספר פסוקיות־פועל בסיפור (לירי חי 2026-12-23 11:12: "שילמתי
+// בכרטיס אשראי מכופתר בארגז כלים ושחיתי בברווז בתיק" — שתי פעולות
+// מנויות, לא סיטואציה אחת). סיטואציית הזהב היא פסוקית אחת.
+export function countStoryClauses(story = '') {
+  return String(story || '').split(/\s+/).filter(Boolean).filter(isVerbToken).length;
+}
+
 export function hasEnumerationOnlyStory(story = '') {
   // מנייה מבנית (שורש הכשל החי 2026-12-22 21:58, "מרילין מונרו
   // ניווטה במצפן, המערוך והמפלה על הלוח"): פסוקית שמנית אחרי פסיק —
@@ -1810,8 +1817,13 @@ function slotOptions(node, frame, usedSlots) {
   return options;
 }
 
+// צורת העוגן במלחין: התצוגה הקצרה (tiny) כשקוצרה מתחת למינימום.
+function effMin(node) {
+  return node.display && countStoryWords(node.display) < countStoryWords(node.min)
+    ? node.display : node.min;
+}
 function renderSlot(slot, frame, objectForm) {
-  const node = slot.node;
+  const node = { ...slot.node, min: effMin(slot.node) };
   switch (slot.kind) {
     case 'object': {
       if (frame.objectPrep === 'ל') return `ל${node.min}`;
@@ -1945,7 +1957,11 @@ function buildComposedSceneUncached(nodes, objectForm = 'definite', ceilingOverr
         const score = assignment.penalty + frames.reduce((s, f) => s + f.penalty, 0)
           + repeatedVerb
           + rendered.inversions * 1.5 + words * 0.8 + Math.max(0, words - (ceiling - 1)) * 2
-          + (frames.length === 1 ? 0 : 0.5);
+          // מסגרת שנייה = פעולה שנייה מנויה, לא סיטואציה אחת (לירי
+          // חי 2026-12-23: "שילמתי... ושחיתי...", דו־פסוקיתי ~80%
+          // במגה). קנס כבד דוחף למסגרת אחת עם תפקיד/טרנספורמציה
+          // לכל עוגן; שתי מסגרות נשארות רק כשאחת שבורה/חורגת.
+          + (frames.length === 1 ? 0 : 4);
         if (!best || score < best.score) {
           best = { score, penalty: assignment.penalty, text: rendered.text };
         }
@@ -2005,14 +2021,14 @@ function buildComposedSceneUncached(nodes, objectForm = 'definite', ceilingOverr
         orderSeq.push(slot.node._idx);
         if (slot.kind === 'location' || slot.kind === 'accompaniment'
           || /^(לוח|שולחן|כיסא|מיטה|מדף|קולב|פסנתר|ארון|רחפת|ספינה|מכונית)(\s|$)/.test(slot.node.label)) hosts.push({
-          text: slot.node.min,
+          text: effMin(slot.node),
           feminine: isFeminineDisplay(slot.node.min),
           definite: rendered.includes(`ה${slot.node.min}`)
             || rendered.includes(definite(slot.node.min)),
         });
         if (slot.node.min !== slot.node.min) {
           hosts.push({
-            text: slot.node.min,
+            text: effMin(slot.node),
             feminine: isFeminineDisplay(slot.node.min),
             definite: rendered.includes(`ה${slot.node.min}`),
           });
@@ -2088,6 +2104,9 @@ function buildChunkSentence(rawNodes, options = {}) {
     while (!story || countStoryWords(story) > budget) {
       const shrinkable = nodes
         .filter(n => countStoryWords(n.display) > countStoryWords(n.min))
+        // קיצור שיוצר כפילות שם (אופניים עתיקים + אופני הרים -> האופניים
+        // פעמיים) פוסל את הסיפור כולו ומחזיר ריק — לא מקצרים לכפילות.
+        .filter(n => !nodes.some(o => o !== n && (o.display === n.min || o.min === n.min)))
         .filter(n => n.role !== 'animal' || !story || countStoryWords(story) > ceiling)
         .sort((a, b) => ((a.role === 'actor') * 2 + (a.role === 'wearable')) - ((b.role === 'actor') * 2 + (b.role === 'wearable')) || countStoryWords(b.display) - countStoryWords(a.display))[0];
       if (!shrinkable) break;
@@ -2118,7 +2137,6 @@ function buildChunkSentence(rawNodes, options = {}) {
   const builderPlans = [
     { builder: buildComposedScene, limit: ceiling },
     { builder: buildScene, limit: ceiling },
-    { builder: (ns, form) => buildComposedScene(ns, form, ceiling + 3), limit: ceiling + 3 },
   ];
   for (const { builder, limit } of builderPlans) {
     const forms = options.forceObjectForm
@@ -2146,12 +2164,21 @@ function buildChunkSentence(rawNodes, options = {}) {
   const tinyForms = nodes.map(tinyOf);
   const tinySeen = new Set();
   nodes.forEach((n, i) => {
+    // כפילות צורה מקוצרת (אופניים עתיקים/אופני הרים) — השני שומר
+    // את שמו המלא, אחרת אותו שם פעמיים פוסל את הסיפור לריק.
+    if (tinySeen.has(tinyForms[i])) tinyForms[i] = n.label;
     if (tinySeen.has(tinyForms[i])) tinyForms[i] = n.min;
     tinySeen.add(tinyForms[i]);
     n.display = tinyForms[i];
   });
+  const tinyComposed = mergePrepChains(buildComposedScene(nodes, 'indefinite', ceiling) || '');
+  if (tinyComposed && countStoryWords(tinyComposed) <= ceiling && !isDegenerateStory(tinyComposed)) return tinyComposed;
   const tinyScene = mergePrepChains(buildScene(nodes, 'indefinite'));
   if (countStoryWords(tinyScene) <= ceiling && !isDegenerateStory(tinyScene)) return tinyScene;
+  // רק אחרי ניסיון tiny: מלחין חורג במילה אחת עדיף על ריק/מנייה.
+  const overComposed = mergePrepChains(buildComposedScene(nodes, 'indefinite', ceiling + 1) || '');
+  if (overComposed && countStoryWords(overComposed) <= ceiling + 1
+    && !hasEnumerationOnlyStory(overComposed) && !isDegenerateStory(overComposed)) return overComposed;
 
   const forms = tinyForms.map(definite);
   const subjects = forms.slice(0, Math.min(2, forms.length - 1));
