@@ -222,13 +222,17 @@
 // (רברסי: רבר בתוך שרברב) כגשר־צליל חלש מעל סצנת־סימן, וגרש
 // תוך־מילי גם ב-contentTokens של זהות מילולית (הג'וקר לא מתפצל
 // לוקר מול בוקר). סט AT טרי, בלי תוספת לקסיקון.
-export const ENGINE_VERSION = '2026-12-23.59';
+// 2026-12-23.60: סצנת־סימן/יתד כשכבה אחרונה בדירוג ובשיבוץ —
+// קנס 6 הפסיד לגשר־צליל חלש־expltext (קנס 10) כשהסצנות ישבו
+// במיקומים 1-3, והפריט קיבל "זה הסימן ל־X" אף שהיה גשר אמיתי
+// בבריכה. סט AU טרי, בלי תוספת לקסיקון.
+export const ENGINE_VERSION = '2026-12-23.60';
 
 // חתימת מקורות המנוע (orchestrator/theAuthor/candidateDiversity/
 // userImageRepository/seed/rejectedImages). שער מבני
 // (tests/tester-structural.mjs, רץ ב-prebuild) מחשב hash מהקבצים
 // ונכשל אם השתנו בלי bump של ENGINE_VERSION + עדכון החתימה כאן.
-export const ENGINE_SOURCE_HASH = '2a8a85df8c78dae0f8d063d719f770d6ca8276a2be55b6be8648e5f247b9416c';
+export const ENGINE_SOURCE_HASH = '3a12d954cac4117908e0ee7757323d5423337a1857712e3264a3cbfbffb22ff5';
 
 // גרסת מוצר אחת לכל התצוגות (כותרת, תחתית, מסכים) — לא מספרים קשיחים מפוזרים.
 export const APP_VERSION = '7.0';

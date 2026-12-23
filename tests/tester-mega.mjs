@@ -962,13 +962,30 @@ const NOUNS_AT = [
   ['לגש'], ['סקויה'], ['דקליה'], ['ציקס'], ['גינקו'], ['מגנוליה'], ['קמליה'], ['אזליאה'], ['ויסטריה'], ['גליציניה'],
 ];
 
+// Set AU: fresh held-out vocab authored 2026-12-23 22:46 loop, before any
+// fix this run, never fitted, zero overlap A-AT script-verified
+// (tea/coffee/wine/cheese/pasta/bread/spice/mycology/succulents/print/
+// craft/geology/weaving/pottery).
+const NOUNS_AU = [
+  ['מאצ\'ה'], ['סנצ\'ה'], ['גיוקורו'], ['הוג\'יצ\'ה'], ['גנמאיצ\'ה'], ['אולונג'], ['דרג\'ילינג'], ['קסקרה'], ['ריסטרטו'], ['לונגו'],
+  ['קורטדו'], ['אירופרס'], ['מקינטה'], ['פינג\'אן'], ['בורדו'], ['בורגונדי'], ['קאווה'], ['ריוחה'], ['קיאנטי'], ['ברולו'],
+  ['אמרונה'], ['סוטרן'], ['פורט'], ['מדיירה'], ['מרסלה'], ['גורגונזולה'], ['סטילטון'], ['מנצ\'גו'], ['פקורינו'], ['גרוייר'],
+  ['מסקרפונה'], ['ריקוטה'], ['פרפלה'], ['פטוצ\'יני'], ['קונקיליה'], ['רוטיני'], ['ג\'מלי'], ['קמפנלה'], ['קסרהצ\'ה'], ['ספגטיני'],
+  ['קפליני'], ['ורמיצ\'לי'], ['נאן'], ['צ\'פאטי'], ['רוטי'], ['פוקצ\'ה'], ['צ\'יאבטה'], ['פומפרניקל'], ['אינ\'רה'], ['קימל'],
+  ['גלנגל'], ['חוואיג\''], ['תפטיר'], ['נבג'], ['אגבה'], ['קרסולה'], ['הוורטיה'], ['סגווארו'], ['אופונטיה'], ['איקבנה'],
+  ['קנזן'], ['קוסודמה'], ['לינוקאט'], ['מונוטיפ'], ['אקווטינט'], ['מזוטינט'], ['קולוגרף'], ['פטינה'], ['ארמטורה'], ['פונטיל'],
+  ['מרבר'], ['סדן'], ['חישול'], ['חיסום'], ['פסינטור'], ['קלוש'], ['אבסולו'], ['טינקטורה'], ['פרנל'], ['מרקטור'],
+  ['ויג\'נר'], ['ליטוספירה'], ['סובדוקציה'], ['קימוט'], ['בליה'], ['אופאל'], ['מלאכיט'], ['גלנה'], ['שתי'], ['טווייה'],
+  ['פשתן'], ['מוהר'], ['קשמיר'], ['אנגורה'], ['מרינו'], ['אנגוב'], ['ביסק'], ['מאיוליקה'], ['ראקו'], ['תרן'],
+];
+
 await initUserImageRepository();
 const lists = Number((process.argv.find(a => a.startsWith('--lists=')) || '--lists=1000').split('=')[1]);
 const set = (process.argv.find(a => a.startsWith('--set=')) || '--set=both').split('=')[1];
 const examples = Number((process.argv.find(a => a.startsWith('--examples=')) || '--examples=15').split('=')[1]);
 if (set === 'D') await runSet('D (fresh held-out vocab)', NOUNS_D, lists, 42424242, examples);
-else if (set !== 'B' && set !== 'C' && set !== 'E' && set !== 'F' && set !== 'G' && set !== 'H' && set !== 'I' && set !== 'J' && set !== 'K' && set !== 'L' && set !== 'M' && set !== 'N' && set !== 'O' && set !== 'P' && set !== 'Q' && set !== 'R' && set !== 'S' && set !== 'T' && set !== 'U' && set !== 'V' && set !== 'W' && set !== 'X' && set !== 'Y' && set !== 'Z' && set !== 'AA' && set !== 'AB' && set !== 'AC' && set !== 'AD' && set !== 'AE' && set !== 'AF' && set !== 'AG' && set !== 'AH' && set !== 'AI' && set !== 'AJ' && set !== 'AK' && set !== 'AL' && set !== 'AM' && set !== 'AN' && set !== 'AO' && set !== 'AP' && set !== 'AQ' && set !== 'AR' && set !== 'AS' && set !== 'AT') await runSet('A (tuning vocab)', NOUNS_A, lists, 20261222, examples);
-if (set !== 'A' && set !== 'C' && set !== 'D' && set !== 'E' && set !== 'F' && set !== 'G' && set !== 'H' && set !== 'I' && set !== 'J' && set !== 'K' && set !== 'L' && set !== 'M' && set !== 'N' && set !== 'O' && set !== 'P' && set !== 'Q' && set !== 'R' && set !== 'S' && set !== 'T' && set !== 'U' && set !== 'V' && set !== 'W' && set !== 'X' && set !== 'Y' && set !== 'Z' && set !== 'AA' && set !== 'AB' && set !== 'AC' && set !== 'AD' && set !== 'AE' && set !== 'AF' && set !== 'AG' && set !== 'AH' && set !== 'AI' && set !== 'AJ' && set !== 'AK' && set !== 'AL' && set !== 'AM' && set !== 'AN' && set !== 'AO' && set !== 'AP' && set !== 'AQ' && set !== 'AR' && set !== 'AS' && set !== 'AT') await runSet('B (held-out vocab)', NOUNS_B, lists, 987654321, examples);
+else if (set !== 'B' && set !== 'C' && set !== 'E' && set !== 'F' && set !== 'G' && set !== 'H' && set !== 'I' && set !== 'J' && set !== 'K' && set !== 'L' && set !== 'M' && set !== 'N' && set !== 'O' && set !== 'P' && set !== 'Q' && set !== 'R' && set !== 'S' && set !== 'T' && set !== 'U' && set !== 'V' && set !== 'W' && set !== 'X' && set !== 'Y' && set !== 'Z' && set !== 'AA' && set !== 'AB' && set !== 'AC' && set !== 'AD' && set !== 'AE' && set !== 'AF' && set !== 'AG' && set !== 'AH' && set !== 'AI' && set !== 'AJ' && set !== 'AK' && set !== 'AL' && set !== 'AM' && set !== 'AN' && set !== 'AO' && set !== 'AP' && set !== 'AQ' && set !== 'AR' && set !== 'AS' && set !== 'AT' && set !== 'AU') await runSet('A (tuning vocab)', NOUNS_A, lists, 20261222, examples);
+if (set !== 'A' && set !== 'C' && set !== 'D' && set !== 'E' && set !== 'F' && set !== 'G' && set !== 'H' && set !== 'I' && set !== 'J' && set !== 'K' && set !== 'L' && set !== 'M' && set !== 'N' && set !== 'O' && set !== 'P' && set !== 'Q' && set !== 'R' && set !== 'S' && set !== 'T' && set !== 'U' && set !== 'V' && set !== 'W' && set !== 'X' && set !== 'Y' && set !== 'Z' && set !== 'AA' && set !== 'AB' && set !== 'AC' && set !== 'AD' && set !== 'AE' && set !== 'AF' && set !== 'AG' && set !== 'AH' && set !== 'AI' && set !== 'AJ' && set !== 'AK' && set !== 'AL' && set !== 'AM' && set !== 'AN' && set !== 'AO' && set !== 'AP' && set !== 'AQ' && set !== 'AR' && set !== 'AS' && set !== 'AT' && set !== 'AU') await runSet('B (held-out vocab)', NOUNS_B, lists, 987654321, examples);
 if (set === 'C' || set === 'both') await runSet('C (fresh held-out vocab)', NOUNS_C, lists, 555777999, examples);
 if (set === 'both') await runSet('D (fresh held-out vocab)', NOUNS_D, lists, 42424242, examples);
 if (set === 'E' || set === 'both') await runSet('E (fresh held-out vocab 2026-12-23)', NOUNS_E, lists, 135792468, examples);
@@ -1013,3 +1030,4 @@ if (set === 'AQ' || set === 'both') await runSet('AQ (fresh held-out vocab 2026-
 if (set === 'AR' || set === 'both') await runSet('AR (fresh held-out vocab 2026-12-23 21:16)', NOUNS_AR, lists, 11235834, examples);
 if (set === 'AS' || set === 'both') await runSet('AS (fresh held-out vocab 2026-12-23 21:46)', NOUNS_AS, lists, 11235835, examples);
 if (set === 'AT') await runSet('AT (fresh held-out vocab 2026-12-23 22:16)', NOUNS_AT, lists, 11235836, examples);
+if (set === 'AU') await runSet('AU (fresh held-out vocab 2026-12-23 22:46)', NOUNS_AU, lists, 11235837, examples);

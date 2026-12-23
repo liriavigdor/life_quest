@@ -68,6 +68,13 @@ export function isLiteralAnchor(candidate, contextText) {
 // המוצא האחרון לפני סצנת־סימן (7) — הוא מנצח סימן (6+מיקום מאוחר
 // ברשימה) אבל לא דוחק גשר סמנטי אמיתי שמגיע כמה מקומות אחריו,
 // אחרת כותרות־צליל ארוכות שוברות תקציב סיפור (AK/K/L over עלה).
+// אבל מול סצנת־סימן הקנס לא חוצה מחלקה: סצנה־מנוחשת/יתד היא שכבה
+// אחרונה תמיד (SCENE_SIGN_TIER), אחרת גשר־צליל חלש־expltext (קנס
+// 10) הפסיד לסצנות במיקומים 1-3 (קנס 6+מיקום) והפריט נשאר עם
+// "זה הסימן ל־X" אף שהיה גשר אמיתי בבריכה (סט AU טרי: נבג->נהג,
+// פרנל->פרופיל, כל החלשים בסט). ההיררכיה סמנטי > צליל > סצנה היא
+// כלל־מוצר, לא תוצאה מקרית של חשבון קנסות.
+export const SCENE_SIGN_TIER = 100;
 export function phoneticAssignPenalty(candidate) {
   if (!candidate?.phoneticBridge) return 0;
   // גשר־צליל חלש (דמיון <0.73: נתח־מוטמע/החלפת־עיצור) הוא
@@ -94,7 +101,7 @@ export function diversifyCandidates(candidates = [], limit = 3, contextText = ''
         // עוגן סצנה־מנוחשת/יתד (sceneSign) הוא מילוי חלש: כל חלופה
         // עם גשר אמיתי קודמת לו גם אם הגיעה מאוחר יותר ברשימה.
         .map((c, i) => ({ c, rank: i + (isLiteralAnchor(c, contextText) ? LITERAL_ANCHOR_PENALTY : 0)
-          + ((c.sceneSign || c.universalPeg) ? 6 : 0)
+          + ((c.sceneSign || c.universalPeg) ? SCENE_SIGN_TIER : 0)
           + phoneticAssignPenalty(c) }))
         .sort((a, b) => a.rank - b.rank)
         .map(x => x.c)
@@ -160,7 +167,7 @@ export function assignAnchorsToList(stations = []) {
       let penalty = ci
         + (isLiteralAnchor(c, contextText) ? LITERAL_ANCHOR_PENALTY : 0)
         + (hasExplanation ? 0 : 2)
-        + ((c.sceneSign || c.universalPeg) ? 6 : 0)
+        + ((c.sceneSign || c.universalPeg) ? SCENE_SIGN_TIER : 0)
         + phoneticAssignPenalty(c)
         + (repeatsTitleWord ? 3 : 0);
       let hard = false;
