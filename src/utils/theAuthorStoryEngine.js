@@ -820,7 +820,12 @@ function definite(display) {
 // עם/על/ליד עומדות לפני שם מיודע (עם התיק, ליד הפסנתר).
 // בלי מילת יחס: מושא לא־מיודע עומד לבדו (אכלה סטייק), ומושא
 // מיודע מקבל "את" (פגשתי את הכותל) — לא מושא מיודע בלי "את".
-function renderPrep(prep, display) {
+function renderPrep(prep, display, objectForm = 'definite') {
+  // צורת מושא לא־מיודעת חוסכת את "את" (ליטפתי ארנב, לא את הארנב) —
+  // היא נועדה בדיוק לחריגת־תקציב של מילה אחת, אבל ביטוי־המסגרת
+  // קידד "את" קשיח ולא העביר את הצורה, אז הניסיון הלא־מיודע החזיר
+  // את אותו סיפור בן 10 מילים (מגה AL/K/L 2026-12-23 17:16).
+  if (objectForm === 'indefinite' && (!prep || prep === 'את')) return display;
   if (!prep) return display.startsWith('ה') ? `את ${display}` : display;
   if (prep === 'את') return `את ${definite(display)}`;
   if (prep === 'ב' || prep === 'ל') {
@@ -1613,7 +1618,7 @@ const ALLOW_OBJECT_VERBS = new Set([
   'תיקנתי','תיקן','תיקנה','הוצאתי','הוציא','הוציאה','פתחתי','פתח','פתחה',
 ]);
 
-function frameSpec(node, mode) {
+function frameSpec(node, mode, objectForm = 'definite') {
   const { label, role } = node;
   const implied = impliedVerb(label);
   const hint = hintFor(label);
@@ -1633,13 +1638,13 @@ function frameSpec(node, mode) {
   if (role === 'vehicle' || node.mount) {
     const spec = primaryVerb(node, mode);
     return { node, verb: spec.verb, named: node,
-      phrase: `${spec.verb} ${renderPrep(spec.prep, node.min)}`,
+      phrase: `${spec.verb} ${renderPrep(spec.prep, node.min, objectForm)}`,
       allowObject: false, strength: 5, penalty: 0 };
   }
   if (role === 'instrument') {
     const spec = primaryVerb(node, mode);
     return { node, verb: spec.verb, named: node,
-      phrase: `${spec.verb} ${renderPrep(spec.prep, node.min)}`,
+      phrase: `${spec.verb} ${renderPrep(spec.prep, node.min, objectForm)}`,
       allowObject: false, strength: 5, penalty: 0 };
   }
   if (CONTAINER_REGEX.test(label)) {
@@ -1656,13 +1661,13 @@ function frameSpec(node, mode) {
   if (role === 'wearable') {
     const spec = primaryVerb(node, mode);
     return { node, verb: spec.verb, named: node,
-      phrase: `${spec.verb} ${renderPrep(spec.prep, node.min)}`,
+      phrase: `${spec.verb} ${renderPrep(spec.prep, node.min, objectForm)}`,
       allowObject: false, strength: 3, penalty: 0 };
   }
   if (hint && role === 'object') {
     const verb = verbOf(hint);
     return { node, verb, named: node,
-      phrase: `${verb} ${renderPrep(hint.prep, node.min)}`,
+      phrase: `${verb} ${renderPrep(hint.prep, node.min, objectForm)}`,
       // רק פועל־כלי ב־ שולט במושא שני (גיהצתי במגהץ את החולצה).
       // רמז על/ל כבר ממקם את העוגן הנקוב; את נוסף שובר את הפסוקית.
       allowObject: hint.prep === 'ב' && ALLOW_OBJECT_VERBS.has(verb),
@@ -1672,19 +1677,19 @@ function frameSpec(node, mode) {
   if (role === 'event') {
     const spec = primaryVerb(node, mode);
     return { node, verb: spec.verb, named: node,
-      phrase: `${spec.verb} ${renderPrep(spec.prep, node.min)}`,
+      phrase: `${spec.verb} ${renderPrep(spec.prep, node.min, objectForm)}`,
       allowObject: false, strength: 2, penalty: 2 };
   }
   if (role === 'location' || role === 'place') {
     const spec = primaryVerb(node, mode);
     return { node, verb: spec.verb, named: node,
-      phrase: `${spec.verb} ${renderPrep(spec.prep, node.min)}`,
+      phrase: `${spec.verb} ${renderPrep(spec.prep, node.min, objectForm)}`,
       allowObject: false, strength: 2, penalty: 2 };
   }
   if (role === 'animal') {
     const spec = primaryVerb(node, mode);
     return { node, verb: spec.verb, named: node,
-      phrase: `${spec.verb} ${renderPrep(spec.prep, node.min)}`,
+      phrase: `${spec.verb} ${renderPrep(spec.prep, node.min, objectForm)}`,
       allowObject: false, directObject: true, strength: 2, penalty: 1 };
   }
   if (role === 'object') {
@@ -1692,7 +1697,7 @@ function frameSpec(node, mode) {
     const sem = semanticVerbFor(node);
     const verb = verbOf(sem.forms);
     return { node, verb, named: node,
-      phrase: `${verb} ${renderPrep(sem.prep, node.min)}`,
+      phrase: `${verb} ${renderPrep(sem.prep, node.min, objectForm)}`,
       // העוגן הנקוב הוא כבר המושא (הרמתי את X / פתחתי מקרר) או
       // משלים יחס (ישבתי על הספה, שיחקתי בכדור, הבטתי במראה) —
       // מושא־את שני באותה פסוקית תמיד שבור ("הרימו את הרוכסן את
@@ -1839,6 +1844,21 @@ function slotOptions(node, frame, usedSlots) {
     && !CONTAINER_REGEX.test(label)) {
     options.push({ kind: 'beside', node, rel: 'ליד', penalty: 2 });
   }
+  // תיאום במה/ליד: "על הכביסה והמטר", "ליד המראה והגלגל" — עוגן
+  // נוסף מתואם לבמה/ליד קיימים בלי מילת־יחס שנייה, וחוסך בדיוק
+  // את המילה שדוחקת סצנה בת חמישה עוגנים מעל התקציב או לפעולה
+  // שנייה (מגה AL/K/L 2026-12-23 17:16: over 3/12/17, כולם 10
+  // מילים מול תקציב 9). תיאום־ליווי "עם X ו-Y" לא נוסף: גלאי
+  // המנייה פוסל אותו כרשימת מלווים, בצדק. קנס 4.5 — התיאום מנצח
+  // רק כשהוא מציל תקציב/מסגרת־אחת, לא כקיצור שגרתי.
+  if (usedSlots.has('location') && !usedSlots.has('colocation')) {
+    options.push({ kind: 'colocation', node,
+      penalty: role === 'actor' ? 5 : 4.5 });
+  }
+  if (usedSlots.has('beside') && !usedSlots.has('cobeside')
+    && !CONTAINER_REGEX.test(label)) {
+    options.push({ kind: 'cobeside', node, penalty: 4.5 });
+  }
   if (!usedSlots.has('material') && MATERIAL_REGEX.test(node.min) && role === 'object'
     && /^(תליתי|תלה|תלתה|קשרתי|קשר|קשרה|תיקנתי|תיקן|תיקנה|כתבתי|כתב|כתבה|ציירתי|צייר|ציירה|גזרתי|גזר|גזרה|ניפחתי|ניפח|ניפחה|הדלקתי|הדליק|הדליקה|לבשתי|לבש|לבשה)$/.test(frame.verb.replace(/^ו/, ''))) {
     options.push({ kind: 'material', node, penalty: 1 });
@@ -1888,6 +1908,9 @@ function renderSlot(slot, frame, objectForm) {
       return renderPrep('ב', node.min);
     case 'beside':
       return `ליד ${definite(node.min)}`;
+    case 'colocation':
+    case 'cobeside':
+      return `ו${definite(node.min)}`;
     case 'material':
       return renderPrep('ב', node.min);
     default:
@@ -1941,7 +1964,7 @@ function buildComposedSceneUncached(nodes, objectForm = 'definite', ceilingOverr
     ceilingOverride || storyWordBudget(nodes.map(n => n.label)));
 
   const candidates = rest
-    .map(n => frameSpec(n, mode))
+    .map(n => frameSpec(n, mode, objectForm))
     .filter(Boolean)
     .sort((a, b) => (b.strength - a.strength) || (a.node._idx - b.node._idx))
     .slice(0, 5)
@@ -2037,7 +2060,7 @@ function buildComposedSceneUncached(nodes, objectForm = 'definite', ceilingOverr
       const adjectives = slots.filter(s => s.kind === 'adjective');
       const regular = slots.filter(s => s.kind !== 'adjective');
       // סדר תפקידים תחבירי: מושא, מקור, חומר/לבוש, מלווה, במה.
-      const rank = { object: 0, profession: 0, source: 1, material: 2, wearable: 2, accompaniment: 3, location: 4, beside: 5 };
+      const rank = { object: 0, profession: 0, coobject: 0.5, source: 1, material: 2, wearable: 2, accompaniment: 3, location: 4, colocation: 4.5, beside: 5, cobeside: 5.5 };
       regular.sort((a, b) => (rank[a.kind] - rank[b.kind]) || (a.node._idx - b.node._idx));
       if (frame.objectAfterSource) {
         regular.sort((a, b) => (a.kind === 'source' ? -1 : b.kind === 'source' ? 1 : 0));

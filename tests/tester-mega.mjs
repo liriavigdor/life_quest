@@ -624,6 +624,21 @@ const NOUNS_AK = [
   ['יחצנות'], ['דוברות'], ['עיתונאות'], ['שידור'], ['הפקה'], ['בימוי'], ['תסריט'], ['עריכה'], ['תאורה'], ['סאונד'],
 ];
 
+// Set AL: fresh held-out vocab authored 2026-12-23 17:16 loop, before any fix
+// this run, never fitted. Zero overlap A-AK nouns/tokens script-verified.
+const NOUNS_AL = [
+  ['טירנוזאורוס'], ['טריצרטופס'], ['סטגוזאורוס'], ['ולוצירפטור'], ['ברכיוזאורוס'], ['אנקילוזאורוס'], ['דיפלודוקוס'], ['אלוזאורוס'], ['פטרודקטיל'], ['ארכיאופטריקס'],
+  ['אוריון'], ['קסיופאה'], ['אנדרומדה'], ['גדי'], ['פאונד'], ['ין'], ['פרנק'], ['רובל'], ['רופי'], ['פזו'],
+  ['קרונה'], ['דינר'], ['טוויד'], ['קורדרוי'], ['אורגנזה'], ['פנה'], ['פוזילי'], ['לינגוויני'], ['פטוציני'], ['לאזניה'],
+  ['קנלוני'], ['מקרוני'], ['פודל'], ['בולדוג'], ['לברדור'], ['ביגל'], ['דוברמן'], ['רוטוויילר'], ['האסקי'], ['קורגי'],
+  ['מטר'], ['קילומטר'], ['גרם'], ['ליטר'], ['מעלה'], ['דונם'], ['הקטר'], ['אינץ'], ['שמפיניון'], ['פורטובלו'],
+  ['שיטאקה'], ['כמהין'], ['אורנייה'], ['נרתיקנית'], ['אחלמית'], ['דפונית'], ['סיבית'], ['גושית'], ['פטישן'], ['אורקה'],
+  ['מנטה'], ['שקמה'], ['קטלב'], ['מילה'], ['סופרן'], ['טנור'], ['בריטון'], ['אלט'], ['קונטרלטו'], ['צימבלום'],
+  ['צמצם'], ['קוניאק'], ['מוקד'], ['חשיפה'], ['ברנדי'], ['קומולוס'], ['סטרטוס'], ['צירוס'], ['נימבוס'], ['חמרה'],
+  ['לס'], ['צריח'], ['רץ'], ['פרש'], ['אס'], ['גוקר'], ['מכשפה'], ['פיה'], ['שדון'], ['טרול'],
+  ['גמד'], ['ענק'], ['מפלצת'], ['מנהטן'], ['מרטיני'], ['בליני'], ['מימוזה'], ['סנגריה'], ['קמפרי'], ['ורמוט'],
+];
+
 const VERBS = ['לקנות','להזמין','להביא','לסדר','לבדוק','להכין','לשלוח','להחזיר','לתקן','לנקות','לרשום','לזכור'];
 const PEOPLE = ['לאמא','לאבא','לדנה','ליוסי','למפקד','לשכן','לחבר','לאחות','לסבתא','למנהל'];
 const TIMES = ['מחר','היום בערב','ביום שישי','בבוקר','אחרי העבודה','בשבוע הבא','לפני החג','בצהריים'];
@@ -816,8 +831,8 @@ const lists = Number((process.argv.find(a => a.startsWith('--lists=')) || '--lis
 const set = (process.argv.find(a => a.startsWith('--set=')) || '--set=both').split('=')[1];
 const examples = Number((process.argv.find(a => a.startsWith('--examples=')) || '--examples=15').split('=')[1]);
 if (set === 'D') await runSet('D (fresh held-out vocab)', NOUNS_D, lists, 42424242, examples);
-else if (set !== 'B' && set !== 'C' && set !== 'E' && set !== 'F' && set !== 'G' && set !== 'H' && set !== 'I' && set !== 'J' && set !== 'K' && set !== 'L' && set !== 'M' && set !== 'N' && set !== 'O' && set !== 'P' && set !== 'Q' && set !== 'R' && set !== 'S' && set !== 'T' && set !== 'U' && set !== 'V' && set !== 'W' && set !== 'X' && set !== 'Y' && set !== 'Z' && set !== 'AA' && set !== 'AB' && set !== 'AC' && set !== 'AD' && set !== 'AE' && set !== 'AF' && set !== 'AG' && set !== 'AH' && set !== 'AI' && set !== 'AJ' && set !== 'AK') await runSet('A (tuning vocab)', NOUNS_A, lists, 20261222, examples);
-if (set !== 'A' && set !== 'C' && set !== 'D' && set !== 'E' && set !== 'F' && set !== 'G' && set !== 'H' && set !== 'I' && set !== 'J' && set !== 'K' && set !== 'L' && set !== 'M' && set !== 'N' && set !== 'O' && set !== 'P' && set !== 'Q' && set !== 'R' && set !== 'S' && set !== 'T' && set !== 'U' && set !== 'V' && set !== 'W' && set !== 'X' && set !== 'Y' && set !== 'Z' && set !== 'AA' && set !== 'AB' && set !== 'AC' && set !== 'AD' && set !== 'AE' && set !== 'AF' && set !== 'AG' && set !== 'AH' && set !== 'AI' && set !== 'AJ' && set !== 'AK') await runSet('B (held-out vocab)', NOUNS_B, lists, 987654321, examples);
+else if (set !== 'B' && set !== 'C' && set !== 'E' && set !== 'F' && set !== 'G' && set !== 'H' && set !== 'I' && set !== 'J' && set !== 'K' && set !== 'L' && set !== 'M' && set !== 'N' && set !== 'O' && set !== 'P' && set !== 'Q' && set !== 'R' && set !== 'S' && set !== 'T' && set !== 'U' && set !== 'V' && set !== 'W' && set !== 'X' && set !== 'Y' && set !== 'Z' && set !== 'AA' && set !== 'AB' && set !== 'AC' && set !== 'AD' && set !== 'AE' && set !== 'AF' && set !== 'AG' && set !== 'AH' && set !== 'AI' && set !== 'AJ' && set !== 'AK' && set !== 'AL') await runSet('A (tuning vocab)', NOUNS_A, lists, 20261222, examples);
+if (set !== 'A' && set !== 'C' && set !== 'D' && set !== 'E' && set !== 'F' && set !== 'G' && set !== 'H' && set !== 'I' && set !== 'J' && set !== 'K' && set !== 'L' && set !== 'M' && set !== 'N' && set !== 'O' && set !== 'P' && set !== 'Q' && set !== 'R' && set !== 'S' && set !== 'T' && set !== 'U' && set !== 'V' && set !== 'W' && set !== 'X' && set !== 'Y' && set !== 'Z' && set !== 'AA' && set !== 'AB' && set !== 'AC' && set !== 'AD' && set !== 'AE' && set !== 'AF' && set !== 'AG' && set !== 'AH' && set !== 'AI' && set !== 'AJ' && set !== 'AK' && set !== 'AL') await runSet('B (held-out vocab)', NOUNS_B, lists, 987654321, examples);
 if (set === 'C' || set === 'both') await runSet('C (fresh held-out vocab)', NOUNS_C, lists, 555777999, examples);
 if (set === 'both') await runSet('D (fresh held-out vocab)', NOUNS_D, lists, 42424242, examples);
 if (set === 'E' || set === 'both') await runSet('E (fresh held-out vocab 2026-12-23)', NOUNS_E, lists, 135792468, examples);
@@ -853,3 +868,4 @@ if (set === 'AH' || set === 'both') await runSet('AH (fresh held-out vocab 2026-
 if (set === 'AI' || set === 'both') await runSet('AI (fresh held-out vocab 2026-12-23 15:46)', NOUNS_AI, lists, 11235825, examples);
 if (set === 'AJ' || set === 'both') await runSet('AJ (fresh held-out vocab 2026-12-23 16:16)', NOUNS_AJ, lists, 11235826, examples);
 if (set === 'AK' || set === 'both') await runSet('AK (fresh held-out vocab 2026-12-23 16:46)', NOUNS_AK, lists, 11235827, examples);
+if (set === 'AL' || set === 'both') await runSet('AL (fresh held-out vocab 2026-12-23 17:16)', NOUNS_AL, lists, 11235828, examples);

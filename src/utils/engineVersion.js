@@ -180,13 +180,18 @@
 // טקסט־הסבר כמילות־משחק מדורגות מתחת לכותרת/מפתח, ונתח־צליל
 // מדויק (דנמרק: מרק, פרמזן: רמז) אינו נפסל כווריאנט־גזע של
 // הנתח; בסיס־גזירה מוחרג בבניית הנתחים. סט AK טרי, בלי לקסיקון.
-export const ENGINE_VERSION = '2026-12-23.50';
+// 2026-12-23.51: דחיסת סיפור — צורת מושא לא־מיודעת משמיטה "את"
+// גם בביטוי־המסגרת (ליטפתי ארנב), ותיאום במה/ליד (על X ו-Y,
+// ליד X ו-Y, לא עם X ו-Y) חוסך מילת־יחס שנייה; סצנת חמישה
+// עוגנים נכנסת לתקציב 9 במסגרת אחת במקום חריגה/פעולה שנייה.
+// סט AL טרי, בלי תוספת לקסיקון.
+export const ENGINE_VERSION = '2026-12-23.51';
 
 // חתימת מקורות המנוע (orchestrator/theAuthor/candidateDiversity/
 // userImageRepository/seed/rejectedImages). שער מבני
 // (tests/tester-structural.mjs, רץ ב-prebuild) מחשב hash מהקבצים
 // ונכשל אם השתנו בלי bump של ENGINE_VERSION + עדכון החתימה כאן.
-export const ENGINE_SOURCE_HASH = '52c55175aba1ff38cb97ddc4d2c01af5336c05f840ca06003ec878b35f8ac5c0';
+export const ENGINE_SOURCE_HASH = '9fabe2e09f1a44cb4694cc40dafd44273401676f5e9354d2f17fb02447619729';
 
 // גרסת מוצר אחת לכל התצוגות (כותרת, תחתית, מסכים) — לא מספרים קשיחים מפוזרים.
 export const APP_VERSION = '7.0';
