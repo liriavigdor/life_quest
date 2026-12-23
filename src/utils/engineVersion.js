@@ -146,13 +146,18 @@
 // אבסורדית בקנס (לא רק מיכל/קבוע/מקום), ומילת־יחס לא חוזרת
 // באותה פסוקית בבנייה (ליד+ליד נפסל בוולידטור ובזבז חיפוש);
 // סיפור ריק AC 17->0 בלי תוספת לקסיקון; סט AC טרי במגה.
-export const ENGINE_VERSION = '2026-12-23.42';
+// 2026-12-23.43: גשר־צליל v2 — סף דמיון 2/3 (נגד->נגר,
+// פינצטה->פיצה ישבו בדיוק על 0.667), פריט דו־אותי נבדק
+// (נץ->נעץ), ומילת־מפתח מוטמעת בתוך פריט ארוך (טיל
+// באנטילופה, בינה בטורבינה) כששארית אינה סיומת מורפולוגית;
+// סט AD טרי, בלי תוספת לקסיקון.
+export const ENGINE_VERSION = '2026-12-23.43';
 
 // חתימת מקורות המנוע (orchestrator/theAuthor/candidateDiversity/
 // userImageRepository/seed/rejectedImages). שער מבני
 // (tests/tester-structural.mjs, רץ ב-prebuild) מחשב hash מהקבצים
 // ונכשל אם השתנו בלי bump של ENGINE_VERSION + עדכון החתימה כאן.
-export const ENGINE_SOURCE_HASH = 'b808aa1b6dfa7c259c1d0ea2e77de8eb45caf38046e229609cac83110722af89';
+export const ENGINE_SOURCE_HASH = '0222f4b37e17233a265642075b62c3f685b4ccb5d1616cea68531b947d2f6cfa';
 
 // גרסת מוצר אחת לכל התצוגות (כותרת, תחתית, מסכים) — לא מספרים קשיחים מפוזרים.
 export const APP_VERSION = '7.0';

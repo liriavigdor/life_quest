@@ -1733,7 +1733,13 @@ export function phoneticBridgeSimilarity(a, b) {
   if (!pa || !pb) return 0;
   return 1 - phoneticDistance(pa, pb) / Math.max(pa.length, pb.length);
 }
-const PHONETIC_MIN_SIM = 0.70;
+// סף 2/3 (לופ 2026-12-23 13:16, סט AD טרי): החלשים שנותרו
+// יושבים בדיוק על 0.667 — עיצור אחד שונה במילה בת 3 אותיות
+// (נגד->נגר, דקל->דגל) או שתי מחיקות בשש (פינצטה->פיצה,
+// דביבון->דיבור, טונדרה->טונה, רשלנות->סבלנות). אלה משחקי־
+// מילים אמיתיים; 0.70 חתך אותם שרירותית. מתחת ל־2/3
+// (באפלו->בצל 0.60) הדמיון כבר לא נשמע.
+const PHONETIC_MIN_SIM = 0.66;
 // טוקני כותרת/מילת־מפתח כמועמדי משחק־מילים, כולל צורה בלי
 // תחילית יחס אחת (הטורף->טורף, לכלב->כלב, בחול->חול) — אבל לא
 // כשמה שנשאר פותח באות־תנועה (הומר אינו ומר).
@@ -1761,16 +1767,35 @@ function phoneticStemVariant(a, b) {
 }
 function phoneticMatchesFor(index, target) {
   const clean = String(target || '').trim().toLowerCase();
-  if (clean.length < 3 || PHONETIC_GENERIC.has(clean)) return [];
+  // פריט דו־אותי (נץ->נעץ/נוצה, בז->בזק/ברז) הוא שם לגיטימי;
+  // שער <3 שלח אותו לסצנת־סימן בלי לבדוק צליל בכלל (סט AD).
+  if (clean.length < 2 || PHONETIC_GENERIC.has(clean)) return [];
   let hit = index.phoneticCache.get(clean);
   if (hit) return hit;
   const bestByItem = new Map();
   for (const entry of index.phoneticEntries) {
     const w = entry.word;
     if (w === clean) continue;
-    // הכלה = אותו לקסמה/צורה מורפולוגית, לא משחק־מילים מפתיע.
-    if (Math.min(w.length, clean.length) >= 3 && (w.includes(clean) || clean.includes(w))) continue;
-    const sim = phoneticBridgeSimilarity(clean, w);
+    // פריט בתוך מילת־המאגר (ורד בתוך ורדים) = צורת אותו לקסמה.
+    if (clean.length >= 3 && w.includes(clean)) continue;
+    let sim = phoneticBridgeSimilarity(clean, w);
+    // מילת־מפתח מוטמעת: מילת־מאגר שלמה מסתתרת בתוך פריט ארוך
+    // (טיל באנטילופה, בינה בטורבינה, בצל בחבצלת, זית
+    // בפורטוגזית) — שיטת מילת־המפתח הקלאסית, אבל דמיון־מילה־
+    // שלמה מדלל אותה מתחת לסף והכלת־החרגה חסמה אותה. שארית
+    // של 3+ אותיות שאינה סיומת מורפולוגית בלבד (צרפת+ית
+    // מוחרג, רפת בתוך צרפתית לא) מבדילה משחק־מילים מגזירה.
+    if (clean.length - w.length >= 3 && clean.includes(w)) {
+      const idx = clean.indexOf(w);
+      const before = clean.slice(0, idx);
+      const after = clean.slice(idx + w.length);
+      const suffixOnly = !before
+        && /^(ות|יות|ים|ין|ון|ית|ה|ת|י|א)$/.test(after);
+      const prefixOnly = !after && before.length <= 1;
+      if (!suffixOnly && !prefixOnly) {
+        sim = Math.max(sim, PHONETIC_MIN_SIM + 0.24 * (w.length / clean.length));
+      }
+    }
     if (sim < PHONETIC_MIN_SIM) continue;
     if (phoneticStemVariant(clean, w) || phoneticStemVariant(clean, entry.display)) continue;
     if (areHebrewWordsLinguisticallyLinked(clean, w)) continue;
@@ -2663,7 +2688,7 @@ export function findBestUserImagesForTask(taskText = '', limit = 5, options = {}
   if (mode !== 'roots') {
     const targets = (optionsBindTerm ? optionsBindTerm.split(/\s+/) : rawTokens)
       .map(t => t.trim().toLowerCase())
-      .filter(t => t.length >= 3
+      .filter(t => t.length >= 2
         && !HEBREW_STOP_WORDS.has(normalizeHebrewLetters(t))
         && !MODAL_AUXILIARY_WORDS.has(normalizeHebrewLetters(t))
         && !PHONETIC_GENERIC.has(t));
