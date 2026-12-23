@@ -1728,10 +1728,12 @@ function phoneticDistance(a, b) {
   }
   return d[a.length][b.length];
 }
-export function phoneticBridgeSimilarity(a, b) {
-  const pa = phoneticForm(a), pb = phoneticForm(b);
+function phoneticFormSimilarity(pa, pb) {
   if (!pa || !pb) return 0;
   return 1 - phoneticDistance(pa, pb) / Math.max(pa.length, pb.length);
+}
+export function phoneticBridgeSimilarity(a, b) {
+  return phoneticFormSimilarity(phoneticForm(a), phoneticForm(b));
 }
 // סף 2/3 (לופ 2026-12-23 13:16, סט AD טרי): החלשים שנותרו
 // יושבים בדיוק על 0.667 — עיצור אחד שונה במילה בת 3 אותיות
@@ -1772,6 +1774,27 @@ function phoneticMatchesFor(index, target) {
   if (clean.length < 2 || PHONETIC_GENERIC.has(clean)) return [];
   let hit = index.phoneticCache.get(clean);
   if (hit) return hit;
+  // גשר־נתח (לופ 2026-12-23 14:46, סט AG טרי): מילת־לוואי ארוכה
+  // (אנתרופולוג/בוגנוויליה/ארכיאולוג/היביסקוס) מדללת דמיון־מילה־
+  // שלמה מתחת לסף גם כשנתח רציף שלה נשמע בדיוק כמו מילת־מאגר
+  // (תרופ~תרופה, בוגנ~עוגן, ארכי~ארוחה) — שיטת מילת־המפתח
+  // הקלאסית עובדת על ההברה/הנתח, לא על כל המילה. נתח 4-7 אותיות
+  // עם שארית 2+ מחוץ לו, דמיון־נתח >=0.80 למילת־מאגר באורך דומה;
+  // נתח שהוא בסיס־גזירה (ספר+ייה) מוחרג — זו תמונת הפריט.
+  const chunks = [];
+  if (clean.length >= 7) {
+    for (let start = 0; start + 4 <= clean.length; start++) {
+      for (let len = 4; len <= 7 && start + len <= clean.length; len++) {
+        if (clean.length - len < 2) continue;
+        const chunk = clean.slice(start, start + len);
+        const before = clean.slice(0, start);
+        const after = clean.slice(start + len);
+        if (!before && /^(ות|יות|ים|ין|ון|ית|יה|ה|ת|י|א)$/.test(after)) continue;
+        if (!after && before.length <= 1) continue;
+        chunks.push({ chunk, pf: phoneticForm(chunk) });
+      }
+    }
+  }
   const bestByItem = new Map();
   for (const entry of index.phoneticEntries) {
     const w = entry.word;
@@ -1794,6 +1817,20 @@ function phoneticMatchesFor(index, target) {
       const prefixOnly = !after && before.length <= 1;
       if (!suffixOnly && !prefixOnly) {
         sim = Math.max(sim, PHONETIC_MIN_SIM + 0.24 * (w.length / clean.length));
+      }
+    }
+    // נתח־צליל: רק כשהמילה השלמה לא עברה סף, והציון חסום מתחת
+    // למשחק־מילים שלם חזק (מקס ~0.84) כדי לא לגנוב גשר טוב יותר.
+    if (sim < PHONETIC_MIN_SIM && chunks.length && w.length >= 3) {
+      if (!entry.pf) entry.pf = phoneticForm(w);
+      for (const { chunk, pf } of chunks) {
+        if (Math.abs(chunk.length - w.length) > 1) continue;
+        const cs = phoneticFormSimilarity(pf, entry.pf);
+        if (cs < 0.80) continue;
+        if (phoneticStemVariant(chunk, w) || areHebrewWordsLinguisticallyLinked(chunk, w)) continue;
+        sim = Math.max(sim, PHONETIC_MIN_SIM
+          + 0.14 * ((cs - 0.80) / 0.20)
+          + 0.04 * (chunk.length / clean.length));
       }
     }
     if (sim < PHONETIC_MIN_SIM) continue;

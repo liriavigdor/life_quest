@@ -161,13 +161,17 @@
 // הצבעוני"), אותו תואר פעמיים חסום; trans/list AF טרי
 // 0.73->0.79, K/L לא־מותאמים 0.72/0.66->0.79/0.72, בלי
 // ריק/חריגה נוספים; סט AF טרי, בלי תוספת לקסיקון.
-export const ENGINE_VERSION = '2026-12-23.45';
+// 2026-12-23.46: גשר־נתח פונטי למילת־לוואי ארוכה — נתח רציף
+// (4-7 אותיות) שנשמע כמו מילת־מאגר (אנתרופולוג~תרופה,
+// בוגנוויליה~עוגן) כשהמילה השלמה מדוללת מתחת לסף; בסיס־גזירה
+// מוחרג, ציון חסום מתחת למשחק־מילים שלם; סט AG טרי.
+export const ENGINE_VERSION = '2026-12-23.46';
 
 // חתימת מקורות המנוע (orchestrator/theAuthor/candidateDiversity/
 // userImageRepository/seed/rejectedImages). שער מבני
 // (tests/tester-structural.mjs, רץ ב-prebuild) מחשב hash מהקבצים
 // ונכשל אם השתנו בלי bump של ENGINE_VERSION + עדכון החתימה כאן.
-export const ENGINE_SOURCE_HASH = 'bdae50b167a78d9f28d4303b5bc29ed88ba7aa349837b67688895d10e165496b';
+export const ENGINE_SOURCE_HASH = '358671390819c96142ed7560bd5e7a8f646f8a24430e91ea0165b59fa8e0b914';
 
 // גרסת מוצר אחת לכל התצוגות (כותרת, תחתית, מסכים) — לא מספרים קשיחים מפוזרים.
 export const APP_VERSION = '7.0';
