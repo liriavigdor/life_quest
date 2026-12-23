@@ -151,13 +151,17 @@
 // (נץ->נעץ), ומילת־מפתח מוטמעת בתוך פריט ארוך (טיל
 // באנטילופה, בינה בטורבינה) כששארית אינה סיומת מורפולוגית;
 // סט AD טרי, בלי תוספת לקסיקון.
-export const ENGINE_VERSION = '2026-12-23.43';
+// 2026-12-23.44: כיול קנס מסגרת שנייה במלחין הסצנות 4->9 —
+// קנס 4 היה זול מעלות שיבוץ אבסורדי במסגרת אחת, אז הסיפור
+// התפצל לשתי פעולות מנויות (דו־פסוקיתי AE טרי 43.5%->8.0%,
+// K/L/B ->5.5/5.5/2.5%, בלי ריק/חריגה נוספים); סט AE טרי.
+export const ENGINE_VERSION = '2026-12-23.44';
 
 // חתימת מקורות המנוע (orchestrator/theAuthor/candidateDiversity/
 // userImageRepository/seed/rejectedImages). שער מבני
 // (tests/tester-structural.mjs, רץ ב-prebuild) מחשב hash מהקבצים
 // ונכשל אם השתנו בלי bump של ENGINE_VERSION + עדכון החתימה כאן.
-export const ENGINE_SOURCE_HASH = '0222f4b37e17233a265642075b62c3f685b4ccb5d1616cea68531b947d2f6cfa';
+export const ENGINE_SOURCE_HASH = '789a0d9a29d9fe557ce22cda19e195d2ca16a3cae44825512185b486db67ee74';
 
 // גרסת מוצר אחת לכל התצוגות (כותרת, תחתית, מסכים) — לא מספרים קשיחים מפוזרים.
 export const APP_VERSION = '7.0';
