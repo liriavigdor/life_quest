@@ -2492,6 +2492,21 @@ export function authorWeaveStory(items = []) {
     () => journeyStationStory([...items].reverse(), { forceObjectForm: 'indefinite' }),
     () => journeyStationStory([...items.slice(1), items[0]]),
   ];
+  // גריד רוטציות מלא (2026-12-23 23:46, סט AW טרי + K): שש
+  // הווריאציות הקבועות ניסו רוטציה אחת בלבד. עוגן שהופך לפועל
+  // מרמז (קולב -> "תלו") נעלם מ-validateStoryAnchors והסיפור
+  // כולו נפסל לריק, אף שרוטציה אחרת נותנת סצנה תקפה עם העוגן
+  // בשם. כל רוטציה x צורת־מושא/בלי־טרנספורמציה נכנסת לאותה
+  // בחירת best-valid; הווריאציות המקוריות ראשונות, כך שתיקו
+  // נשאר על הסיפור הקודם והניקוד עצמו לא השתנה.
+  for (let r = 2; r < items.length; r++) {
+    const rotated = [...items.slice(r), ...items.slice(0, r)];
+    attempts.push(
+      () => journeyStationStory(rotated),
+      () => journeyStationStory(rotated, { forceObjectForm: 'indefinite' }),
+      () => journeyStationStory(rotated, { skipTransformed: true }),
+    );
+  }
   const stories = [];
   const seen = new Set();
   let best = null;

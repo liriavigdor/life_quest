@@ -230,13 +230,18 @@
 // (מיקום אזכור ראשון), לא על orderSeq פנימי שדחף תארים
 // וטבע־כתואר לסוף המסגרת והעניש תוכניות בסדר־תחנות תקין.
 // סט AV טרי, בלי תוספת לקסיקון.
-export const ENGINE_VERSION = '2026-12-23.61';
+// 2026-12-23.62: גריד רוטציות מלא בבחירת הסיפור — שש הווריאציות
+// הקבועות ניסו רוטציה אחת; עוגן־פועל מרמז (קולב->"תלו") פסל את
+// כל הניסיונות לסיפור ריק אף שרוטציה אחרת תקפה. כל רוטציה x
+// צורת־מושא/בלי־טרנספורמציה באותה בחירת best-valid, מקוריים
+// ראשונים. סט AW טרי, בלי תוספת לקסיקון.
+export const ENGINE_VERSION = '2026-12-23.62';
 
 // חתימת מקורות המנוע (orchestrator/theAuthor/candidateDiversity/
 // userImageRepository/seed/rejectedImages). שער מבני
 // (tests/tester-structural.mjs, רץ ב-prebuild) מחשב hash מהקבצים
 // ונכשל אם השתנו בלי bump של ENGINE_VERSION + עדכון החתימה כאן.
-export const ENGINE_SOURCE_HASH = '4ad4432ac2b4a5bf6172944af6fa5a80ec821ed39d0f01e7aa02e48867963882';
+export const ENGINE_SOURCE_HASH = '027f95e47984f4264ffbf2c1bac6131c8a6a5803a7aa37d787c4a499d442b04e';
 
 // גרסת מוצר אחת לכל התצוגות (כותרת, תחתית, מסכים) — לא מספרים קשיחים מפוזרים.
 export const APP_VERSION = '7.0';
