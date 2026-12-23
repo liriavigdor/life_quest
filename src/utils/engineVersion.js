@@ -191,13 +191,20 @@
 // ובונוס בעל־מקצוע במלחין (0->-2: "עם מוכר הX" הפסיד תמיד
 // בגלל מילה נוספת; מומש 15/290 אפשריים). trans/list AM טרי
 // 0.82->1.13, K/L לא־מותאמים 0.67/0.77->0.94/0.95; סט AM טרי.
-export const ENGINE_VERSION = '2026-12-23.52';
+// 2026-12-23.53: היפוכי סדר־תחנות + תיאום־ראש־משותף — משקל
+// היפוך במלחין 1.5->2 ובבחירת best-valid 1->1.5 (פרוב 400
+// כותרות־מאגר: inv 0.92->0.79, trans 1.00->0.96, ריק 1->0);
+// קבוצת min מתנגש (אופני הרים/אופניים עתיקים) שומרת שם מבדיל
+// מלא לכולם, תבנית־דחיסה עם מלווה יחיד + במה מתואמת במקום
+// מניית־ליווי, ונושאים בעלי ראש משותף מתואמים על ראש אחד
+// ("אופני ההרים והעתיקים"). סט AN טרי.
+export const ENGINE_VERSION = '2026-12-23.53';
 
 // חתימת מקורות המנוע (orchestrator/theAuthor/candidateDiversity/
 // userImageRepository/seed/rejectedImages). שער מבני
 // (tests/tester-structural.mjs, רץ ב-prebuild) מחשב hash מהקבצים
 // ונכשל אם השתנו בלי bump של ENGINE_VERSION + עדכון החתימה כאן.
-export const ENGINE_SOURCE_HASH = 'a8225af17d524540c7b642a9d5549f9f926edc965b107c4410d360772f50a831';
+export const ENGINE_SOURCE_HASH = '5b7f1c50189d4e103c7bc593a20ce8baa3a31bc1f8fbf671e409b49be5a6554c';
 
 // גרסת מוצר אחת לכל התצוגות (כותרת, תחתית, מסכים) — לא מספרים קשיחים מפוזרים.
 export const APP_VERSION = '7.0';

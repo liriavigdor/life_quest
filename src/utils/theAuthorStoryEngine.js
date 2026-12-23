@@ -2014,7 +2014,11 @@ function buildComposedSceneUncached(nodes, objectForm = 'definite', ceilingOverr
           && verbLemma(frames[0].verb) === verbLemma(frames[1].verb) ? 8 : 0;
         const score = assignment.penalty + frames.reduce((s, f) => s + f.penalty, 0)
           + repeatedVerb
-          + rendered.inversions * 1.5 + words * 0.8 + Math.max(0, words - (ceiling - 1)) * 2
+          // היפוך סדר־תחנות הוא הערוץ החלש שנשאר (~0.7-1.0/רשימה
+          // במגה AN/K/L): משקל 1.5 הפסיד לשיבוץ־חפצים אבסורדי (~2),
+          // אז המלחין סידר מחדש בחופשיות. משקל 2 הופך סדר־תחנות
+          // ליקר משיבוץ אחד אך זול ממסגרת שנייה (9).
+          + rendered.inversions * 2 + words * 0.8 + Math.max(0, words - (ceiling - 1)) * 2
           // מסגרת שנייה = פעולה שנייה מנויה, לא סיטואציה אחת (לירי
           // חי 2026-12-23: "שילמתי... ושחיתי...", דו־פסוקיתי ~80%
           // במגה). קנס 4 לא הספיק: שיבוץ־חפצים אבסורדי במסגרת אחת
@@ -2231,10 +2235,16 @@ function buildChunkSentence(rawNodes, options = {}) {
     return words.length > 1 && last.length >= 3 ? last : n.min;
   };
   const tinyForms = nodes.map(tinyOf);
+  // כפילות צורה מקוצרת (אופני הרים/אופניים עתיקים: אותו min
+  // "אופניים") — כל חברי קבוצת־ההתנגשות שומרים את השם המבדיל
+  // המלא, לא רק המאוחר: "האופניים ואופניים העתיקים" הוא כפילות
+  // שפוסלת את הסיפור לריק (מגה AN), בעוד "אופני ההרים ואופניים
+  // העתיקים" מבדיל בין שתי התחנות.
+  const minCounts = new Map();
+  nodes.forEach(n => minCounts.set(n.min, (minCounts.get(n.min) || 0) + 1));
   const tinySeen = new Set();
   nodes.forEach((n, i) => {
-    // כפילות צורה מקוצרת (אופניים עתיקים/אופני הרים) — השני שומר
-    // את שמו המלא, אחרת אותו שם פעמיים פוסל את הסיפור לריק.
+    if (minCounts.get(n.min) > 1) tinyForms[i] = n.label;
     if (tinySeen.has(tinyForms[i])) tinyForms[i] = n.label;
     if (tinySeen.has(tinyForms[i])) tinyForms[i] = n.min;
     tinySeen.add(tinyForms[i]);
@@ -2250,15 +2260,29 @@ function buildChunkSentence(rawNodes, options = {}) {
     && !hasEnumerationOnlyStory(overComposed) && !isDegenerateStory(overComposed)) return overComposed;
 
   const forms = tinyForms.map(definite);
-  const subjects = forms.slice(0, Math.min(2, forms.length - 1));
-  const rest = forms.slice(subjects.length);
-  const companions = rest.slice(0, Math.min(2, Math.max(1, rest.length - 1)));
+  const subjectCount = Math.min(2, forms.length - 1);
+  let subjects = forms.slice(0, subjectCount);
+  // תיאום־ראש־משותף: שני נושאים עם אותו min ושם מבדיל (אופני
+  // הרים/אופניים עתיקים) חולקים ראש אחד — "אופני ההרים והעתיקים"
+  // (3 מילים לשני עוגנים) במקום חזרה על הראש, שגם פוסלת ככפילות
+  // וגם חורגת מהתקציב (מגה AN: ריק).
+  if (subjectCount === 2 && nodes[0].min === nodes[1].min) {
+    const mods = [nodes[0], nodes[1]].map(n => n.label.split(/\s+/)[1]);
+    if (mods.every(Boolean)) {
+      subjects = [`${nodes[0].label.split(/\s+/)[0]} ה${mods[0]} וה${mods[1]}`];
+    }
+  }
+  const rest = forms.slice(subjectCount);
+  // מלווה יחיד בלבד: "עם X ו-Y" הוא מניית־ליווי שגלאי המנייה
+  // פוסל, אז תבנית־הדחיסה הישנה (2 מלווים) החזירה ריק תמיד.
+  // השאר במה מתואמת אחת (ליד X ו-Y, כמו cobeside במלחין).
+  const companions = rest.slice(0, 1);
   const tail = rest.slice(companions.length);
-  const verb = subjects.length > 1 ? 'הלכו' : 'הלך';
+  const verb = subjectCount > 1 ? 'הלכו' : 'הלך';
   let compact = `${joinCoordinated(subjects)} ${verb} עם ${joinCoordinated(companions)}`;
   if (tail.length === 1) compact += ` ליד ${tail[0]}`;
   else if (tail.length > 1) {
-    compact += `, ${joinCoordinated(tail.slice(0, -1))} על ${tail[tail.length - 1]}`;
+    compact += ` ליד ${joinCoordinated(tail)}`;
   }
   return `${compact}.`;
 }
@@ -2471,7 +2495,7 @@ export function authorWeaveStory(items = []) {
     seen.add(story);
     const score = Math.max(0, countStoryClauses(story) - 1) * 6
       - countStoryTransformations(story, labels) * 2
-      + countStoryInversions(story, labels)
+      + countStoryInversions(story, labels) * 1.5
       + countStoryWords(story) * 0.4
       + index * 0.01;
     if (!best || score < best.score) best = { story, score };
