@@ -249,13 +249,17 @@
 // DP בשלוש שורות, וחסם־עיצורים שמדלג על DP כשהדמיון בוודאות
 // מתחת ל־0.60. פלט זהה (479 מילים AZ/K/L/AY/B, hash זהה),
 // שליפה קרה ~158ms->~60ms למילה. סט AZ טרי, בלי לקסיקון.
-export const ENGINE_VERSION = '2026-12-24.65';
+// 2026-12-24.66: מגן צירוף־סמיכות לפני כללי מילה־בודדת — ראש+לוואי
+// מנצח מיפוי־לוואי מוקדם (מדף ספרים, סוללת גיבוי, טלפון נייד),
+// מיפויי־צירוף מכוונים (בקבוק מים/משקפי שמש) קודמים לו. סט BA
+// טרי (ביטויים יומיומיים): חילוץ 92.0->99.2, K/L/B זהים.
+export const ENGINE_VERSION = '2026-12-24.66';
 
 // חתימת מקורות המנוע (orchestrator/theAuthor/candidateDiversity/
 // userImageRepository/seed/rejectedImages). שער מבני
 // (tests/tester-structural.mjs, רץ ב-prebuild) מחשב hash מהקבצים
 // ונכשל אם השתנו בלי bump של ENGINE_VERSION + עדכון החתימה כאן.
-export const ENGINE_SOURCE_HASH = 'df85bb80642b5a4510056f82ddbc84a749b3ce317d4a2e909dca091112a424b6';
+export const ENGINE_SOURCE_HASH = 'd0aa2c19f7a272cd8e49df031cdec209720214c037254978f3ca1964643bd4ef';
 
 // גרסת מוצר אחת לכל התצוגות (כותרת, תחתית, מסכים) — לא מספרים קשיחים מפוזרים.
 export const APP_VERSION = '7.0';
