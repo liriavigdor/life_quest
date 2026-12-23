@@ -123,13 +123,17 @@
 // 2026-12-23.37: זהות פריט נפרדת מענף — extractTaskItemTerm עובר
 // כ-bindTerm לכל נתיבי הבחירה והיתד, וההסבר חייב לחשוף את הפריט
 // שהמשתמש כתב ולא רק את הלקסמה הממופה (שכירות->חוזה); סט X טרי.
-export const ENGINE_VERSION = '2026-12-23.37';
+// 2026-12-23.38: הסקה מורפולוגית לשמות קצרים (2-3 אותיות) לפי
+// צורת־משקל (־ה/־ת מופשט, חלול כלי, ־ָן אדם, דו־אותי קונקרטי,
+// קטל ערום סצנת־אנשים) + ־ו סופית שאולה (ריקוד/משחק/מדיה) לסצנת
+// הופעה; שער האורך <4 היה שולח אותם ליתד. סט Y טרי, בלי לקסיקון.
+export const ENGINE_VERSION = '2026-12-23.38';
 
 // חתימת מקורות המנוע (orchestrator/theAuthor/candidateDiversity/
 // userImageRepository/seed/rejectedImages). שער מבני
 // (tests/tester-structural.mjs, רץ ב-prebuild) מחשב hash מהקבצים
 // ונכשל אם השתנו בלי bump של ENGINE_VERSION + עדכון החתימה כאן.
-export const ENGINE_SOURCE_HASH = '6baae0c8c878259b8ebbca406f145875e36e3b55272f92de2a962b7d19b34bb4';
+export const ENGINE_SOURCE_HASH = '4b108131d706720b2c5d54bcf4335cf9882be0b725b96c2fdac02f6d2e0fa319';
 
 // גרסת מוצר אחת לכל התצוגות (כותרת, תחתית, מסכים) — לא מספרים קשיחים מפוזרים.
 export const APP_VERSION = '7.0';
