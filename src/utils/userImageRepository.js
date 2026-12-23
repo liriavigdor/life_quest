@@ -1846,6 +1846,7 @@ function phoneticMatchesFor(index, target) {
     }
   }
   const bestByItem = new Map();
+  const cleanPf = phoneticForm(clean);
   for (const entry of index.phoneticEntries) {
     const w = entry.word;
     if (w === clean) continue;
@@ -1867,6 +1868,25 @@ function phoneticMatchesFor(index, target) {
       const prefixOnly = !after && before.length <= 1;
       if (!suffixOnly && !prefixOnly) {
         sim = Math.max(sim, PHONETIC_MIN_SIM + 0.24 * (w.length / clean.length));
+      }
+    }
+    // מסגרת־צליל במילה קצרה (לופ 2026-12-24 00:46, סט AY טרי):
+    // מילת־לוואי קצרה עם צרור עיצורים סוגר (גאמפ/קאמפ) יושבת על
+    // 0.60-0.625 מול מילת־מאגר שחולקת איתה את העיצור הפותח והעיצור
+    // הסוגר (גאמפ~ג'יפ/גרף/גולף, קאמפ~כסף) — שיטת מילת־המפתח
+    // נתפסת בדיוק על מסגרת הפתיחה־סגירה הזו, אבל דמיון־מילה־שלמה
+    // מדלל אותה מתחת לסף 0.66 והפריט נופל לסצנת־סימן. הציון חסום
+    // לרצפת הסף (דרג חלש, קנס־שיבוץ של פאן חלש): מנצח סצנת־סימן,
+    // לא גשר סמנטי או משחק־מילים שלם. רק פריט קצר (עד 5) ומילת־
+    // מאגר קצרה (עד 6), ורק כששני קצוות המסגרת עיצורים זהים בצורה
+    // הפונטית (ק/כ, ט/ת, ח/כ כבר מאוחדים שם).
+    if (sim < PHONETIC_MIN_SIM && sim >= 0.60
+        && clean.length <= 5 && w.length <= 6) {
+      if (!entry.pf) entry.pf = phoneticForm(w);
+      const first = cleanPf[0], last = cleanPf[cleanPf.length - 1];
+      if (first && last && !isPhoneticVowel(first) && !isPhoneticVowel(last)
+          && entry.pf[0] === first && entry.pf[entry.pf.length - 1] === last) {
+        sim = PHONETIC_MIN_SIM + 0.01;
       }
     }
     // נתח־צליל: רק כשהמילה השלמה לא עברה סף, והציון חסום מתחת

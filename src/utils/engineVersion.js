@@ -240,13 +240,17 @@
 // קבועי־מסגרת + מינימום־מילים) ו-memoization לפונקציות־תווית
 // טהורות. סיפור ממוצע ~300ms -> ~27ms במדגם 200 כותרות־מאגר,
 // פלט זהה 200/200. סט AX טרי במגה, בלי תוספת לקסיקון.
-export const ENGINE_VERSION = '2026-12-24.63';
+// 2026-12-24.64: גשר מסגרת־צליל למילה קצרה — מילת־לוואי קצרה עם
+// צרור עיצורים סוגר (גאמפ/קאמפ) שחולקת עיצור פותח וסוגר עם
+// מילת־מאגר (ג'יפ/גרף/גולף, כסף) מקבלת גשר־צליל חלש חסום לרצפת
+// הסף, במקום סצנת־סימן. סט AY טרי, בלי תוספת לקסיקון.
+export const ENGINE_VERSION = '2026-12-24.64';
 
 // חתימת מקורות המנוע (orchestrator/theAuthor/candidateDiversity/
 // userImageRepository/seed/rejectedImages). שער מבני
 // (tests/tester-structural.mjs, רץ ב-prebuild) מחשב hash מהקבצים
 // ונכשל אם השתנו בלי bump של ENGINE_VERSION + עדכון החתימה כאן.
-export const ENGINE_SOURCE_HASH = '4c6745156a6faa729cdecb35150377a6d99d49f23eb38ff6d81c4b7fee91ef95';
+export const ENGINE_SOURCE_HASH = 'aa0f1c2cd12cb38bd9ed980a2d5cf7b37817e64fcd892654a225f479db5e9640';
 
 // גרסת מוצר אחת לכל התצוגות (כותרת, תחתית, מסכים) — לא מספרים קשיחים מפוזרים.
 export const APP_VERSION = '7.0';
