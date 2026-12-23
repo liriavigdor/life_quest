@@ -102,13 +102,18 @@
 // תקטיל שם־פעולה, קטולה סטטוס/מופשט; שומר גבול־טוקן/סיומת אחד
 // לכל כללי החילוץ (מוקדמים ומאוחרים, לא רק CONCEPT — נקודה אינה
 // פייתון דרך קוד); סט S טרי במגה, בלי תוספת לקסיקון.
-export const ENGINE_VERSION = '2026-12-23.32';
+// 2026-12-23.33: הסקה מורפולוגית סבב 7 — נקבה שאולה מוטעמת
+// (־דה/־סטה/־טה/־צה/־זה/־ולה/־נדה אוכל־אירוע־מקום־פנאי),
+// סיומות אוכל שאול (־יני/־טו/־ציו/־קסה), מורפמה אחרונה של
+// צירוף שאול (־בוס רכב, ־דאנס ריקוד, ־ואר/־מבר/־טובר חודש),
+// קטלת משקל־מחלות; סט T טרי במגה, בלי תוספת לקסיקון.
+export const ENGINE_VERSION = '2026-12-23.33';
 
 // חתימת מקורות המנוע (orchestrator/theAuthor/candidateDiversity/
 // userImageRepository/seed/rejectedImages). שער מבני
 // (tests/tester-structural.mjs, רץ ב-prebuild) מחשב hash מהקבצים
 // ונכשל אם השתנו בלי bump של ENGINE_VERSION + עדכון החתימה כאן.
-export const ENGINE_SOURCE_HASH = '55cf5f9a85e296079879062f1d4433aff3e3f79b5725f302e2f62bf78d8a0dd2';
+export const ENGINE_SOURCE_HASH = 'b4d1ffd9c57e8e71c7fb2a73f04fd2b2abadd04f1efdd814995f8332c97631d1';
 
 // גרסת מוצר אחת לכל התצוגות (כותרת, תחתית, מסכים) — לא מספרים קשיחים מפוזרים.
 export const APP_VERSION = '7.0';
