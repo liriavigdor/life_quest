@@ -1790,7 +1790,7 @@ function slotOptions(node, frame, usedSlots) {
       penalty: 1 + (stageLike ? 2 : 0) + verbObjectPenalty(frame, node) / 2 });
   }
   if (!usedSlots.has('accompaniment') && !usedSlots.has('rel:עם')
-    && ['animal', 'actor', 'food', 'drink', 'object', 'vehicle'].includes(role)
+    && ['animal', 'actor', 'food', 'drink', 'object', 'vehicle', 'wearable'].includes(role)
     && !CONTAINER_REGEX.test(label)) {
     options.push({ kind: 'accompaniment', node, rel: 'עם',
       penalty: ['animal', 'actor'].includes(role) ? 1 : 3 });
@@ -1807,16 +1807,22 @@ function slotOptions(node, frame, usedSlots) {
   const naturalStage = CONTAINER_REGEX.test(label) || FIXED_OBJECT_REGEX.test(label)
     || ['location', 'place', 'event', 'instrument', 'vehicle'].includes(role)
     || /^(שולחן|כיסא|ספסל|מיטה|מדף|מזרן|לוח|מצנם|טוסטר|מדפסת|מקרר|תנור|מיקרוגל|פסנתר|מגלשה|סולם|ארון|קולב|שעון|ספר|מחברת|צמיג|אמבטיה|כיור|קומקום|בקבוק|כוס|ספל|פחית)(\s|$)/.test(label);
-  if (!usedSlots.has('location')
-    // לא מערימים על־על: "ישבתי על הספה על לוח המחיק" שבור; במה
-    // שנייה ב־ב/ליד אחרי על תקינה (ישבתי על הספה בבית).
-    && !(/ על /.test(frame.phrase) && stageRel === 'על')
-    // מילת־יחס לא חוזרת באותה פסוקית ("ליד הפסנתר ליד הקלאפר"
-    // נפסל בוולידטור) — המלחין לא מרנדר תוכנית שתיפסל.
-    && !usedSlots.has(`rel:${stageRel}`)
-    && (naturalStage || role === 'object')) {
-    options.push({ kind: 'location', node, rel: stageRel,
-      penalty: naturalStage ? 0 : 2 });
+  // כל עוגן יכול להיות במה אבסורדית, לא רק חפץ: עוגני אוכל/לבוש/
+  // חיה/שחקן נותרים (על העוגה, על הכובע, על הכלב) היו בלי משבצת
+  // במה בכלל, וכששניים כאלה נפגשו עם מקום/כלי שתופס ליד — המסגרת
+  // האחת נסגרה והסיפור נדחק לפעולה שנייה (מגה AJ/K 2026-12-23:
+  // דו־פסוקיתי 4.8/7.0% אף שהסצנה האבסורדית האחת תקינה). במה
+  // אנושית אבסורדית יותר (על הרקדנית) ולכן יקרה יותר; מילת־יחס
+  // חלופית (על במקום ליד) כש־ליד כבר תפוסה באותה פסוקית.
+  if (!usedSlots.has('location')) {
+    const stagePenalty = naturalStage ? 0 : role === 'actor' ? 3 : 2;
+    if (!(/ על /.test(frame.phrase) && stageRel === 'על')
+      && !usedSlots.has(`rel:${stageRel}`)) {
+      options.push({ kind: 'location', node, rel: stageRel, penalty: stagePenalty });
+    } else if (stageRel === 'ליד' && !/ על /.test(frame.phrase)
+      && !usedSlots.has('rel:על')) {
+      options.push({ kind: 'location', node, rel: 'על', penalty: stagePenalty + 1 });
+    }
   }
   if (!usedSlots.has('source') && !frame.objectAfterSource
     && /^(אכלתי|אכל|אכלה|אכלו|שתיתי|שתה|שתתה|שתו|הוצאתי|הוציא|הוציאה|הוציאו|ניקיתי|ניקה|ניקתה|שטפתי|שטף|שטפה)$/.test(frame.verb.replace(/^ו/, ''))
@@ -1826,8 +1832,10 @@ function slotOptions(node, frame, usedSlots) {
   if (!usedSlots.has('wearable') && role === 'wearable') {
     options.push({ kind: 'wearable', node, penalty: 0 });
   }
+  // ליד תקין לכל עוגן (ליד העוגה/הכובע/הבית/החוף), לא רק לחפץ/
+  // חיה/שחקן/כלי/רכב — הגבלת התפקיד סגרה את המסגרת האחת כשנותרו
+  // עוגני אוכל/לבוש/מקום (אותו שורש כמו הבמה למעלה).
   if (!usedSlots.has('beside') && !usedSlots.has('rel:ליד')
-    && ['object', 'animal', 'actor', 'instrument', 'vehicle'].includes(role)
     && !CONTAINER_REGEX.test(label)) {
     options.push({ kind: 'beside', node, rel: 'ליד', penalty: 2 });
   }

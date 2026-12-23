@@ -172,13 +172,17 @@
 // 2026-12-23.48: גשר־נתח קצר — נתח־3 במילה בינונית 5-7
 // (נילוס: ניל~נעל, אליגטור: טור~תור, נרקיס: קיס~כיס) כשהוא
 // 40%+ מהמילה ודמיון־נתח >=0.80; סט AI טרי, בלי לקסיקון.
-export const ENGINE_VERSION = '2026-12-23.48';
+// 2026-12-23.49: משבצות סיפור לכל תפקיד — במה אבסורדית/ליד/ליווי
+// גם לעוגני אוכל/לבוש/חיה/שחקן/מקום (על העוגה, ליד הכובע), עם
+// מילת־יחס חלופית כש־ליד תפוסה; דו־פסוקיתי AJ טרי 4.8->4.5,
+// K לא־מותאם 7.0->4.8, L 5.3->4.3, בלי לקסיקון.
+export const ENGINE_VERSION = '2026-12-23.49';
 
 // חתימת מקורות המנוע (orchestrator/theAuthor/candidateDiversity/
 // userImageRepository/seed/rejectedImages). שער מבני
 // (tests/tester-structural.mjs, רץ ב-prebuild) מחשב hash מהקבצים
 // ונכשל אם השתנו בלי bump של ENGINE_VERSION + עדכון החתימה כאן.
-export const ENGINE_SOURCE_HASH = '6f4c02fce1d925f62ff9387ddd1b14199e267db34e5ac95ef1e98f4705407920';
+export const ENGINE_SOURCE_HASH = 'bd0371638dbcacc71a6ba2343dc06ed3343f0db5ad4296eb3db796b4ae287be6';
 
 // גרסת מוצר אחת לכל התצוגות (כותרת, תחתית, מסכים) — לא מספרים קשיחים מפוזרים.
 export const APP_VERSION = '7.0';
