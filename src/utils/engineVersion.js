@@ -198,13 +198,17 @@
 // מלא לכולם, תבנית־דחיסה עם מלווה יחיד + במה מתואמת במקום
 // מניית־ליווי, ונושאים בעלי ראש משותף מתואמים על ראש אחד
 // ("אופני ההרים והעתיקים"). סט AN טרי.
-export const ENGINE_VERSION = '2026-12-23.53';
+// 2026-12-23.54: גשר־צליל לפריט גנרי — רשימת PHONETIC_GENERIC
+// חסמה גם את צד־היעד, כך שדבר/חדר/איש/אישה/מבנה/אנשים/דברים
+// נפלו לסצנת־סימן בלי לבדוק צליל (סט AO טרי: דבר 19/19 חלש).
+// החסימה נשארת בצד־העוגן בלבד; גשר־צליל עדיין מתחת לסמנטי.
+export const ENGINE_VERSION = '2026-12-23.54';
 
 // חתימת מקורות המנוע (orchestrator/theAuthor/candidateDiversity/
 // userImageRepository/seed/rejectedImages). שער מבני
 // (tests/tester-structural.mjs, רץ ב-prebuild) מחשב hash מהקבצים
 // ונכשל אם השתנו בלי bump של ENGINE_VERSION + עדכון החתימה כאן.
-export const ENGINE_SOURCE_HASH = '5b7f1c50189d4e103c7bc593a20ce8baa3a31bc1f8fbf671e409b49be5a6554c';
+export const ENGINE_SOURCE_HASH = 'cca808bf38e7f8bc5d80be4b0acbe29b537618634097cb9e42c3bce4671c62e3';
 
 // גרסת מוצר אחת לכל התצוגות (כותרת, תחתית, מסכים) — לא מספרים קשיחים מפוזרים.
 export const APP_VERSION = '7.0';

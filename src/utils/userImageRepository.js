@@ -1810,7 +1810,11 @@ function phoneticMatchesFor(index, target) {
   const clean = String(target || '').trim().toLowerCase();
   // פריט דו־אותי (נץ->נעץ/נוצה, בז->בזק/ברז) הוא שם לגיטימי;
   // שער <3 שלח אותו לסצנת־סימן בלי לבדוק צליל בכלל (סט AD).
-  if (clean.length < 2 || PHONETIC_GENERIC.has(clean)) return [];
+  // מילה גנרית כפריט (דבר/חדר/איש/מבנה) אינה מילת־משחק כעוגן,
+  // אבל כיעד היא בדיוק מה שצריך גשר: החסימה בצד־היעד שלחה אותה
+  // לסצנת־סימן (סט AO טרי: דבר 19/19 חלש, כל החלשים בסט).
+  // החסימה נשארת בצד־העוגן (phoneticEntryWords) בלבד.
+  if (clean.length < 2) return [];
   let hit = index.phoneticCache.get(clean);
   if (hit) return hit;
   // גשר־נתח (לופ 2026-12-23 14:46, סט AG טרי): מילת־לוואי ארוכה
@@ -2803,8 +2807,7 @@ export function findBestUserImagesForTask(taskText = '', limit = 5, options = {}
       .map(t => t.trim().toLowerCase())
       .filter(t => t.length >= 2
         && !HEBREW_STOP_WORDS.has(normalizeHebrewLetters(t))
-        && !MODAL_AUXILIARY_WORDS.has(normalizeHebrewLetters(t))
-        && !PHONETIC_GENERIC.has(t));
+        && !MODAL_AUXILIARY_WORDS.has(normalizeHebrewLetters(t)));
     if (targets.length) {
       const scoredByItem = new Map(scored.map(s => [s.item, s]));
       for (const target of targets) {
