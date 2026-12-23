@@ -5,9 +5,11 @@ import { CURATED_USER_REPOSITORY_SEED, DISCARDED_STAGED_IDS } from '../src/data/
 import { diversifyCandidates, assignAnchorsToList, silhouetteFamilyOf } from '../src/utils/candidateDiversity.js';
 
 const orch = readFileSync(new URL('../src/utils/mnemonicPipelineOrchestrator.js', import.meta.url), 'utf8');
-const fnStart = orch.indexOf('export function extractTaskBranchKeyword');
+const fnStart = orch.indexOf('function cleanTaskText');
 const fnEnd = orch.indexOf('\n// ============================================================================\n// עובד 1: מנוע AI', fnStart);
-const extractTaskBranchKeyword = eval('(' + orch.slice(fnStart, fnEnd).replace('export function', 'function') + ')');
+const { extractTaskBranchKeyword } = eval('(() => {' +
+  orch.slice(fnStart, fnEnd).replace(/export function/g, 'function') +
+  '; return { extractTaskBranchKeyword }; })()');
 
 const discarded = new Set(DISCARDED_STAGED_IDS || []);
 const bank = CURATED_USER_REPOSITORY_SEED.filter(i => !discarded.has(i.id));

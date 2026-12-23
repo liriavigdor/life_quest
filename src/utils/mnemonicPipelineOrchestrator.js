@@ -49,20 +49,23 @@ export { MNEMONIC_ANCHOR_CATALOG };
 // ============================================================================
 // חילוץ ענף המשימה הראשי (Semantic Information Pivot Parser)
 // ============================================================================
-export function extractTaskBranchKeyword(rawText = '') {
-  if (!rawText || typeof rawText !== 'string') return '';
+
+// ניקוי משימה משותף לחילוץ־ענף ולחילוץ־פריט: שני הצרכנים חייבים
+// לראות בדיוק את אותו טקסט נקי, אחרת זהות הפריט והענף מתפצלות.
+function cleanTaskText(rawText = '') {
   // הסרת תגיות מיקום/דחיפות כלליות בסוגריים כדי שלא יחטפו התאמות מאגר (למשל "להזמין שאטל (בית)" -> "שאטל" ולא "רדיאטור"!)
-  let clean = rawText
+  return String(rawText || '')
     .replace(/\(\s*(?:בית|בבית|הביתה|עבודה|בעבודה|משרד|במשרד|דחוף|חשוב|מחר|היום)\s*\)/gi, ' ')
     .trim()
     .replace(/[.,!?:;"״׳]+/g, ' ')
     .replace(/\s+/g, ' ')
     .trim();
+}
 
-  // 0.0 ניקוי רעש גנרי לפני הכללים (מדידת mega 22.12: זמן/דחיפות/אדם
-  // חטפו את הענף — "דחוף" נתפס כ"חוף", "נייר בבוקר" -> "בוקר",
-  // "לשלוח ארנק לאמא" -> "אמא"). רעש מוסר רק כשנשאר תוכן אחריו.
-  {
+// 0.0 ניקוי רעש גנרי לפני הכללים (מדידת mega 22.12: זמן/דחיפות/אדם
+// חטפו את הענף — "דחוף" נתפס כ"חוף", "נייר בבוקר" -> "בוקר",
+// "לשלוח ארנק לאמא" -> "אמא"). רעש מוסר רק כשנשאר תוכן אחריו.
+function stripTaskNoise(clean) {
     let stripped = clean
       .replace(/^(?:אל\s+תשכח|אל\s+תשכחי|תזכורת|חשוב|דחוף|בבקשה)\s*[-–—:]?\s+/i, '')
       .replace(/\s+(?:דחוף|חשוב)$/i, '')
@@ -92,8 +95,74 @@ export function extractTaskBranchKeyword(rawText = '') {
     // שם־עצם שמתחיל ב־ו מעצמו (מי ורדים, שקית ואקום, וילון) אינו פריט שני.
     const V_NOUNS = new Set(['וילון','ויטמין','ויטמינים','וופל','וופלים','ורוד','ורד','ורדים','ואקום','ויסקי','וודקה','ווק','ועד','ויכוח','ויתור','וסת','וירוס','ווקטור','וולט','ווטסאפ','ויניל','וידאו','ויזה','וילה','וינטג','ויסות','ויעוד','ויתורים']);
     if (conj && !V_NOUNS.has(conj[2]) && conj[1].trim().split(/\s+/).length >= 2) stripped = conj[1].trim();
-    if (stripped && stripped.split(/\s+/).length >= 1) clean = stripped;
+    return stripped && stripped.split(/\s+/).length >= 1 ? stripped : clean;
+}
+
+// הסרת פועל־פעולה וזנב זמן/מקום/כמות: מה שנשאר הוא ביטוי הפריט
+// עצמו, בלי מיפוי סמנטי ללקסמה אחרת. חילוץ־ענף משתמש בזה כנפילה
+// אחרונה; חילוץ־פריט משתמש בזה תמיד, כדי שההסבר יקשור את הפריט
+// שהמשתמש כתב ולא את הענף שאליו מופה (שכירות->חוזה, חרדה->פחד:
+// הסבר שמזכיר רק חוזה/פחד חוקק את הלקסמה הלא־נכונה).
+function stripTaskVerbAndTail(clean) {
+  // 3. תנועה עם חבר ליעד ("ללכת עם תומר לבריכה" -> "בריכה", "לנסוע עם דני לים" -> "ים")
+  const motionWithPersonToPlace = clean.match(/^(?:לצאת|לרדת|לטייל|להסתובב|ללכת|לנסוע|לבוא)\s+עם\s+\S+\s+(?:אל\s+ה?|ל)(.+)$/i);
+  if (motionWithPersonToPlace && motionWithPersonToPlace[1]) {
+    clean = motionWithPersonToPlace[1].trim();
+  } else {
+    // תנועה עם ישות/חפץ: "לצאת עם הכלב", "ללכת עם הילד"
+    const motionMatch = clean.match(/^(?:לצאת|לרדת|לטייל|להסתובב|ללכת)\s+(?:עם|אל|ל)\s+(.+)$/i);
+    if (motionMatch && motionMatch[1]) {
+      clean = motionMatch[1];
+    }
   }
+
+  // 4. הסרת פועלי פעולה ישירים
+  const actionPrefixes = [
+    /^(?:לעשות|לבצע|לערוך|להחזיר|להביא|לקחת|לאסוף|לקנות|לרכוש|למסור|לתת|להעביר|להזמין|להוציא|להשתמש\s+ב|לתקן|לשטוף|לנקות|לסדר|להכין|לאכול|לבשל|לאפות|לשחק|לפגוש|לראות|לבדוק|לשלם|למלא|לשלוח|לכתוב|לפתוח|לסגור|להתחיל|לסיים|לרשום|לזכור|להזכיר|לברר|לשאול|לצלצל|להתקשר\s+ל?|לחדש|להרים|להוריד|להעלות|להחליף|לשנות|להוסיף|להסיר|לכבס|לגהץ|לתלות|לארוז|לפרוק|להטעין|לעדכן|לגבות|לשחזר|להתקין|למחוק|לשמור|לפתוח|לנעול|לצבוע|לשתול|להשקות|לקצור|לזרוע|לדוג|לצלם|להקליט|לנגן|לשיר|לרקוד|לצייר|לתפור|לסרוג|לאפות|לטגן|לצלות|לערבב|למזוג|לשפוך|למלא|לרוקן|לנקב|להדביק|לגזור|לקפל|לגלגל|לסובב|ללחוץ|למשוך|לדחוף|לזרוק|לתפוס|לבעוט|לקפוץ|לטפס|לשחות|לרכוב|לנהוג|לטוס|להפליג|לגלוש|להחליק|לסקי|לחתור)\s*(?:עם\s+)?(?:את\s+(?:ה(?![וי]|ת[א-ת]{2,3}ה(?:\s|$)|[א-ת]{2}אה(?:\s|$)|[א-ת]{2,4}ה(?:\s|$)))?|ל[^\s]+\s+את\s+(?:ה(?![וי]|ת[א-ת]{2,3}ה(?:\s|$)|[א-ת]{2}אה(?:\s|$)|[א-ת]{2,4}ה(?:\s|$)))?|ל[^\s]+\s+|ה(?![וי]|ת[א-ת]{2,3}ה(?:\s|$)|[א-ת]{2}אה(?:\s|$)|[א-ת]{2,4}ה(?:\s|$)))?/i,
+    /^(?:ללכת|לנסוע|לטוס|לרוץ)\s+(?:ל|אל\s+ה?|אל\s+)?/i
+  ];
+
+  for (const rx of actionPrefixes) {
+    if (rx.test(clean)) {
+      clean = clean.replace(rx, '').trim();
+      break;
+    }
+  }
+
+  // 5. סילוק ביטויי זמן, ימים, תארים ומיקומים כלליים
+  clean = clean
+    .replace(/\s+(?:ברביעי|בחמישי|בשני|בשלישי|בראשון|בשישי|בשבת|מחר|היום|אתמול|השבוע)\b/gi, '')
+    .replace(/\s+(?:ב10|ב-10|ב9|ב-9|ב8|ב-8|בצהריים|בבוקר|בערב|בלילה|בשעה\s+\d+)\b/gi, '')
+    .replace(/\s+(?:חדשות|חדש|חדשים|חדשה|טרי|טריים|יפה|טוב)\b/gi, '')
+    .replace(/\s+(?:לבסיס|הביתה|לעבודה|למשרד|לגן|לבית\s*ספר|לחדר|לסלון|למטבח|בחוץ|ברחוב|למטה|דחוף)\b/gi, '')
+    .trim();
+
+  // 6. סילוק ביטויי כמות פותחים (זוג גרביים ➔ גרביים, שלושה כדורים ➔ כדורים)
+  clean = clean.replace(/^(?:זוג|שתי|שני|שלוש|שלושה|ארבע|ארבעה|חמש|חמישה|שש|שישה|שבע|שבעה|שמונה|תשע|תשעה|עשר|עשרה|קילו|חבילת|שקית)\s+/i, '').trim();
+
+  // שמירה מלאה על שלמות המילה והביטוי — איסור מוחלט על גזירת אותיות (הילה ➔ הילה, משקולת יד ➔ משקולת יד)
+  return clean;
+}
+
+// זהות הפריט כפי שהמשתמש כתב אותו, בלי מיפוי סמנטי: הענף בוחר
+// עוגן, אבל ההסבר חייב לחשוף את הפריט הזה. בלי זה מיפוי כמו
+// שכירות->חוזה / סתימה->אינסטלטור / קנס->דוח חניה משאיר הסבר
+// שמזכיר רק את הלקסמה הממופה (mega X חושף־פריט 95.5% מול
+// חושף־ענף 98.3%, B ‏93.8% מול 98.5%).
+export function extractTaskItemTerm(rawText = '') {
+  if (!rawText || typeof rawText !== 'string') return '';
+  let clean = stripTaskNoise(cleanTaskText(rawText));
+  const maintainMatch = clean.match(/^(?:לשמור|שומר|שומרת|שמירה|להקפיד|מקפיד|מקפידה|הקפדה|לדאוג|דואג|דואגת|אחראי|אחראית|שומרים|מקפידים|דואגים|עושה|לעשות)\s+(?:על\s+(?:ה|זה\s+ש)?|ל(?:ה|זה\s+ש)?|את\s+(?:ה)?)?\s*(.+)$/i);
+  if (maintainMatch && maintainMatch[1]) clean = maintainMatch[1].trim();
+  const term = stripTaskVerbAndTail(clean);
+  // ביטוי ארוך (מתנה ליום הולדת של שירה) אינו מונח־קשירה: הראש הוא הפריט.
+  const words = term.split(/\s+/).filter(Boolean);
+  return words.length > 3 ? words[0] : term;
+}
+
+export function extractTaskBranchKeyword(rawText = '') {
+  if (!rawText || typeof rawText !== 'string') return '';
+  let clean = stripTaskNoise(cleanTaskText(rawText));
 
   let lowerRaw = clean.toLowerCase();
   // שומר גבול־טוקן/סיומת אחד לכל כללי החילוץ (סבב 6, 23.12
@@ -782,44 +851,7 @@ export function extractTaskBranchKeyword(rawText = '') {
   if (conceptHit(/(?:כלכלה|מיקרו\s+כלכלה|מאקרו\s+כלכלה)/)) return 'כלכלה';
   if (conceptHit(/(?:סמינריון|מרצה|תזה|עבודה\s+אקדמית)/)) return 'סמינריון';
 
-  // 3. תנועה עם חבר ליעד ("ללכת עם תומר לבריכה" -> "בריכה", "לנסוע עם דני לים" -> "ים")
-  const motionWithPersonToPlace = clean.match(/^(?:לצאת|לרדת|לטייל|להסתובב|ללכת|לנסוע|לבוא)\s+עם\s+\S+\s+(?:אל\s+ה?|ל)(.+)$/i);
-  if (motionWithPersonToPlace && motionWithPersonToPlace[1]) {
-    clean = motionWithPersonToPlace[1].trim();
-  } else {
-    // תנועה עם ישות/חפץ: "לצאת עם הכלב", "ללכת עם הילד"
-    const motionMatch = clean.match(/^(?:לצאת|לרדת|לטייל|להסתובב|ללכת)\s+(?:עם|אל|ל)\s+(.+)$/i);
-    if (motionMatch && motionMatch[1]) {
-      clean = motionMatch[1];
-    }
-  }
-
-  // 4. הסרת פועלי פעולה ישירים
-  const actionPrefixes = [
-    /^(?:לעשות|לבצע|לערוך|להחזיר|להביא|לקחת|לאסוף|לקנות|לרכוש|למסור|לתת|להעביר|להזמין|להוציא|להשתמש\s+ב|לתקן|לשטוף|לנקות|לסדר|להכין|לאכול|לבשל|לאפות|לשחק|לפגוש|לראות|לבדוק|לשלם|למלא|לשלוח|לכתוב|לפתוח|לסגור|להתחיל|לסיים|לרשום|לזכור|להזכיר|לברר|לשאול|לצלצל|להתקשר\s+ל?)\s*(?:את\s+(?:ה(?![וי]|ת[א-ת]{2,3}ה(?:\s|$)|[א-ת]{2}אה(?:\s|$)|[א-ת]{2,4}ה(?:\s|$)))?|ל[^\s]+\s+את\s+(?:ה(?![וי]|ת[א-ת]{2,3}ה(?:\s|$)|[א-ת]{2}אה(?:\s|$)|[א-ת]{2,4}ה(?:\s|$)))?|ל[^\s]+\s+|ה(?![וי]|ת[א-ת]{2,3}ה(?:\s|$)|[א-ת]{2}אה(?:\s|$)|[א-ת]{2,4}ה(?:\s|$)))?/i,
-    /^(?:ללכת|לנסוע|לטוס|לרוץ)\s+(?:ל|אל\s+ה?|אל\s+)?/i
-  ];
-
-  for (const rx of actionPrefixes) {
-    if (rx.test(clean)) {
-      clean = clean.replace(rx, '').trim();
-      break;
-    }
-  }
-
-  // 5. סילוק ביטויי זמן, ימים, תארים ומיקומים כלליים
-  clean = clean
-    .replace(/\s+(?:ברביעי|בחמישי|בשני|בשלישי|בראשון|בשישי|בשבת|מחר|היום|אתמול|השבוע)\b/gi, '')
-    .replace(/\s+(?:ב10|ב-10|ב9|ב-9|ב8|ב-8|בצהריים|בבוקר|בערב|בלילה|בשעה\s+\d+)\b/gi, '')
-    .replace(/\s+(?:חדשות|חדש|חדשים|חדשה|טרי|טריים|יפה|טוב)\b/gi, '')
-    .replace(/\s+(?:לבסיס|הביתה|לעבודה|למשרד|לגן|לבית\s*ספר|לחדר|לסלון|למטבח|בחוץ|ברחוב|למטה|דחוף)\b/gi, '')
-    .trim();
-
-  // 6. סילוק ביטויי כמות פותחים (זוג גרביים ➔ גרביים, שלושה כדורים ➔ כדורים)
-  clean = clean.replace(/^(?:זוג|שתי|שני|שלוש|שלושה|ארבע|ארבעה|חמש|חמישה|שש|שישה|שבע|שבעה|שמונה|תשע|תשעה|עשר|עשרה|קילו|חבילת|שקית)\s+/i, '').trim();
-
-  // שמירה מלאה על שלמות המילה והביטוי — איסור מוחלט על גזירת אותיות (הילה ➔ הילה, משקולת יד ➔ משקולת יד)
-  return clean;
+  return stripTaskVerbAndTail(clean);
 }
 
 // ============================================================================
@@ -1228,7 +1260,15 @@ export function revealingExplanation(anchorName = '', itemTitle = '', stored = '
   const item = String(itemTitle || '').trim();
   const cleanStored = String(stored || '').trim();
   if (cleanStored && !isThinOrTautologicalExplanation(anchor, item, cleanStored)) {
-    return cleanStored;
+    // הסבר שמזכיר רק את הענף הממופה (חוזה לשכירות, פחד לחרדה) חוקק
+    // את הלקסמה הלא־נכונה: מוסיפים משפט־סימן שקושר את הפריט עצמו.
+    const itemWords = explanationTokens(item).filter(t => !EXPLANATION_STOP.has(t));
+    const storedToks = explanationTokens(cleanStored);
+    const mentionsItem = itemWords.length > 0 && itemWords.every(w =>
+      storedToks.some(t => explanationTokenMatches(t, w)));
+    if (mentionsItem || !item) return cleanStored;
+    const bare = item.replace(/^ה(?=[א-ת]{2,})/, '');
+    return `${cleanStored.replace(/[.\s]+$/, '')} — וזה הסימן ל${bare}.`;
   }
   if (!anchor) return '';
   for (const [aRx, iRx, text] of REVEALING_PAIRS) {
@@ -1246,9 +1286,11 @@ export function broadFallbackCandidates(taskText = '', branchKeyword = '', limit
   const cleanTask = String(taskText || '').trim();
   if (!cleanTask) return [];
   const branch = String(branchKeyword || '').trim();
+  const itemTerm = extractTaskItemTerm(cleanTask) || cleanTask;
   const hits = findBestUserImagesForTask(cleanTask, Math.max(limit * 3, 8), {
     minScore: 50,
-    explanationKeys: branch && branch !== cleanTask ? [branch] : []
+    explanationKeys: branch && branch !== cleanTask ? [branch] : [],
+    bindTerm: itemTerm
   });
   const mapped = hits
     .filter(h => h?.imageUrl && !h.imageUrl.startsWith('data:image/svg')
@@ -1258,7 +1300,7 @@ export function broadFallbackCandidates(taskText = '', branchKeyword = '', limit
       anchorName: h.title || cleanTask,
       imageUrl: h.imageUrl,
       emoji: h.emoji || '⭐',
-      explanation: revealingExplanation(h.title || cleanTask, cleanTask, h.explanation),
+      explanation: revealingExplanation(h.title || cleanTask, itemTerm, h.explanation),
       fromPool: true,
       source: 'thematic_pool_fallback'
     }));
@@ -1266,12 +1308,12 @@ export function broadFallbackCandidates(taskText = '', branchKeyword = '', limit
   if (diversified.length < limit) {
     // שם שלא במאגר: עוגן־יתד מפתיע עם משפט־סימן, לא placeholder מילולי.
     const used = new Set([...excludeUrls, ...diversified.map(c => c.imageUrl)]);
-    for (const peg of universalFallbackAnchors(branch || cleanTask, limit - diversified.length, used)) {
+    for (const peg of universalFallbackAnchors(branch || cleanTask, limit - diversified.length, used, itemTerm)) {
       diversified.push({
         anchorName: peg.title || branch || cleanTask,
         imageUrl: peg.imageUrl,
         emoji: peg.emoji || '⭐',
-        explanation: revealingExplanation(peg.title || branch, cleanTask, peg.explanation),
+        explanation: revealingExplanation(peg.title || branch, itemTerm, peg.explanation),
         fromPool: true,
         universalPeg: true,
         source: 'universal_peg_fallback'
@@ -1292,6 +1334,7 @@ export async function agent1ExtractBranchesAndSearch(taskText = '', options = {}
   const cleanTask = String(taskText || '').trim();
   const maxCandidates = options.maxCandidates || MAX_CANDIDATES_PER_STATION;
   let branchKeyword = extractTaskBranchKeyword(cleanTask);
+  const itemTerm = extractTaskItemTerm(cleanTask) || cleanTask;
   let branchLower = branchKeyword.toLowerCase();
 
   const branchTokens = new Set(branchLower.split(/[\s,.;:!?\-–—]+/).filter(Boolean));
@@ -1305,8 +1348,8 @@ export async function agent1ExtractBranchesAndSearch(taskText = '', options = {}
   const seenUrls = new Set();
 
   // סוכן 1 סורק את המאגר לפי ענפים מדויקים בלבד (minScore: 220 מונע זליגת מילים נרדפות חלשות כמו משאית -> רמזור!)
-  const userMatchesBranch = findBestUserImagesForTask(branchKeyword, maxCandidates, { mode: 'branches', minScore: 220 });
-  const userMatchesFull = branchKeyword !== cleanTask ? findBestUserImagesForTask(cleanTask, maxCandidates, { mode: 'branches', minScore: 220, explanationKeys: [branchKeyword] }) : [];
+  const userMatchesBranch = findBestUserImagesForTask(branchKeyword, maxCandidates, { mode: 'branches', minScore: 220, bindTerm: itemTerm });
+  const userMatchesFull = branchKeyword !== cleanTask ? findBestUserImagesForTask(cleanTask, maxCandidates, { mode: 'branches', minScore: 220, explanationKeys: [branchKeyword], bindTerm: itemTerm }) : [];
   const allUserMatches = [...userMatchesBranch, ...userMatchesFull];
 
   for (const userMatch of allUserMatches) {
@@ -1318,7 +1361,7 @@ export async function agent1ExtractBranchesAndSearch(taskText = '', options = {}
           anchorName: userMatch.title || branchKeyword,
           imageUrl: userMatch.imageUrl,
           emoji: userMatch.emoji || '⭐',
-          explanation: revealingExplanation(userMatch.title || branchKeyword, cleanTask, userMatch.explanation),
+          explanation: revealingExplanation(userMatch.title || branchKeyword, itemTerm, userMatch.explanation),
           fromPool: true,
           source: 'user_approved'
         });
@@ -1340,7 +1383,7 @@ export async function agent1ExtractBranchesAndSearch(taskText = '', options = {}
         anchorName: hit.title || cleanTask,
         imageUrl: hit.imageUrl,
         emoji: hit.emoji || '⭐',
-        explanation: revealingExplanation(hit.title || cleanTask, cleanTask, hit.explanation),
+        explanation: revealingExplanation(hit.title || cleanTask, itemTerm, hit.explanation),
         fromPool: true,
         source: 'exact_root_fallback'
       });
@@ -1357,7 +1400,7 @@ export async function agent1ExtractBranchesAndSearch(taskText = '', options = {}
     for (const lemma of wordLemmas) {
       if (branchCandidates.length >= maxCandidates) break;
       if (!lemma || lemma.length < 2 || lemma === branchKeyword || OVERLY_BROAD_WORDS.has(lemma)) continue;
-      const lemmaMatches = findBestUserImagesForTask(lemma, maxCandidates, { mode: 'branches', minScore: 220 });
+      const lemmaMatches = findBestUserImagesForTask(lemma, maxCandidates, { mode: 'branches', minScore: 220, bindTerm: itemTerm });
       for (const m of lemmaMatches) {
         if (branchCandidates.length >= maxCandidates) break;
         if (m && m.imageUrl && !m.imageUrl.startsWith('data:image/svg') && !seenUrls.has(m.imageUrl)) {
@@ -1367,7 +1410,7 @@ export async function agent1ExtractBranchesAndSearch(taskText = '', options = {}
               anchorName: m.title || lemma,
               imageUrl: m.imageUrl,
               emoji: m.emoji || '⭐',
-              explanation: revealingExplanation(m.title || lemma, cleanTask, m.explanation),
+              explanation: revealingExplanation(m.title || lemma, itemTerm, m.explanation),
               fromPool: true,
               source: 'frugal_root_lemma'
             });
@@ -1395,7 +1438,7 @@ export async function agent1ExtractBranchesAndSearch(taskText = '', options = {}
             anchorName: assoc.anchorName,
             imageUrl: assoc.imageUrl,
             emoji: assoc.emoji || '⭐',
-            explanation: revealingExplanation(assoc.anchorName, cleanTask, assoc.explanation),
+            explanation: revealingExplanation(assoc.anchorName, itemTerm, assoc.explanation),
             fromPool: true,
             source: 'catalog_branch'
           });
@@ -1413,7 +1456,7 @@ export async function agent1ExtractBranchesAndSearch(taskText = '', options = {}
 
     for (const syn of safeExpansions) {
       if (branchCandidates.length >= 5) break;
-      const synMatches = findBestUserImagesForTask(syn, 3, { mode: 'branches', minScore: 240 });
+      const synMatches = findBestUserImagesForTask(syn, 3, { mode: 'branches', minScore: 240, bindTerm: itemTerm });
       for (const m of synMatches) {
         if (branchCandidates.length >= 5) break;
         if (m && m.imageUrl && !m.imageUrl.startsWith('data:image/svg') && !seenUrls.has(m.imageUrl)) {
@@ -1423,7 +1466,7 @@ export async function agent1ExtractBranchesAndSearch(taskText = '', options = {}
               anchorName: m.title || syn,
               imageUrl: m.imageUrl,
               emoji: m.emoji || '⭐',
-              explanation: revealingExplanation(m.title || syn, cleanTask, m.explanation),
+              explanation: revealingExplanation(m.title || syn, itemTerm, m.explanation),
               fromPool: true,
               source: 'thesaurus_synonym'
             });
@@ -1654,13 +1697,13 @@ export async function agent2SearchRootAndCompleteFromWeb(agent1Result, rawTaskTe
   // אחרי Gemini/רשת: עדיין חסר — עוגן־יתד מהמאגר לפני placeholder.
   if (candidates.length < maxCandidates) {
     const used = new Set(candidates.map(c => c.imageUrl).filter(Boolean));
-    for (const peg of universalFallbackAnchors(agent1Result.branchKeyword || cleanTask, maxCandidates - candidates.length, used)) {
+    for (const peg of universalFallbackAnchors(agent1Result.branchKeyword || cleanTask, maxCandidates - candidates.length, used, extractTaskItemTerm(cleanTask) || cleanTask)) {
       if (isAssociationDisliked(cleanTask, peg.imageUrl)) continue;
       candidates.push({
         anchorName: peg.title || cleanTask,
         imageUrl: peg.imageUrl,
         emoji: peg.emoji || '⭐',
-        explanation: revealingExplanation(peg.title || cleanTask, cleanTask, peg.explanation),
+        explanation: revealingExplanation(peg.title || cleanTask, extractTaskItemTerm(cleanTask) || cleanTask, peg.explanation),
         fromPool: true,
         universalPeg: true,
         source: 'universal_peg_fallback'

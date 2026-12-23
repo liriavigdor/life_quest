@@ -14,9 +14,11 @@ import {
 } from '../src/utils/theAuthorStoryEngine.js';
 
 const orch = readFileSync(new URL('../src/utils/mnemonicPipelineOrchestrator.js', import.meta.url), 'utf8');
-const fnStart = orch.indexOf('export function extractTaskBranchKeyword');
+const fnStart = orch.indexOf('function cleanTaskText');
 const fnEnd = orch.indexOf('\n// ============================================================================\n// עובד 1: מנוע AI', fnStart);
-const extractTaskBranchKeyword = eval('(' + orch.slice(fnStart, fnEnd).replace('export function', 'function') + ')');
+const { extractTaskBranchKeyword } = eval('(() => {' +
+  orch.slice(fnStart, fnEnd).replace(/export function/g, 'function') +
+  '; return { extractTaskBranchKeyword }; })()');
 
 const TASKS = [
   'לקחת קופסת אוכל',

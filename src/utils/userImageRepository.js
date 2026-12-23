@@ -1663,7 +1663,7 @@ export function bindRevealingExplanation(expl = '', term = '', anchorTitle = '',
 // היא בדיוק מה שחוקק זיכרון. הבחירה דטרמיניסטית לפי הענף, כך
 // שאותו פריט תמיד מקבל אותו יתד, ורשימה שלמה מתפזרת על פני המאגר.
 let universalPegPool = null;
-export function universalFallbackAnchors(branch = '', limit = 3, excludeUrls = new Set()) {
+export function universalFallbackAnchors(branch = '', limit = 3, excludeUrls = new Set(), bindTerm = '') {
   const cleanBranch = String(branch || '').trim();
   if (!cleanBranch || !cachedUserImages.length) return [];
   if (!universalPegPool) {
@@ -1694,13 +1694,15 @@ export function universalFallbackAnchors(branch = '', limit = 3, excludeUrls = n
     const item = universalPegPool[(hash + step * stride) % universalPegPool.length];
     if (!item || seen.has(item.imageUrl)) continue;
     const title = String(item.title || item.name || '');
-    if (!title || explanationMentionsTerm(title, cleanBranch)) continue;
+    // היתד נקשר לפריט שהמשתמש כתב, לא לענף הממופה (שכירות, לא חוזה).
+    const term = String(bindTerm || '').trim() || cleanBranch;
+    if (!title || explanationMentionsTerm(title, cleanBranch) || explanationMentionsTerm(title, term)) continue;
     seen.add(item.imageUrl);
     const trait = Object.entries(item.contextExplanations || {})
       .sort(([a], [b]) => a.localeCompare(b, 'he'))[0]?.[1] || '';
     out.push({
       ...item,
-      explanation: bindRevealingExplanation(trait, cleanBranch, title, ''),
+      explanation: bindRevealingExplanation(trait, term, title, ''),
       universalPeg: true,
     });
   }
@@ -2070,6 +2072,8 @@ export function findBestUserImagesForTask(taskText = '', limit = 5, options = {}
   const minScore = typeof options === 'object' && typeof options?.minScore === 'number' ? options.minScore : 0;
   // מפתחות הסבר נוספים (ענף מחולץ): הסבר שמור לפי ענף לא נמצא מטוקני המשימה בלבד
   const explanationKeys = (typeof options === 'object' && Array.isArray(options?.explanationKeys)) ? options.explanationKeys : [];
+  // זהות הפריט כפי שנכתב: הענף בוחר עוגן, ההסבר חייב לחשוף את הפריט.
+  const optionsBindTerm = (typeof options === 'object' && typeof options?.bindTerm === 'string') ? options.bindTerm.trim() : '';
 
   // פירוק המשימה לקבוצות מושגים (Concept Groups)
   const rawTokens = rawClean.split(/[,\s+./\-–—!?()[\]{}'"]+/).filter(Boolean);
@@ -2431,7 +2435,7 @@ export function findBestUserImagesForTask(taskText = '', limit = 5, options = {}
     if (mode !== 'roots') {
       // במצב ענפים rawClean הוא הצירוף המלא (קערת ערבוב) — קשירה
       // לטוקן־לוואי בלבד (ערבוב) השאירה הסבר שלא חושף את הפריט.
-      const bindTerm = explanationKeys[0] ||
+      const bindTerm = optionsBindTerm || explanationKeys[0] ||
         (mode === 'branches' ? rawClean : '') ||
         conceptGroups.find(g => CATEGORY_FALLBACK[normalizeHebrewLetters(g.original)])?.original ||
         (rawTokens.length <= 3 ? rawClean : '');

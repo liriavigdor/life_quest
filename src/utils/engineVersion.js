@@ -120,13 +120,16 @@
 // עונש נפלו ליתד בגלל נרדפות בלי ענפים) + משקלים חסרים בהסקה:
 // קטולה CוCCה, קטילה חלשה, פיעול מרובע, ־ורת, הקטל, נקטל, ־י
 // יחסי ארוך; סט W טרי במגה, בלי תוספת לקסיקון.
-export const ENGINE_VERSION = '2026-12-23.36';
+// 2026-12-23.37: זהות פריט נפרדת מענף — extractTaskItemTerm עובר
+// כ-bindTerm לכל נתיבי הבחירה והיתד, וההסבר חייב לחשוף את הפריט
+// שהמשתמש כתב ולא רק את הלקסמה הממופה (שכירות->חוזה); סט X טרי.
+export const ENGINE_VERSION = '2026-12-23.37';
 
 // חתימת מקורות המנוע (orchestrator/theAuthor/candidateDiversity/
 // userImageRepository/seed/rejectedImages). שער מבני
 // (tests/tester-structural.mjs, רץ ב-prebuild) מחשב hash מהקבצים
 // ונכשל אם השתנו בלי bump של ENGINE_VERSION + עדכון החתימה כאן.
-export const ENGINE_SOURCE_HASH = '1b08ca3d1541d51d672e343bbaa4915c8436b3b0f396183fc1bc70b06e837c93';
+export const ENGINE_SOURCE_HASH = '6baae0c8c878259b8ebbca406f145875e36e3b55272f92de2a962b7d19b34bb4';
 
 // גרסת מוצר אחת לכל התצוגות (כותרת, תחתית, מסכים) — לא מספרים קשיחים מפוזרים.
 export const APP_VERSION = '7.0';

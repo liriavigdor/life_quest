@@ -189,9 +189,11 @@ if (dumpFlagged && storedOnly) {
 // --- B. live-chosen pairs across the 6 tester sets ---
 if (!storedOnly) {
 const orch = readFileSync(new URL('../src/utils/mnemonicPipelineOrchestrator.js', import.meta.url), 'utf8');
-const fnStart = orch.indexOf('export function extractTaskBranchKeyword');
+const fnStart = orch.indexOf('function cleanTaskText');
 const fnEnd = orch.indexOf('\n// ============================================================================\n// עובד 1: מנוע AI', fnStart);
-const extractTaskBranchKeyword = eval('(' + orch.slice(fnStart, fnEnd).replace('export function', 'function') + ')');
+const { extractTaskBranchKeyword } = eval('(() => {' +
+  orch.slice(fnStart, fnEnd).replace(/export function/g, 'function') +
+  '; return { extractTaskBranchKeyword }; })()');
 
 await initUserImageRepository();
 const files = ['./tester-lists-2026-12-21.json', './tester-heldout-2026-12-22.json',

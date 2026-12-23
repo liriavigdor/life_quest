@@ -6,9 +6,11 @@ import { initUserImageRepository, findBestUserImagesForTask, toCanonicalKey } fr
 import { assignAnchorsToList, silhouetteFamilyOf } from '../src/utils/candidateDiversity.js';
 
 const orch = readFileSync(new URL('../src/utils/mnemonicPipelineOrchestrator.js', import.meta.url), 'utf8');
-const fnStart = orch.indexOf('export function extractTaskBranchKeyword');
+const fnStart = orch.indexOf('function cleanTaskText');
 const fnEnd = orch.indexOf('\n// ============================================================================\n// עובד 1: מנוע AI', fnStart);
-const extractTaskBranchKeyword = eval('(' + orch.slice(fnStart, fnEnd).replace('export function', 'function') + ')');
+const { extractTaskBranchKeyword } = eval('(() => {' +
+  orch.slice(fnStart, fnEnd).replace(/export function/g, 'function') +
+  '; return { extractTaskBranchKeyword }; })()');
 
 await initUserImageRepository();
 const listFile = process.argv.find(a => a.endsWith('.json')) || './tester-lists-2026-12-21.json';
