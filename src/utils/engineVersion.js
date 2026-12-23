@@ -84,13 +84,17 @@
 // 2026-12-23.28: הסקה מורפולוגית סבב 2 — משקלי סוכן (־לוג/מתקטל/
 // מהקטל/קוטל) ומופשט (קיטול/קטול/הקטלה) לפני כלל ה־מ־כלי; פריט
 // שהוא הומוגרף של מילת־עצירה (של) מקבל יתד במקום missing. סט O טרי.
-export const ENGINE_VERSION = '2026-12-23.28';
+// 2026-12-23.29: הסקה מורפולוגית סבב 3 — סיומות שאולות יצרניות
+// (־יזם דוקטרינה, ־טיה/־כיה/־גיה/־זיה/־ציה מופשט, ־טורה תחום,
+// ־סקופ/־מטר מכשיר, ־יסט אדם, סוכן ־ָן בלי ו/י — לא הקטנת ־ון,
+// ־ציק הקטנת־אדם); סט P טרי במגה, בלי תוספת לקסיקון.
+export const ENGINE_VERSION = '2026-12-23.29';
 
 // חתימת מקורות המנוע (orchestrator/theAuthor/candidateDiversity/
 // userImageRepository/seed/rejectedImages). שער מבני
 // (tests/tester-structural.mjs, רץ ב-prebuild) מחשב hash מהקבצים
 // ונכשל אם השתנו בלי bump של ENGINE_VERSION + עדכון החתימה כאן.
-export const ENGINE_SOURCE_HASH = '5397c82dc8e3611602c24e81466260078c8b94d51c1593b62c00bdb132177122';
+export const ENGINE_SOURCE_HASH = '7da14388f3f75fdd0a3d177c20f187fc87b59f2aacb81702cb7b375df610b3c6';
 
 // גרסת מוצר אחת לכל התצוגות (כותרת, תחתית, מסכים) — לא מספרים קשיחים מפוזרים.
 export const APP_VERSION = '7.0';
