@@ -180,6 +180,23 @@ const NOUNS_K = [
   ['אלון'],['אורן'],['דקל'],['ורד'],['סחלב'],['רקפת'],['כלנית'],['נרקיס'],['חבצלת'],['שושנה'],
 ];
 
+// Set L: fresh held-out vocab authored 2026-12-23 03:46 loop, before any
+// fix this run, zero overlap with A-K nouns/tokens (script-verified).
+// Category expansion this run must not contain K/L nouns/tokens;
+// K/L measure generalization of the J-domain expansion.
+const NOUNS_L = [
+  ['רוק'],['גאז'],['בלוז'],['טכנו'],['טראנס'],['רגאיי'],['פאנק'],['מטאל'],['קאנטרי'],['דיסקו'],
+  ['טנגו'],['סלסה'],['ולס'],['סמבה'],['פלמנקו'],['ברייקדאנס'],['הורה'],['דבקה'],['צעד תימני','תימני'],['ריקודי עם','ריקודי'],
+  ['קלפים'],['דמקה'],['ששבש'],['מונופול'],['רמי'],['ברידג'],['פוקר'],['דומינו'],['בינגו'],['סודוקו'],
+  ['אינסטגרם'],['וואטסאפ'],['יוטיוב'],['טיקטוק'],['פייסבוק'],['גוגל'],['זום'],['ספוטיפיי'],['נטפליקס'],['אמזון'],
+  ['פריז'],['לונדון'],['רומא'],['ברלין'],['מדריד'],['אמסטרדם'],['אתונה'],['קהיר'],['טוקיו'],['ניו יורק','יורק'],
+  ['צרפתית'],['ספרדית'],['גרמנית'],['איטלקית'],['רוסית'],['ערבית'],['סינית'],['יפנית'],['פורטוגזית'],['הולנדית'],
+  ['סבלנות'],['אומץ'],['חוכמה'],['נדיבות'],['ענווה'],['כנות'],['אחריות'],['עצמאות'],['ביטחון'],['חריצות'],
+  ['חופש'],['צדק'],['שוויון'],['שלום'],['תקווה'],['אמונה'],['כבוד'],['אמת'],['יופי'],['חמלה'],
+  ['סבא'],['סבתא'],['חמות'],['דודה'],['אחיין'],['אחיינית'],['גיס'],['גיסה'],['נכד'],['נכדה'],
+  ['אפס'],['שתיים'],['שלוש'],['ארבע'],['חמש'],['שש'],['שבע'],['שמונה'],['תשע'],['עשר'],
+];
+
 const VERBS = ['לקנות','להזמין','להביא','לסדר','לבדוק','להכין','לשלוח','להחזיר','לתקן','לנקות','לרשום','לזכור'];
 const PEOPLE = ['לאמא','לאבא','לדנה','ליוסי','למפקד','לשכן','לחבר','לאחות','לסבתא','למנהל'];
 const TIMES = ['מחר','היום בערב','ביום שישי','בבוקר','אחרי העבודה','בשבוע הבא','לפני החג','בצהריים'];
@@ -202,10 +219,20 @@ function makeTask(r, nouns) {
   return { task, expected };
 }
 
-const variants = (w) => {
+// Final letters + stacked prefixes (מהמזח, מצוף~מצופים) are the same
+// lexeme to a reader; without normalizing them the reveals/extraction
+// channels undercount (J reveals 97.5 was only מזחלת/מצופים artifacts).
+const normFinal = (w) => w.replace(/ם/g,'מ').replace(/ן/g,'נ').replace(/ץ/g,'צ').replace(/ף/g,'פ').replace(/ך/g,'כ');
+const variants = (w0) => {
+  const w = normFinal(w0);
   const out = new Set([w]);
-  for (const p of ['ה','ו','ב','ל','מ','ש','כ','וה']) if (w.startsWith(p) && w.length - p.length >= 2) out.add(w.slice(p.length));
-  for (const s of ['ים','ות','ה','י','ת','ם','ן']) if (w.endsWith(s) && w.length - s.length >= 2) out.add(w.slice(0, -s.length));
+  let cur = w;
+  for (let i = 0; i < 2; i++) {
+    if (/^[והבלמשכ]/.test(cur) && cur.length - 1 >= 2) { cur = cur.slice(1); out.add(cur); }
+    else break;
+  }
+  for (const f of [...out])
+    for (const s of ['ימ','ות','ה','י','ת','מ','נ']) if (f.endsWith(s) && f.length - s.length >= 2) out.add(f.slice(0, -s.length));
   return out;
 };
 const tokenHit = (text, expected) => {
@@ -339,8 +366,8 @@ const lists = Number((process.argv.find(a => a.startsWith('--lists=')) || '--lis
 const set = (process.argv.find(a => a.startsWith('--set=')) || '--set=both').split('=')[1];
 const examples = Number((process.argv.find(a => a.startsWith('--examples=')) || '--examples=15').split('=')[1]);
 if (set === 'D') await runSet('D (fresh held-out vocab)', NOUNS_D, lists, 42424242, examples);
-else if (set !== 'B' && set !== 'C' && set !== 'E' && set !== 'F' && set !== 'G' && set !== 'H' && set !== 'I' && set !== 'J' && set !== 'K') await runSet('A (tuning vocab)', NOUNS_A, lists, 20261222, examples);
-if (set !== 'A' && set !== 'C' && set !== 'D' && set !== 'E' && set !== 'F' && set !== 'G' && set !== 'H' && set !== 'I' && set !== 'J' && set !== 'K') await runSet('B (held-out vocab)', NOUNS_B, lists, 987654321, examples);
+else if (set !== 'B' && set !== 'C' && set !== 'E' && set !== 'F' && set !== 'G' && set !== 'H' && set !== 'I' && set !== 'J' && set !== 'K' && set !== 'L') await runSet('A (tuning vocab)', NOUNS_A, lists, 20261222, examples);
+if (set !== 'A' && set !== 'C' && set !== 'D' && set !== 'E' && set !== 'F' && set !== 'G' && set !== 'H' && set !== 'I' && set !== 'J' && set !== 'K' && set !== 'L') await runSet('B (held-out vocab)', NOUNS_B, lists, 987654321, examples);
 if (set === 'C' || set === 'both') await runSet('C (fresh held-out vocab)', NOUNS_C, lists, 555777999, examples);
 if (set === 'both') await runSet('D (fresh held-out vocab)', NOUNS_D, lists, 42424242, examples);
 if (set === 'E' || set === 'both') await runSet('E (fresh held-out vocab 2026-12-23)', NOUNS_E, lists, 135792468, examples);
@@ -350,3 +377,4 @@ if (set === 'H' || set === 'both') await runSet('H (fresh held-out vocab 2026-12
 if (set === 'I' || set === 'both') await runSet('I (fresh held-out vocab 2026-12-23 02:16)', NOUNS_I, lists, 314159265, examples);
 if (set === 'J' || set === 'both') await runSet('J (fresh held-out vocab 2026-12-23 02:46)', NOUNS_J, lists, 271828182, examples);
 if (set === 'K' || set === 'both') await runSet('K (fresh held-out vocab 2026-12-23 03:16)', NOUNS_K, lists, 161803398, examples);
+if (set === 'L' || set === 'both') await runSet('L (fresh held-out vocab 2026-12-23 03:46)', NOUNS_L, lists, 141421356, examples);

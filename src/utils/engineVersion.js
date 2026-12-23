@@ -68,15 +68,19 @@
 // 2026-12-23.24: הרחבת כיסוי קטגוריות בתחומי I (+170 שמות כלליים,
 // בלי מילות J/K; ענף ספורט כושר/בריאות לא משחק — שיחק* 38->0);
 // סט K טרי במגה (בסיס חילוץ 99.8, נקי 42.3, reveals 98.8).
+// 2026-12-23.25: הרחבת כיסוי קטגוריות בתחומי J (+159 שמות כלליים,
+// בלי מילות K/L; ענפים בלי משחק — שיחק* J 4->3); סט L טרי במגה
+// (בסיס חילוץ 95.7, נקי 45.1, reveals 100). מדד reveals במגה תוקן
+// (אותיות סופיות + תחיליות כפולות: J reveals 97.5 היה ארטיפקט).
 // 2026-12-23.22: הרחבת כיסוי קטגוריות בתחומי G (+138 שמות כלליים,
 // בלי מילות H/I); סט I טרי במגה (בסיס נקי 62.5%, תחומים חסרים).
-export const ENGINE_VERSION = '2026-12-23.24';
+export const ENGINE_VERSION = '2026-12-23.25';
 
 // חתימת מקורות המנוע (orchestrator/theAuthor/candidateDiversity/
 // userImageRepository/seed/rejectedImages). שער מבני
 // (tests/tester-structural.mjs, רץ ב-prebuild) מחשב hash מהקבצים
 // ונכשל אם השתנו בלי bump של ENGINE_VERSION + עדכון החתימה כאן.
-export const ENGINE_SOURCE_HASH = 'da390677d3c8ea4efb7c865a335982efafe9e47b382ac5a2dd8ca0c7ed0d6fdc';
+export const ENGINE_SOURCE_HASH = '8c4352f7e40d297795dd852e8d61dbfec8c27e37ca0ab8c6052955b3895bfc01';
 
 // גרסת מוצר אחת לכל התצוגות (כותרת, תחתית, מסכים) — לא מספרים קשיחים מפוזרים.
 export const APP_VERSION = '7.0';
