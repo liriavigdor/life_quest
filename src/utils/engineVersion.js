@@ -78,13 +78,16 @@
 // מוכרת (לוגיה/ייה/ות־מופשטת/ית/אי/ווה/מ־־כלי) במקום מילון מכוונן
 // לסט־המבחן; מגן ה־שורשית בחילוץ (השראה/הונגרית לא נחתכות).
 // סט M טרי במגה; K/L/M כולם עלו בלי תוספת לקסיקון.
-export const ENGINE_VERSION = '2026-12-23.26';
+// 2026-12-23.27: גבול־סיומת לחוקי מושג — מילה ארוכה שמתחילה בגזע
+// מוכר אינה אותו מושג (מרקרים/מזחלת/סודוקו/צמרמורת/ברזל לא נחטפים
+// למרק/מזח/סוד/צמר/ברז); סט N טרי במגה, חילוץ N/L/J עלה.
+export const ENGINE_VERSION = '2026-12-23.27';
 
 // חתימת מקורות המנוע (orchestrator/theAuthor/candidateDiversity/
 // userImageRepository/seed/rejectedImages). שער מבני
 // (tests/tester-structural.mjs, רץ ב-prebuild) מחשב hash מהקבצים
 // ונכשל אם השתנו בלי bump של ENGINE_VERSION + עדכון החתימה כאן.
-export const ENGINE_SOURCE_HASH = 'a9de0f52de44b8201105b00d3ae4221a3ce26034962e7d3f97c791b2b3f2868e';
+export const ENGINE_SOURCE_HASH = '91f6521248175aa4c1a2a4c110162d9088362ff8894d84bfbf65e8f9d66280c2';
 
 // גרסת מוצר אחת לכל התצוגות (כותרת, תחתית, מסכים) — לא מספרים קשיחים מפוזרים.
 export const APP_VERSION = '7.0';

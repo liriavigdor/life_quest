@@ -214,6 +214,23 @@ const NOUNS_M = [
   ['שרת'],['אתר'],['אפליקציה'],['תוכנה'],['חומרה'],['קוד'],['באג'],['גרסה'],['עדכון'],['סיסמה'],
 ];
 
+// Set N: fresh held-out vocab authored 2026-12-23 04:46 loop, before any
+// fix this run, zero overlap with A-M nouns/tokens (script-verified).
+// Mechanism batch (concept-rule suffix-boundary hijack guard) must not
+// fit N nouns; N/K/L/M measure generalization to unseen words.
+const NOUNS_N = [
+  ['פלאפל'],['שווארמה'],['סביח'],['שקשוקה'],['קבב'],['סטייק'],['המבורגר'],['סושי'],['ראמן'],['טאקו'],
+  ['יהלום'],['אודם'],['ספיר'],['אזמרגד'],['פנינה'],['אלמוג'],['ענבר'],['טופז'],['קוורץ'],['נחושת'],
+  ['ברזל'],['אלומיניום'],['בדיל'],['עופרת'],['פלדה'],['טיטניום'],['פלטינה'],['כספית'],['כספת'],['זהב'],
+  ['סוס'],['חמור'],['גמל'],['כבשה'],['עז'],['תרנגול'],['ברווז'],['אווז'],['ארנב'],['צבוע'],
+  ['זאב'],['דוב'],['אריה'],['נמר'],['קנגורו'],['מרפסת'],['מחסן'],['מעלית'],['ספה'],['מיטה'],
+  ['הדום'],['שרפרף'],['גקט'],['סוודר'],['קפוצון'],['טרנינג'],['אפודה'],['מקרר'],['כיריים'],['קולט'],
+  ['עצם'],['עורק'],['וריד'],['ריאה'],['כבד'],['כליה'],['מוח'],['דלקת'],['הזעה'],['צמרמורת'],
+  ['מצוק'],['דיונה'],['ואדי'],['נחל'],['ביצה'],['לגונה'],['שונית'],['צדף'],['חורשה'],['אחו'],
+  ['זווית'],['קוטר'],['היקף'],['משטח'],['צפיפות'],['מהירות'],['תאוצה'],['חיכוך'],['כבידה'],['מגנטיות'],
+  ['רובוט'],['חיישן'],['שבב'],['מאגר'],['סייבר'],['האקר'],['מחבט'],['גביע'],['מדליה'],['ניצחון'],
+];
+
 const VERBS = ['לקנות','להזמין','להביא','לסדר','לבדוק','להכין','לשלוח','להחזיר','לתקן','לנקות','לרשום','לזכור'];
 const PEOPLE = ['לאמא','לאבא','לדנה','ליוסי','למפקד','לשכן','לחבר','לאחות','לסבתא','למנהל'];
 const TIMES = ['מחר','היום בערב','ביום שישי','בבוקר','אחרי העבודה','בשבוע הבא','לפני החג','בצהריים'];
@@ -383,8 +400,8 @@ const lists = Number((process.argv.find(a => a.startsWith('--lists=')) || '--lis
 const set = (process.argv.find(a => a.startsWith('--set=')) || '--set=both').split('=')[1];
 const examples = Number((process.argv.find(a => a.startsWith('--examples=')) || '--examples=15').split('=')[1]);
 if (set === 'D') await runSet('D (fresh held-out vocab)', NOUNS_D, lists, 42424242, examples);
-else if (set !== 'B' && set !== 'C' && set !== 'E' && set !== 'F' && set !== 'G' && set !== 'H' && set !== 'I' && set !== 'J' && set !== 'K' && set !== 'L' && set !== 'M') await runSet('A (tuning vocab)', NOUNS_A, lists, 20261222, examples);
-if (set !== 'A' && set !== 'C' && set !== 'D' && set !== 'E' && set !== 'F' && set !== 'G' && set !== 'H' && set !== 'I' && set !== 'J' && set !== 'K' && set !== 'L' && set !== 'M') await runSet('B (held-out vocab)', NOUNS_B, lists, 987654321, examples);
+else if (set !== 'B' && set !== 'C' && set !== 'E' && set !== 'F' && set !== 'G' && set !== 'H' && set !== 'I' && set !== 'J' && set !== 'K' && set !== 'L' && set !== 'M' && set !== 'N') await runSet('A (tuning vocab)', NOUNS_A, lists, 20261222, examples);
+if (set !== 'A' && set !== 'C' && set !== 'D' && set !== 'E' && set !== 'F' && set !== 'G' && set !== 'H' && set !== 'I' && set !== 'J' && set !== 'K' && set !== 'L' && set !== 'M' && set !== 'N') await runSet('B (held-out vocab)', NOUNS_B, lists, 987654321, examples);
 if (set === 'C' || set === 'both') await runSet('C (fresh held-out vocab)', NOUNS_C, lists, 555777999, examples);
 if (set === 'both') await runSet('D (fresh held-out vocab)', NOUNS_D, lists, 42424242, examples);
 if (set === 'E' || set === 'both') await runSet('E (fresh held-out vocab 2026-12-23)', NOUNS_E, lists, 135792468, examples);
@@ -396,3 +413,4 @@ if (set === 'J' || set === 'both') await runSet('J (fresh held-out vocab 2026-12
 if (set === 'K' || set === 'both') await runSet('K (fresh held-out vocab 2026-12-23 03:16)', NOUNS_K, lists, 161803398, examples);
 if (set === 'L' || set === 'both') await runSet('L (fresh held-out vocab 2026-12-23 03:46)', NOUNS_L, lists, 141421356, examples);
 if (set === 'M' || set === 'both') await runSet('M (fresh held-out vocab 2026-12-23 04:16)', NOUNS_M, lists, 173205080, examples);
+if (set === 'N' || set === 'both') await runSet('N (fresh held-out vocab 2026-12-23 04:46)', NOUNS_N, lists, 223606797, examples);

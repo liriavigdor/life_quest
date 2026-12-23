@@ -643,23 +643,41 @@ export function extractTaskBranchKeyword(rawText = '') {
   // התאמה תקפה רק בתחילת טוקן או אחרי אותיות־תחילית עבריות בלבד
   // (ה/ו/ב/ל/מ/ש/כ, עד שתיים: במפה, והמפה). ממשיכים לחפש התאמה
   // תקפה מאוחרת יותר באותו חוק לפני שמוותרים עליו.
-  for (const [rx, branch] of CONCEPT_RULES) {
+  // גבול־סיומת (mega N טרי 23.12 04:46): גם תחילת־טוקן אינה מספיקה —
+  // מילה ארוכה שמתחילה בגזע מוכר אינה אותו מושג: מרקרים->מרק,
+  // מזחלת->מזח, סודוקו->סוד, צמרמורת->צמר, ברזל->ברז. ההתאמה תקפה
+  // רק אם שארית הטוקן היא סיומת עברית תקפה (רבים/נסמך/שייכות/גזירה
+  // קשורה: ים/ות/ה/ת/י/ית/ון/אי/יה/אות/דה/אין...). שארית כמו רים/
+  // לת/וקו/מורת/ל היא לקסמה אחרת — הענף נשאר המילה עצמה (יתד+שלט
+  // חושף אותה) במקום עוגן של מושג זר. גבול ידוע: גזירה תקפה־צורנית
+  // שמשנה משמעות (כספית/כספת/דלקת) עדיין עוברת — לא נפתר כאן.
+  const VALID_SUFFIX = /^(?:|ים|ות|ה|ת|י|ך|ו|נו|כם|כן|הם|הן|ם|ן|ית|יות|יים|ון|ונים|ונות|און|יון|נית|נים|נות|אי|אית|אים|איות|יה|ייה|ייות|תי|תו|תה|תנו|תכם|תכן|תם|תן|יו|יך|יי|ינו|יכם|יכן|יהם|יהן|ותי|ותו|ותה|ותנו|ותכם|ותכן|ותם|ותן|יתי|יתו|יתה|יתנו|יתכם|יתכן|יתם|יתן|אות|דה|אין|נה|ונה|ינה|תנה)$/;
+  const conceptHit = (rx) => {
     const globalRx = new RegExp(rx.source, 'g');
     let m;
     while ((m = globalRx.exec(lowerRaw)) !== null) {
-      if (lowerRaw[m.index] === ' ') return branch; // התאמה שמתחילה בגבול־מילה
-      const tokenStart = lowerRaw.lastIndexOf(' ', m.index - 1) + 1;
-      const prefix = lowerRaw.slice(tokenStart, m.index);
-      if (prefix === '' || /^[והבלמשכ]{1,2}$/.test(prefix)) return branch;
-      if (m[0].length === 0) globalRx.lastIndex++;
+      if (m[0].length === 0) { globalRx.lastIndex++; continue; }
+      const matchStart = lowerRaw[m.index] === ' ' ? m.index + 1 : m.index;
+      const tokenStart = lowerRaw.lastIndexOf(' ', matchStart - 1) + 1;
+      const prefix = lowerRaw.slice(tokenStart, matchStart);
+      if (prefix !== '' && !/^[והבלמשכ]{1,2}$/.test(prefix)) continue;
+      const matchEnd = m.index + m[0].length;
+      if (matchEnd >= lowerRaw.length || lowerRaw[matchEnd] === ' ' || m[0].endsWith(' ')) return true;
+      const nextSpace = lowerRaw.indexOf(' ', matchEnd);
+      const remainder = lowerRaw.slice(matchEnd, nextSpace === -1 ? lowerRaw.length : nextSpace);
+      if (VALID_SUFFIX.test(remainder)) return true;
     }
+    return false;
+  };
+  for (const [rx, branch] of CONCEPT_RULES) {
+    if (conceptHit(rx)) return branch;
   }
 
   // מטאפורות חיים (חוק הגשר): ליבה מושגית לפני מילים משניות
   if (/(?:לחדש|לחזק|לפתח|לשקם)\s+(?:את\s+)?(?:ה)?קשר/.test(lowerRaw) || /(?:קשרים\s+עם\s+חברים)/.test(lowerRaw)) return 'קשר';
   if (/(?:דף\s+חדש)/.test(lowerRaw)) return 'דף חדש';
-  if (/(?:סוד)/.test(lowerRaw)) return 'סוד';
-  if (/(?:פחד|חרדה|אומץ)/.test(lowerRaw)) return 'פחד';
+  if (conceptHit(/(?:סוד)/)) return 'סוד';
+  if (conceptHit(/(?:פחד|חרדה|אומץ)/)) return 'פחד';
   // "פגישה" גנרית נבדקת רק אחרי בעלי־המקצוע המובהקים למטה:
   // "לקבוע פגישה עם רופא השיניים" הוא שיניים, לא פגישה (בדיקה
   // חיה 2026-12-22 ערב: נבחר לוח מחיק בלי שום רמז לרופא שיניים).
