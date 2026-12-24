@@ -344,13 +344,19 @@
 // (סמן־שלילה סגור לוואי, השם ראש; שום טרי/בלי למשוך/לא כל כך
 // מוגנים), מה שבתיק/מה שכתוב במחברת/מי שיושב במשרד (שם־היחס
 // בזנב ראש, לא מה/מי). סט BR טרי (ראה loop-state).
-export const ENGINE_VERSION = '2026-12-24.83';
+// 2026-12-24.84: פסוקית משועבדת תנאי/זמן/תכלית — כש/לפני ש/
+// אחרי ש/עד ש/אם/כאשר/בזמן ש/ברגע ש/כל עוד/למרות ש/מאז ש/כי/
+// כדי/בשביל אינם ראש: עיקרי־קודם עם מושא מחזיר קידומת,
+// משועבדת־קודם מחזירה מהמקור־העיקרי האחרון, עיקרי חשוף+כדי/
+// עד ש הראש במשלים המשועבדת. כשר/כשלון/בשביל הילדים מוגנים.
+// סט BS טרי (ראה loop-state).
+export const ENGINE_VERSION = '2026-12-24.84';
 
 // חתימת מקורות המנוע (orchestrator/theAuthor/candidateDiversity/
 // userImageRepository/seed/rejectedImages). שער מבני
 // (tests/tester-structural.mjs, רץ ב-prebuild) מחשב hash מהקבצים
 // ונכשל אם השתנו בלי bump של ENGINE_VERSION + עדכון החתימה כאן.
-export const ENGINE_SOURCE_HASH = '6e17b31fca82d56eb92a1258663fb6d2ab5b398fa0efcdf5751b795f6c5293fe';
+export const ENGINE_SOURCE_HASH = 'aa0856f3dc4efc39f04318da3cb18fea99b80a650fa15bffa4a2d068b20b2975';
 
 // גרסת מוצר אחת לכל התצוגות (כותרת, תחתית, מסכים) — לא מספרים קשיחים מפוזרים.
 export const APP_VERSION = '7.0';
