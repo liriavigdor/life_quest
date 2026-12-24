@@ -140,7 +140,7 @@ function stripTaskNoise(clean) {
     const ADJUNCTS = [
       /(?:^|\s)ו?(?:לא|שלא)\s+לשכוח(?=\s|$)/gi,
       /(?:^|\s)אל\s+תשכחי?(?=\s|$)/gi,
-      /(?:^|\s)(?:צריך|חייב|חייבת|אולי|אפשר|כדאי|מומלץ|עדיף|גם|בבקשה|תזכורת|חשוב|דחוף|מותר|אסור|חובה|כבר|עדיין|רק)(?=\s|$)/gi,
+      /(?:^|\s)(?:צריך|חייב|חייבת|אולי|אפשר|כדאי|מומלץ|עדיף|ו?גם|בבקשה|תזכורת|חשוב|דחוף|מותר|אסור|חובה|כבר|עדיין|רק)(?=\s|$)/gi,
       /(?:^|\s)כל\s+(?:בוקר|ערב|יום|לילה|שבוע|חודש|שנה)(?=\s|$)/gi,
       new RegExp(`(?:^|\\s)(?:פעם|פעמיים|${NUM}\\s+פעמים)\\s+ב(?:יום|שבוע|חודש|שנה)(?=\\s|$)`, 'gi'),
       /(?:^|\s)עד\s+(?:יום\s+(?:ראשון|שני|שלישי|רביעי|חמישי|שישי|שבת)|מחר|היום|הערב|הבוקר|סוף\s+(?:החודש|השבוע|היום))(?=\s|$)/gi,
@@ -173,6 +173,46 @@ function stripTaskNoise(clean) {
         if (next && next.split(/\s+/).length >= 1) stripped = next;
       }
     }
+    // פסוקיות דבוקות (mega BH טרי 24.12, חילוץ 77.7%): פותח
+    // הפסוקית דבוק לפועל — כשאחזור/כשתגיעי (כש+עתיד), לאחר שאסיים/
+    // לפני שתצא (יחס+ש+עתיד), שהבטחתי/ששכחתי (ש+עבר־גוף־ראשון),
+    // ושכחתי/ושכחנו (ו+עבר־גוף־ראשון) — וחטף את הענף כטוקן־זבל
+    // (כשאחזור הביתה, שאסיים, ושכחתי), כי מגני BF הכירו רק פותחים
+    // מופרדים (כאשר/ברגע/אם). המשימה היא מה שאחרי הפסוקית: פועל־
+    // המקור האחרון, או המושא שאחרי פותח־עבר (ושכחתי את הארנק).
+    {
+      const toks = stripped.split(/\s+/).filter(Boolean);
+      const isInf = (t) => /^ל[א-ת]{3,}$/.test(t) && !/^(?:לחם|לילה|לימון|לשון|לחות|לבנה|לבנים|ליטר|לקוח|לקוחות)$/.test(t);
+      const isGluedOpener = (t, i) =>
+        /^ו?כש[איתנ][א-ת]{2,}$/.test(t) ||
+        (/^(?:לאחר|לפני|אחרי)$/.test(t) && /^ש[איתנ][א-ת]{2,}$/.test(toks[i + 1] || '')) ||
+        /^ש[א-ת]{2,}(?:תי|נו)$/.test(t) ||
+        /^ו[א-ת]{2,}(?:תי|נו)$/.test(t) ||
+        t === 'וכבר';
+      const oi = toks.findIndex((t, i) => isGluedOpener(t, i));
+      // רק כשהפותח בתחילת המשימה (אחרי פועלי־עטיפה לכל היותר):
+      // פסוקית אחרי ראש־תוכן היא לוואי ומטופלת במגנים שלמטה.
+      if (oi >= 0 && oi <= 3 && toks.slice(0, oi).every(t => isInf(t) || /^(?:אל|תשכח|תשכחי|חשוב|דחוף|תזכורת|להתקשר|לגבי)$/.test(t))) {
+        const span = /^(?:לאחר|לפני|אחרי)$/.test(toks[oi]) ? 2 : 1;
+        let lastInf = -1;
+        toks.forEach((t, i) => { if (i >= oi + span && i < toks.length - 1 && isInf(t) && !/^ל(?:אמא|אבא|סבתא|סבא|אחות|אח|דודה|דוד|חבר|חברה|שכן|שכנה|מפקד|מנהל|מורה|ילדים|דנה|יוסי|בוס)$/.test(t)) lastInf = i; });
+        if (lastInf > oi && lastInf < toks.length - 1) {
+          // מושא־תואר אנפורי (כשייגמר הלחם לקנות חדש): החדש מתייחס
+          // לנושא הפסוקית, והוא הפריט — לא התואר עצמו.
+          const obj = toks[lastInf + 1];
+          const subj = toks.slice(oi + span, lastInf).find(t => /^ה[א-ת]{2,}$/.test(t));
+          stripped = /^(?:חדש|חדשה|חדשים|אחר|אחרת|אחרים)$/.test(obj) && subj
+            ? subj.replace(/^ה/, '') : toks.slice(lastInf).join(' ');
+        }
+        else {
+          // אין מקור: המושא שאחרי הפותח (ושכחתי את הארנק באוטו,
+          // וכבר הזמנתי מונית — פועל־עבר נוסף לפני המושא מוסר גם הוא).
+          let rest = toks.slice(oi + span);
+          if (rest.length > 1 && /^[א-ת]{2,}(?:תי|נו|תם|תן)$/.test(rest[0])) rest = rest.slice(1);
+          if (rest.length) stripped = rest.join(' ');
+        }
+      }
+    }
     // פסוקיות מחלקה־סגורה (mega BF טרי 24.12, חילוץ 64.3%):
     // שאלה (איפה המפתחות, מי הזמין פיצה), תנאי (אם ירד גשם לקחת
     // מטרייה), מטרה (לקנות כרטיסים כדי...), סיבה (לקנות נעליים כי...),
@@ -187,7 +227,7 @@ function stripTaskNoise(clean) {
       const condIdx = toks.findIndex(t => /^(?:אם|כאשר|כש|במקרה|במידה)$/.test(t) || t === 'ברגע');
       if (condIdx >= 0 && condIdx <= 2) {
         let lastInf = -1;
-        toks.forEach((t, i) => { if (i > condIdx && isInf(t)) lastInf = i; });
+        toks.forEach((t, i) => { if (i > condIdx && i < toks.length - 1 && isInf(t) && !/^ל(?:אמא|אבא|סבתא|סבא|אחות|אח|דודה|דוד|חבר|חברה|שכן|שכנה|מפקד|מנהל|מורה|ילדים|דנה|יוסי|בוס)$/.test(t)) lastInf = i; });
         if (lastInf > condIdx && lastInf < toks.length - 1) stripped = toks.slice(lastInf).join(' ');
         else if (condIdx > 0) stripped = toks.slice(0, condIdx).join(' ');
       } else {
@@ -284,6 +324,50 @@ function stripTaskNoise(clean) {
     if (conj && !V_NOUNS.has(conj[2]) && contentBefore(conj[1])) stripped = conj[1].trim();
     const tailPP2 = stripped.match(/^(.+?)\s+(?:על|מתחת|ליד|מול|אצל|בתוך|מאחורי)\s+\S+$/);
     if (tailPP2 && contentBefore(tailPP2[1])) stripped = tailPP2[1].trim();
+    // סיומת־שייכות דבוקה לראש (mega BH טרי 24.12): ביתנו/ספרו/
+    // חלוננו/מפתחותיה/שמלתה נשארו כענף־זבל — ההסבר קשר צליל
+    // לצורה המוטה (ביתנו->כבאית) והחילוץ פספס את הבסיס. הראש
+    // מנורמל לבסיסו: סיומות נו/כם/כן/הם/הן/יה/יו/ו/תי/תה/י מוסרות
+    // רק בעמדת־ראש (אחרי את/פועל־מקור, או תוכן ראשון), עם שחזור
+    // אות־סופית (חלונ->חלון) ות־סמיכות נקבית (שמלת->שמלה, אבל
+    // דלת/בית/מכונית נשארים). שם שמסתיים כך מעצמו (פרי/כלי/משהו)
+    // מוגן באורך־גזע מינימלי וברשימת שהו.
+    {
+      const FINAL = { 'נ': 'ן', 'מ': 'ם', 'כ': 'ך', 'פ': 'ף', 'צ': 'ץ' };
+      const fixStem = (stem) => {
+        if (stem.length >= 4 && /ת$/.test(stem) && !/(?:ית|ות)$/.test(stem)) return stem.slice(0, -1) + 'ה';
+        return stem.replace(/[נמכפצ]$/, (c) => FINAL[c]);
+      };
+      const barePossessive = (t, afterEt, hasNext) => {
+        // סיומת־שייכות חד־משמעית רק אחרי את (מושא מיודע): בלי את,
+        // טנגו/טכנו/סתיו הם שמות שמסתיימים כך מעצמם (בקרות K/L).
+        // י־סמיכות (ספרי לימוד) מנורמל רק כשלוואי אחריו.
+        if (afterEt !== 'et') {
+          const ym = hasNext && t.match(/^(.{3,}?)י$/);
+          return ym && !/יי$/.test(t) ? fixStem(ym[1]) : t;
+        }
+        if (/שהו$/.test(t) || /^(?:שלו|שלה|שלנו|שלי|שלך|שלהם|שלהן)$/.test(t)) return t;
+        let m;
+        if ((m = t.match(/^(.{3,}?)(?:יהם|יהן)$/))) return fixStem(m[1]);
+        if ((m = t.match(/^(.{5,}?)יה$/))) return fixStem(m[1]);
+        if (t.length >= 5 && /יו$/.test(t)) return t.slice(0, -1);
+        if ((m = t.match(/^(.{3,}?)(?:נו|כם|כן|הם|הן)$/))) return /ו$/.test(m[1]) && /נו$/.test(t) ? fixStem(t.slice(0, -1)) : fixStem(m[1]);
+        if ((m = t.match(/^(.{3,}?)תה$/))) return fixStem(m[1] + 'ת');
+        if (afterEt && (m = t.match(/^(.{3,}?)תי$/))) return fixStem(m[1] + 'ת');
+        if ((m = t.match(/^(.{3,}?)ו$/)) && !/(?:ינ|י)$/.test(m[1])) return fixStem(m[1]);
+        if ((m = t.match(/^(.{3,}?)י$/)) && !/יי$/.test(t)) return fixStem(m[1]);
+        return t;
+      };
+      const toks = stripped.split(/\s+/).filter(Boolean);
+      let seenContent = false;
+      stripped = toks.map((t, i) => {
+        const prev = toks[i - 1] || '';
+        const isVerb = /^ל[א-ת]{2,}$/.test(t) && !/^(?:לחם|לילה|לימון|לשון|לחות|לבנה|לבנים|ליטר|לקוח|לקוחות)$/.test(t);
+        const headPos = prev === 'את' || (/^ל[א-ת]{2,}$/.test(prev) && !/^(?:לחם|לילה|לימון|לשון|לחות|לבנה|לבנים|ליטר|לקוח|לקוחות)$/.test(prev)) || !seenContent;
+        if (!isVerb && !/^(?:את|של|עם|על|אל|גם)$/.test(t)) seenContent = true;
+        return headPos && !isVerb ? barePossessive(t, prev === 'את' ? 'et' : (/^ל[א-ת]{2,}$/.test(prev) && !/^(?:לחם|לילה|לימון|לשון|לחות|לבנה|לבנים|ליטר|לקוח|לקוחות)$/.test(prev) ? 'inf' : ''), i < toks.length - 1) : t;
+      }).join(' ');
+    }
     return stripped && stripped.split(/\s+/).length >= 1 ? stripped : clean;
 }
 
@@ -419,6 +503,14 @@ export function extractTaskBranchKeyword(rawText = '') {
   if (phraseAtHead(/(?:משקפי\s+שמש)/)) return 'משקפי שמש';
   if (phraseAtHead(/(?:נייר\s+טואלט)/)) return 'היגיינה';
   if (phraseAtHead(/(?:קרש\s+גיהוץ)/)) return 'גיהוץ';
+  // מושא־את יחיד (mega BH טרי 24.12): את מסמן מושא מיודע — הוא
+  // הפריט, ומושג־הפועל לא חוטף אותו (לארוז את תיקי->מזוודה,
+  // לנקות את ביתנו->ניקיון, להטעין את שעונו->סוללות, לגהץ את
+  // שמלתה->גיהוץ). רק מושא יחיד בסוף, אחרי מיפויי־הצירוף המכוונים.
+  {
+    const etObj = clean.match(/^(?:ל[א-ת]{2,}\s+)?ל[א-ת]{2,}\s+את\s+(ה?[א-ת]{2,})$/);
+    if (etObj) return etObj[1].length > 3 ? etObj[1].replace(/^ה/, '') : etObj[1];
+  }
   // מגן צירוף־סמיכות לפני כללי מילה־בודדת (mega BA טרי 24.12,
   // חילוץ 92.0%): כלל מוקדם על הלוואי חטף את ראש הצירוף —
   // מדף ספרים->ספרים, סוללת גיבוי ניידת->גיבוי, זרעי עגבניות->

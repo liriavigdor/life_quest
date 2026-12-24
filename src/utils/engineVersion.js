@@ -283,13 +283,18 @@
 // במרכאות אחרי ראש, סלאש־חלופה, גרש־קיצור מחבר+הרחבה (דו"ח,
 // ת"ז), קוד־סוויץ אנגלי ומקף־צד אינם חוטפים/מפרקים את הראש
 // (לקנות חלב (בסופר), לשלוח email). סט BG טרי: חילוץ 74.0->92.3, strong 18.2->78.8.
-export const ENGINE_VERSION = '2026-12-24.72';
+// 2026-12-24.73: מורפולוגיה דבוקה — פסוקית כש־/ש־/ו+עבר דבוקה
+// לפועל (כשאחזור, לאחר שאסיים, ושכחתי), סיומת־שייכות אחרי את
+// מנורמלת לבסיס (ביתנו->בית, שמלתה->שמלה) ומושא־את יחיד הוא
+// הפריט, לא מושג־הפועל. סט BH טרי: חילוץ 77.7->99.8, strong
+// 19.6->42.7, reveals-ITEM 85.8->99.8, literal 1.1->0.
+export const ENGINE_VERSION = '2026-12-24.73';
 
 // חתימת מקורות המנוע (orchestrator/theAuthor/candidateDiversity/
 // userImageRepository/seed/rejectedImages). שער מבני
 // (tests/tester-structural.mjs, רץ ב-prebuild) מחשב hash מהקבצים
 // ונכשל אם השתנו בלי bump של ENGINE_VERSION + עדכון החתימה כאן.
-export const ENGINE_SOURCE_HASH = 'e3b90b63d736113c5ac8000a1f261fa5371082aeae7d360723f1122c0be0da7d';
+export const ENGINE_SOURCE_HASH = '40c6fdef7520de1a04c5c015d5f08b3d8a3489062995bddffe2d8fb99f8a6e86';
 
 // גרסת מוצר אחת לכל התצוגות (כותרת, תחתית, מסכים) — לא מספרים קשיחים מפוזרים.
 export const APP_VERSION = '7.0';
