@@ -253,13 +253,17 @@
 // מנצח מיפוי־לוואי מוקדם (מדף ספרים, סוללת גיבוי, טלפון נייד),
 // מיפויי־צירוף מכוונים (בקבוק מים/משקפי שמש) קודמים לו. סט BA
 // טרי (ביטויים יומיומיים): חילוץ 92.0->99.2, K/L/B זהים.
-export const ENGINE_VERSION = '2026-12-24.66';
+// 2026-12-24.67: מיפוי־צירוף מכוון רק כשהצירוף ראש המשימה (הכנת
+// תיק בית ספר -> הכנת תיק, לא לימודים), ראש־אירוע+לוואי־זמן
+// (אימון בוקר -> אימון), והסבר לא מקלף ה־שורש משם־פעולה בנסמך
+// ("החיבור להכנת", לא לכנת). סט BB טרי, בלי לקסיקון.
+export const ENGINE_VERSION = '2026-12-24.67';
 
 // חתימת מקורות המנוע (orchestrator/theAuthor/candidateDiversity/
 // userImageRepository/seed/rejectedImages). שער מבני
 // (tests/tester-structural.mjs, רץ ב-prebuild) מחשב hash מהקבצים
 // ונכשל אם השתנו בלי bump של ENGINE_VERSION + עדכון החתימה כאן.
-export const ENGINE_SOURCE_HASH = 'd0aa2c19f7a272cd8e49df031cdec209720214c037254978f3ca1964643bd4ef';
+export const ENGINE_SOURCE_HASH = 'b96051bd991423f29feefa8308d8114f398ef05adaa42f52a3beb3e39acb1204';
 
 // גרסת מוצר אחת לכל התצוגות (כותרת, תחתית, מסכים) — לא מספרים קשיחים מפוזרים.
 export const APP_VERSION = '7.0';

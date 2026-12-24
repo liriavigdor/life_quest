@@ -1078,13 +1078,39 @@ const NOUNS_BA = [
   ['צמיג רכב חדש','צמיג'],['מצבר רכב','מצבר'],['שמן מנוע סינטטי','שמן'],['מגב שמשה','מגב'],['מראת צד לרכב','מראה'],['כיסוי מושב לרכב','כיסוי'],['מחזיק טלפון לרכב','מחזיק'],['מטען רכב','מטען'],['פנס חירום לרכב','פנס'],['ערכת עזרה ראשונה','ערכה'],
 ];
 
+// Set BB: fresh held-out everyday task phrases authored 2026-12-24 02:16 loop,
+// before any fix this run, never fitted, zero exact overlap A-BA
+// script-verified (action-noun construct phrases; object token acceptable).
+const NOUNS_BB = [
+  ['חידוש דרכון','דרכון'],['תשלום ארנונה','ארנונה'],['החלפת צמיגים','צמיגים'],['קביעת תור לרופא','תור'],['שליחת חבילה','חבילה'],
+  ['הזמנת מונית','מונית'],['ביטול מנוי','מנוי'],['עדכון כתובת','כתובת'],['הפקדת צק','צק'],['משיכת מזומן','מזומן'],
+  ['חתימה על חוזה','חוזה'],['הגשת דוח','דוח'],['תיקון ברז','ברז'],['התקנת מדף','מדף'],['צביעת קיר','קיר'],
+  ['שטיפת רכב','רכב'],['גיזום גדר חיה','גדר'],['השקיית עציצים','עציצים'],['האכלת חתול','חתול'],['טיול עם כלב','כלב'],
+  ['קריאת ספר','ספר'],['כתיבת מייל','מייל'],['הכנת מצגת','מצגת'],['לימוד למבחן','מבחן'],['חזרה על שיעור','שיעור'],
+  ['אימון בוקר','אימון'],['ריצת ערב','ריצה'],['שחייה בבריכה','שחייה'],['רכיבה על אופניים','אופניים'],['טיפוס הרים','טיפוס'],
+  ['בישול ארוחת ערב','ארוחה'],['אפיית עוגה','עוגה'],['קניית מצרכים','מצרכים'],['סידור ארון','ארון'],['ניקיון מטבח','מטבח'],
+  ['כביסת בגדים','בגדים'],['גיהוץ חולצות','חולצות'],['תליית וילון','וילון'],['הרכבת רהיט','רהיט'],['תליית תמונה','תמונה'],
+  ['בדיקת דואר','דואר'],['מענה להודעות','הודעות'],['גיבוי תמונות','תמונות'],['עדכון תוכנה','תוכנה'],['טעינת טלפון','טלפון'],
+  ['החלפת סוללה','סוללה'],['חיבור מדפסת','מדפסת'],['התקנת אפליקציה','אפליקציה'],['שינוי סיסמה','סיסמה'],['איפוס מחשב','מחשב'],
+  ['ביקור אצל סבתא','סבתא'],['שיחה עם אמא','אמא'],['מפגש חברים','חברים'],['ארוחה משפחתית','ארוחה'],['יום הולדת לאבא','הולדת'],
+  ['מתנת חתונה','מתנה'],['הזמנת פרחים','פרחים'],['כתיבת ברכה','ברכה'],['תכנון טיול','טיול'],['הזמנת מלון','מלון'],
+  ['קניית כרטיסים','כרטיסים'],['אריזת מזוודה','מזוודה'],['בדיקת טיסה','טיסה'],['השכרת רכב','רכב'],['הזמנת שולחן','שולחן'],
+  ['תור למספרה','מספרה'],['בדיקת עיניים','עיניים'],['טיפול שיניים','שיניים'],['חיסון שפעת','חיסון'],['בדיקת לחץ דם','לחץ'],
+  ['קניית תרופות','תרופות'],['החלפת משקפיים','משקפיים'],['מדידת חום','חום'],['שקילת גוף','גוף'],['מנוחת צהריים','מנוחה'],
+  ['תשלום חשמל','חשמל'],['תשלום מים','מים'],['חידוש ביטוח','ביטוח'],['העברת כסף','כסף'],['פתיחת חשבון','חשבון'],
+  ['סגירת חשבון','חשבון'],['הפקדת חיסכון','חיסכון'],['בדיקת יתרה','יתרה'],['הזמנת צקי בנק','צקי'],['חתימת ערבות','ערבות'],
+  ['רישום לגן','גן'],['אסיפת הורים','הורים'],['שיעורי בית','בית'],['הכנת תיק בית ספר','תיק'],['הסעת ילדים','ילדים'],
+  ['קריאת סיפור לילדים','סיפור'],['משחק קופסה','משחק'],['ציור בצבעים','ציור'],['בניית לגו','לגו'],['הרכבת פאזל','פאזל'],
+  ['נגינה בפסנתר','פסנתר'],['שירה במקהלה','שירה'],['ריקוד סלסה','ריקוד'],['צילום תמונות','צילום'],['עריכת סרטון','סרטון'],
+];
+
 await initUserImageRepository();
 const lists = Number((process.argv.find(a => a.startsWith('--lists=')) || '--lists=1000').split('=')[1]);
 const set = (process.argv.find(a => a.startsWith('--set=')) || '--set=both').split('=')[1];
 const examples = Number((process.argv.find(a => a.startsWith('--examples=')) || '--examples=15').split('=')[1]);
 if (set === 'D') await runSet('D (fresh held-out vocab)', NOUNS_D, lists, 42424242, examples);
-else if (set !== 'B' && set !== 'C' && set !== 'E' && set !== 'F' && set !== 'G' && set !== 'H' && set !== 'I' && set !== 'J' && set !== 'K' && set !== 'L' && set !== 'M' && set !== 'N' && set !== 'O' && set !== 'P' && set !== 'Q' && set !== 'R' && set !== 'S' && set !== 'T' && set !== 'U' && set !== 'V' && set !== 'W' && set !== 'X' && set !== 'Y' && set !== 'Z' && set !== 'AA' && set !== 'AB' && set !== 'AC' && set !== 'AD' && set !== 'AE' && set !== 'AF' && set !== 'AG' && set !== 'AH' && set !== 'AI' && set !== 'AJ' && set !== 'AK' && set !== 'AL' && set !== 'AM' && set !== 'AN' && set !== 'AO' && set !== 'AP' && set !== 'AQ' && set !== 'AR' && set !== 'AS' && set !== 'AT' && set !== 'AU' && set !== 'AV' && set !== 'AW' && set !== 'AX' && set !== 'AY' && set !== 'AZ' && set !== 'BA') await runSet('A (tuning vocab)', NOUNS_A, lists, 20261222, examples);
-if (set !== 'A' && set !== 'C' && set !== 'D' && set !== 'E' && set !== 'F' && set !== 'G' && set !== 'H' && set !== 'I' && set !== 'J' && set !== 'K' && set !== 'L' && set !== 'M' && set !== 'N' && set !== 'O' && set !== 'P' && set !== 'Q' && set !== 'R' && set !== 'S' && set !== 'T' && set !== 'U' && set !== 'V' && set !== 'W' && set !== 'X' && set !== 'Y' && set !== 'Z' && set !== 'AA' && set !== 'AB' && set !== 'AC' && set !== 'AD' && set !== 'AE' && set !== 'AF' && set !== 'AG' && set !== 'AH' && set !== 'AI' && set !== 'AJ' && set !== 'AK' && set !== 'AL' && set !== 'AM' && set !== 'AN' && set !== 'AO' && set !== 'AP' && set !== 'AQ' && set !== 'AR' && set !== 'AS' && set !== 'AT' && set !== 'AU' && set !== 'AV' && set !== 'AW' && set !== 'AX' && set !== 'AY' && set !== 'AZ' && set !== 'BA') await runSet('B (held-out vocab)', NOUNS_B, lists, 987654321, examples);
+else if (set !== 'B' && set !== 'C' && set !== 'E' && set !== 'F' && set !== 'G' && set !== 'H' && set !== 'I' && set !== 'J' && set !== 'K' && set !== 'L' && set !== 'M' && set !== 'N' && set !== 'O' && set !== 'P' && set !== 'Q' && set !== 'R' && set !== 'S' && set !== 'T' && set !== 'U' && set !== 'V' && set !== 'W' && set !== 'X' && set !== 'Y' && set !== 'Z' && set !== 'AA' && set !== 'AB' && set !== 'AC' && set !== 'AD' && set !== 'AE' && set !== 'AF' && set !== 'AG' && set !== 'AH' && set !== 'AI' && set !== 'AJ' && set !== 'AK' && set !== 'AL' && set !== 'AM' && set !== 'AN' && set !== 'AO' && set !== 'AP' && set !== 'AQ' && set !== 'AR' && set !== 'AS' && set !== 'AT' && set !== 'AU' && set !== 'AV' && set !== 'AW' && set !== 'AX' && set !== 'AY' && set !== 'AZ' && set !== 'BA' && set !== 'BB') await runSet('A (tuning vocab)', NOUNS_A, lists, 20261222, examples);
+if (set !== 'A' && set !== 'C' && set !== 'D' && set !== 'E' && set !== 'F' && set !== 'G' && set !== 'H' && set !== 'I' && set !== 'J' && set !== 'K' && set !== 'L' && set !== 'M' && set !== 'N' && set !== 'O' && set !== 'P' && set !== 'Q' && set !== 'R' && set !== 'S' && set !== 'T' && set !== 'U' && set !== 'V' && set !== 'W' && set !== 'X' && set !== 'Y' && set !== 'Z' && set !== 'AA' && set !== 'AB' && set !== 'AC' && set !== 'AD' && set !== 'AE' && set !== 'AF' && set !== 'AG' && set !== 'AH' && set !== 'AI' && set !== 'AJ' && set !== 'AK' && set !== 'AL' && set !== 'AM' && set !== 'AN' && set !== 'AO' && set !== 'AP' && set !== 'AQ' && set !== 'AR' && set !== 'AS' && set !== 'AT' && set !== 'AU' && set !== 'AV' && set !== 'AW' && set !== 'AX' && set !== 'AY' && set !== 'AZ' && set !== 'BA' && set !== 'BB') await runSet('B (held-out vocab)', NOUNS_B, lists, 987654321, examples);
 if (set === 'C' || set === 'both') await runSet('C (fresh held-out vocab)', NOUNS_C, lists, 555777999, examples);
 if (set === 'both') await runSet('D (fresh held-out vocab)', NOUNS_D, lists, 42424242, examples);
 if (set === 'E' || set === 'both') await runSet('E (fresh held-out vocab 2026-12-23)', NOUNS_E, lists, 135792468, examples);
@@ -1136,3 +1162,4 @@ if (set === 'AX') await runSet('AX (fresh held-out vocab 2026-12-24 00:16)', NOU
 if (set === 'AY') await runSet('AY (fresh held-out vocab 2026-12-24 00:46)', NOUNS_AY, lists, 11235841, examples);
 if (set === 'AZ') await runSet('AZ (fresh held-out vocab 2026-12-24 01:16)', NOUNS_AZ, lists, 11235842, examples);
 if (set === 'BA') await runSet('BA (fresh held-out phrases 2026-12-24 01:46)', NOUNS_BA, lists, 11235843, examples);
+if (set === 'BB') await runSet('BB (fresh held-out task phrases 2026-12-24 02:16)', NOUNS_BB, lists, 11235844, examples);

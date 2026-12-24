@@ -1664,12 +1664,20 @@ function explanationMentionsTerm(expl, term) {
       || hebrewDerivationalMatch(t, w));
   });
 }
+// קילוף ה־הידיעה בלבד: בשם־פעולה בנסמך (הכנת/הפקדת/הזמנת) ה־ה
+// היא אות־שורש של בניין הפעלה, וקילופה שבר את ההסבר ("החיבור
+// לכנת", mega BB טרי 24.12). ראש־סמיכות המסתיים ב־ת אינו מיודע.
+function stripDefinite(term) {
+  const t = String(term || '').trim();
+  const first = t.split(/\s+/)[0] || '';
+  if (/^ה[א-ת]{2,}ת$/.test(first)) return t;
+  return t.replace(/^ה(?=[א-ת]{2,})/, '');
+}
 function signClause(term) {
   const clean = String(term || '').trim();
   if (!clean) return '';
   if (/^ל[א-ת]/.test(clean)) return `וזה הסימן: ${clean}`;
-  const bare = clean.replace(/^ה(?=[א-ת]{2,})/, '');
-  return `וזה הסימן ל${bare}`;
+  return `וזה הסימן ל${stripDefinite(clean)}`;
 }
 // הסבר חייב לציין את הגשר, לא לתרץ תמונה לא־קשורה (לירי חי
 // 2026-12-23 11:12: "התמונה לא קשורה בכלל וההסבר כאילו מנסה לתרץ
@@ -1701,15 +1709,15 @@ export function bindRevealingExplanation(expl = '', term = '', anchorTitle = '',
     && ['primary', 'known', 'synonym'].includes(matchedKind);
   const bridgeTail = selfBridge ? anchor : variant;
   if (cleanExpl && hasBridge) {
-    return `${cleanExpl.replace(/[.\s]+$/, '')} — החיבור ל${cleanTerm.replace(/^ה(?=[א-ת]{2,})/, '')} — ${bridgeTail}.`;
+    return `${cleanExpl.replace(/[.\s]+$/, '')} — החיבור ל${stripDefinite(cleanTerm)} — ${bridgeTail}.`;
   }
   if (cleanExpl) return `${cleanExpl.replace(/[.\s]+$/, '')} — ${signClause(cleanTerm)}.`;
   const scene = CATEGORY_SCENES[matchedVariant] || 'בתמונה הזו';
   if (hasBridge) {
-    if (selfBridge) return `${scene} — החיבור ל${cleanTerm.replace(/^ה(?=[א-ת]{2,})/, '')} — ${anchor}.`;
+    if (selfBridge) return `${scene} — החיבור ל${stripDefinite(cleanTerm)} — ${anchor}.`;
     return anchor
-      ? `${scene}, ליד ${anchor} — החיבור ל${cleanTerm.replace(/^ה(?=[א-ת]{2,})/, '')} — ${variant}.`
-      : `${scene} — החיבור ל${cleanTerm.replace(/^ה(?=[א-ת]{2,})/, '')} — ${variant}.`;
+      ? `${scene}, ליד ${anchor} — החיבור ל${stripDefinite(cleanTerm)} — ${variant}.`
+      : `${scene} — החיבור ל${stripDefinite(cleanTerm)} — ${variant}.`;
   }
   const sign = signClause(cleanTerm).replace(/^וזה הסימן/, 'הסימן');
   return anchor
