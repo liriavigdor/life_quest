@@ -295,13 +295,18 @@
 // פועל; הפועל/הנושא אינם חוטפים את הענף לגשר־צליל (אני->מאזניים,
 // תביא->גביע). סט BI טרי: חילוץ 63.3->93.4+, reveals-ITEM
 // 59.4->97.9+, strong 7.8->51.5+, בלי לקסיקון־שמות.
-export const ENGINE_VERSION = '2026-12-24.74';
+// 2026-12-24.75: צורת־עבר כראש משימה — צורות עבר נגזרות
+// מורפולוגית מאותו מלאי מקורות (קניתי חלב, לא שלחתי את הטופס,
+// אמא בישלה מרק, הם הזמינו פיצה, חתמתי על החוזה); פועל־עבר
+// המתחיל ב־ש אינו פסוקית ש־ (שלחנו). סט BJ טרי: חילוץ
+// 71.0->97.5, reveals-ITEM 82.3->100, strong 28.9->57.3.
+export const ENGINE_VERSION = '2026-12-24.75';
 
 // חתימת מקורות המנוע (orchestrator/theAuthor/candidateDiversity/
 // userImageRepository/seed/rejectedImages). שער מבני
 // (tests/tester-structural.mjs, רץ ב-prebuild) מחשב hash מהקבצים
 // ונכשל אם השתנו בלי bump של ENGINE_VERSION + עדכון החתימה כאן.
-export const ENGINE_SOURCE_HASH = '306794a47bca24903129496a3a1e16b12d620d9fad07b10e380f922b96d447d6';
+export const ENGINE_SOURCE_HASH = 'f450aa535d02f3f82d98a06ffbb7d516b0c2df9f398c0889cf660115c8b25263';
 
 // גרסת מוצר אחת לכל התצוגות (כותרת, תחתית, מסכים) — לא מספרים קשיחים מפוזרים.
 export const APP_VERSION = '7.0';

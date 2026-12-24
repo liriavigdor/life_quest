@@ -206,7 +206,62 @@ const FINITE_VERB_FORMS = deriveFiniteForms(
 const FINITE_L_COMPLEMENT = deriveFiniteForms(
   ['להתקשר','לצלצל','להזכיר','לנסוע','ללכת','לטוס','לרוץ','לבוא',
    'להקשיב','לעזור','לחכות','להתגעגע','לדבר','לכתוב','לשלוח','לתת']);
-const FINITE_PP_FORMS = new Set([...FINITE_VERB_FORMS,
+
+// גזירת צורות עבר מאותו מלאי מקורות: משימת־רשימה בצורת עבר
+// (קניתי חלב, לא שלחתי את הטופס, אמא בישלה מרק, הם הזמינו פיצה)
+// היא צורת־בדיקה רגילה, ובלי הגזירה הפועל/הנושא נחטפים כענף
+// ומקבלים גשר־צליל (לא שלחתי->שלכת, הם הזמינו->אמא, חתמת->חותמת;
+// mega BJ טרי 24.12, חילוץ 71.0%, reveals-ITEM 82.3%). בסיסי־עבר
+// לפי בניין: התפעל (התקשר), הפעיל (הזמין/הזמן+תי), ל"ה (קנה/
+// קנתה/קניתי, ניקה/ניקיתי), קל (שלח, סגר), פיעל (תיקן, שילם,
+// בישל — י אחרי האות הראשונה). סיומות גוף: תי/ת/ה/נו/תם/תן/ו,
+// עם נרמול אות־סופית (חתם+תי=חתמתי). צורות־יתר אינן מזיקות;
+// שם־הומוגרף חשוף מוחרג כמו בצורות הסופיות.
+const derivePastForms = (infinitives) => {
+  const forms = new Set();
+  const EXCLUDE_BARE = new Set(['שם','שר','דג','לך','בא','טס','רץ','סדר','חדש','מלא','שלם','חותם','אוסף','נביא','מעלה','סגר','מחשב','אכל','בנה','קנה','עלה','ירד']);
+  const FINAL = { 'ן': 'נ', 'ם': 'מ', 'ך': 'כ', 'ף': 'פ', 'ץ': 'צ' };
+  const add = (f) => { if (f && f.length >= 2 && !EXCLUDE_BARE.has(f)) forms.add(f); };
+  const addBase = (base) => {
+    if (!base || base.length < 2) return;
+    add(base);
+    const stem = base.replace(/[ןםךףץ]$/, (c) => FINAL[c]);
+    for (const suf of ['תי','ת','ה','נו','תם','תן','ו']) add(stem + suf);
+  };
+  for (const inf of infinitives) {
+    const stem = inf.slice(1);
+    const bases = new Set();
+    if (stem.startsWith('הת')) bases.add(stem);
+    else if (/ות$/.test(stem)) {
+      const b = stem.slice(0, -2);
+      const head = stem.startsWith('ה') ? b : b;
+      bases.add(head + 'ה'); bases.add(head + 'ת'); bases.add(head + 'י'); bases.add(head);
+      if (!stem.startsWith('ה') && b.length >= 2) {
+        const piel = b[0] + 'י' + b.slice(1);
+        bases.add(piel + 'ה'); bases.add(piel + 'י'); bases.add(piel + 'ת'); bases.add(piel);
+      }
+    } else if (stem.startsWith('ה')) {
+      bases.add(stem);
+      bases.add(stem.replace(/י(?=[א-ת]$)/, ''));
+    } else {
+      const noVav = stem.replace(/ו(?=[א-ת]$)/, '');
+      bases.add(stem); bases.add(noVav);
+      if (noVav.length >= 3) bases.add(noVav[0] + 'י' + noVav.slice(1));
+      if (stem.length === 3 && /[וי]/.test(stem[1])) bases.add(stem[0] + stem[2]);
+    }
+    for (const b of bases) addBase(b);
+  }
+  for (const f of ['הלך','הלכה','הלכתי','הלכת','הלכנו','הלכו','באה','באתי','באת','באנו','באו','שמתי','שמת','שמה','שמנו','שמו','שכחתי','שכחת','שכחה','שכחנו','שכחו','לקח','לקחה','לקחתי','לקחת','לקחנו','לקחו','נתן','נתנה','נתתי','נתת','נתנו']) add(f);
+  return forms;
+};
+const PAST_VERB_FORMS = derivePastForms(
+  [...ACTION_INFINITIVES, 'ללכת','לנסוע','לטוס','לרוץ','לבוא','לשים','לשכוח']);
+const PAST_L_COMPLEMENT = derivePastForms(
+  ['להתקשר','לצלצל','להזכיר','לנסוע','ללכת','לטוס','לרוץ','לבוא',
+   'להקשיב','לעזור','לחכות','להתגעגע','לדבר','לכתוב','לשלוח','לתת']);
+const ALL_VERB_FORMS = new Set([...FINITE_VERB_FORMS, ...PAST_VERB_FORMS]);
+const ALL_L_COMPLEMENT = new Set([...FINITE_L_COMPLEMENT, ...PAST_L_COMPLEMENT]);
+const FINITE_PP_FORMS = new Set([...FINITE_VERB_FORMS, ...PAST_VERB_FORMS,
   'חותם','אוסף','שם','שר','סדר','חדש','מלא','שלם','מעלה','נביא']);
 
 // 0.0 ניקוי רעש גנרי לפני הכללים (מדידת mega 22.12: זמן/דחיפות/אדם
@@ -273,11 +328,13 @@ function stripTaskNoise(clean) {
       const toks = stripped.split(/\s+/).filter(Boolean);
       const isInf = (t) => /^ל[א-ת]{3,}$/.test(t) && !/^(?:לחם|לילה|לימון|לשון|לחות|לבנה|לבנים|ליטר|לקוח|לקוחות)$/.test(t);
       const isGluedOpener = (t, i) =>
+        // פועל־עבר אמיתי המתחיל ב־ש (שלחנו/שלחתי) אינו פסוקית ש־.
+        !ALL_VERB_FORMS.has(t) && (
         /^ו?כש[איתנ][א-ת]{2,}$/.test(t) ||
         (/^(?:לאחר|לפני|אחרי)$/.test(t) && /^ש[איתנ][א-ת]{2,}$/.test(toks[i + 1] || '')) ||
         /^ש[א-ת]{2,}(?:תי|נו)$/.test(t) ||
         /^ו[א-ת]{2,}(?:תי|נו)$/.test(t) ||
-        t === 'וכבר';
+        t === 'וכבר');
       const oi = toks.findIndex((t, i) => isGluedOpener(t, i));
       // רק כשהפותח בתחילת המשימה (אחרי פועלי־עטיפה לכל היותר):
       // פסוקית אחרי ראש־תוכן היא לוואי ומטופלת במגנים שלמטה.
@@ -392,7 +449,7 @@ function stripTaskNoise(clean) {
     // מושא שהוא ביטוי־פועל פנימי (להכין לחבר מדפסת למחשב, להזמין
     // ללוות אבא לבדיקה): ה־ל הסופי הוא יחס של הפועל הפנימי, לא
     // נמען של החיצוני — לא מקלפים (mega BC טרי 24.12).
-    if (transfer && !FINITE_L_COMPLEMENT.has(transfer[2].trim().split(/\s+/).pop()) &&
+    if (transfer && !ALL_L_COMPLEMENT.has(transfer[2].trim().split(/\s+/).pop()) &&
         !/^ל[א-ת]{2,}\s/.test(transfer[2].trim()) &&
         (PERSON_RECIPIENTS.has(transfer[3]) || transfer[2].trim().split(/\s+/).length >= 2) &&
         !/^(?:בית|ספרייה|משרד|עבודה|גן|חנות|שוק|ים|בריכה|חדר|מטבח|סלון|בסיס|אוניברסיטה|בית\s*ספר)/.test(transfer[3])) {
@@ -402,7 +459,7 @@ function stripTaskNoise(clean) {
     // לילדים", "לסדר אסלה לחבר" — mega C/D/E 23.12): הנמען אינו הענף.
     // רק כשנשארים 2+ טוקני תוכן לפניו ("להתקשר לאמא" לא נגע).
     const recipient = stripped.match(/^(.+\s+\S+)\s+ל(אמא|אבא|סבתא|סבא|אחות|אח|דודה|דוד|חבר|חברה|שכן|שכנה|מפקד|מנהל|מורה|ילדים|דנה|יוסי|בוס)$/i);
-    if (recipient && !FINITE_L_COMPLEMENT.has(recipient[1].trim().split(/\s+/).pop())) stripped = recipient[1].trim();
+    if (recipient && !ALL_L_COMPLEMENT.has(recipient[1].trim().split(/\s+/).pop())) stripped = recipient[1].trim();
     // שני פריטים מחוברים ב־ו בשורה אחת ("שטיח ומחזיק טלפון",
     // "וו תלייה ושעון מעורר" — mega F): הפריט השני חטף את הענף
     // (טלפון->שיחה, שעון->זמן). הענף הוא הפריט הראשון.
@@ -457,7 +514,7 @@ function stripTaskNoise(clean) {
         const isVerb = /^ל[א-ת]{2,}$/.test(t) && !/^(?:לחם|לילה|לימון|לשון|לחות|לבנה|לבנים|ליטר|לקוח|לקוחות)$/.test(t);
         const headPos = prev === 'את' || (/^ל[א-ת]{2,}$/.test(prev) && !/^(?:לחם|לילה|לימון|לשון|לחות|לבנה|לבנים|ליטר|לקוח|לקוחות)$/.test(prev)) || !seenContent;
         if (!isVerb && !/^(?:את|של|עם|על|אל|גם)$/.test(t)) seenContent = true;
-        return headPos && !isVerb && !FINITE_VERB_FORMS.has(t) ? barePossessive(t, prev === 'את' ? 'et' : (/^ל[א-ת]{2,}$/.test(prev) && !/^(?:לחם|לילה|לימון|לשון|לחות|לבנה|לבנים|ליטר|לקוח|לקוחות)$/.test(prev) ? 'inf' : ''), i < toks.length - 1) : t;
+        return headPos && !isVerb && !ALL_VERB_FORMS.has(t) ? barePossessive(t, prev === 'את' ? 'et' : (/^ל[א-ת]{2,}$/.test(prev) && !/^(?:לחם|לילה|לימון|לשון|לחות|לבנה|לבנים|ליטר|לקוח|לקוחות)$/.test(prev) ? 'inf' : ''), i < toks.length - 1) : t;
       }).join(' ');
     }
     // צורת־פועל סופית כראש משימה (mega BI טרי 24.12, חילוץ
@@ -484,7 +541,7 @@ function stripTaskNoise(clean) {
       let rest = null;
       if (t0 === 'את' && t1) rest = toks.slice(i + 1);
       else if (t0 === 'אל' && t1 && t2 === 'את' && toks[i + 3]) rest = toks.slice(i + 3);
-      else if (PRONOUNS.has(t0) && t1 && (MODALS.has(t1) || isInf(t1) || FINITE_VERB_FORMS.has(t1))) {
+      else if (PRONOUNS.has(t0) && t1 && (MODALS.has(t1) || isInf(t1) || ALL_VERB_FORMS.has(t1))) {
         rest = MODALS.has(t1) && t2 ? toks.slice(i + 2) : toks.slice(i + 1);
         // נושא+מודל+צורה סופית (אני רוצה קונה?) אינו תקין; מודל+מקור כן.
         if (MODALS.has(t1) && !(t2 && isInf(t2))) rest = null;
@@ -492,11 +549,26 @@ function stripTaskNoise(clean) {
       else if ((t0 === 'יש' || t0 === 'אין') && /^(?:לי|לנו|לך|לו|לה|להם|להן|לכם|לכן)$/.test(t1 || '') && t2 && isInf(t2)) rest = toks.slice(i + 2);
       else if ((t0 === 'נא' || /^(?:תזכור|תזכרי|תזכרו)$/.test(t0 || '')) && t1 && isInf(t1)) rest = toks.slice(i + 1);
       else if (MODALS.has(t0) && t1 && isInf(t1)) rest = toks.slice(i + 1);
+      else if (t0 === 'לא' && t1 && ALL_VERB_FORMS.has(t1) && t2) {
+        // שלילת־עבר (לא קניתי גבינה, לא שלחתי את הטופס): המושא הוא הפריט.
+        if (t2 === 'את' && toks[i + 3]) rest = toks.slice(i + 3);
+        else if (t2 === 'על' && toks[i + 3]) rest = toks.slice(i + 3);
+        else if (ALL_L_COMPLEMENT.has(t1) && /^ל[א-ת]{2,}$/.test(t2) && !L_NOUN.test(t2)) { rest = toks.slice(i + 2); rest[0] = rest[0].slice(1); }
+        else if (!ADJ_NEXT.has(t2)) rest = toks.slice(i + 2);
+      }
+      else if (t1 && PAST_VERB_FORMS.has(t1) && t2 && !/^(?:של|עם|על|אל|גם|לא|את)$/.test(t0) && !isInf(t0)) {
+        // נושא+עבר (אמא בישלה מרק, הם הזמינו פיצה, המנהל חתם על החוזה):
+        // הנושא והפועל אינם הפריט; המושא שאחריהם הוא.
+        if (t2 === 'את' && toks[i + 3]) rest = toks.slice(i + 3);
+        else if (t2 === 'על' && toks[i + 3]) rest = toks.slice(i + 3);
+        else if (ALL_L_COMPLEMENT.has(t1) && /^ל[א-ת]{2,}$/.test(t2) && !L_NOUN.test(t2) && !ACTION_INFINITIVES.includes(t2)) { rest = toks.slice(i + 2); rest[0] = rest[0].slice(1); }
+        else if (!ADJ_NEXT.has(t2) && !/^(?:עם|של|אל|גם|לא|את|על)$/.test(t2)) rest = toks.slice(i + 2);
+      }
       else if (t1 === 'את' && toks[i + 2] && !/^(?:של|עם|על|אל|גם|לא|את)$/.test(t0)) rest = toks.slice(i + 2);
       else if (FINITE_PP_FORMS.has(t0) && t1 === 'על' && t2) rest = toks.slice(i + 2);
-      else if (FINITE_VERB_FORMS.has(t0) && t1) {
+      else if (ALL_VERB_FORMS.has(t0) && t1) {
         if (/^(?:לו|לה|להם|להן|לי|לנו|לך|לכם|לכן)$/.test(t1) && t2) rest = toks.slice(i + 2);
-        else if (FINITE_L_COMPLEMENT.has(t0) && /^ל[א-ת]{2,}$/.test(t1) && !L_NOUN.test(t1) && !ACTION_INFINITIVES.includes(t1)) {
+        else if (ALL_L_COMPLEMENT.has(t0) && /^ל[א-ת]{2,}$/.test(t1) && !L_NOUN.test(t1) && !ACTION_INFINITIVES.includes(t1)) {
           rest = toks.slice(i + 1);
           rest[0] = rest[0].slice(1);
         }
@@ -506,7 +578,7 @@ function stripTaskNoise(clean) {
       // מושא + צירוף־ל־מטרה (מזמין פיצה לארוחת ערב, קבע תור לרופא):
       // המטרה/הנמען אינו הפריט וחטף את הענף (ארוחה). ל־שורשי
       // (קרם לחות) הוא חלק מהצירוף ונשמר.
-      if (rest.length >= 2 && /^ל[א-ת]{2,}$/.test(rest[1]) && !L_NOUN.test(rest[1]) &&
+      if (rest.length >= 2 && !ALL_VERB_FORMS.has(rest[0]) && /^ל[א-ת]{2,}$/.test(rest[1]) && !L_NOUN.test(rest[1]) &&
           !ACTION_INFINITIVES.includes(rest[1])) rest = [rest[0]];
       const next = rest.join(' ');
       if (next === stripped) break;
