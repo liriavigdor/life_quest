@@ -306,13 +306,19 @@
 // הנושא, המשלים/סוכן־על־ידי לוואי, הווה־פעיל הומוגרפי עם מושא
 // חשוף לא נחתך. סט BK טרי: strong 19.5->75.9, reveals-ITEM
 // 95.5->99.8, sign/literal 0.
-export const ENGINE_VERSION = '2026-12-24.76';
+// 2026-12-24.77: צורת־קיום/שייכות כראש משימה — יש/אין (+כינוי־ל),
+// נשאר/נגמר/חסר/נותר והיה/יהיה קיומיים; הראש הוא הנושא שאחרי
+// הפרדיקט (גם מקום/נמען מוקדם ונושא־ראשון), המקום/היעד לוואי.
+// מוגן: יש לי לקנות, היה צריך, פסוקית־סיבה אחרי ראש־תוכן.
+// סט BL טרי: חילוץ 77.5->99.3, strong 0.6->86.0, reveals-ITEM
+// 79.8->100, sign/literal ~0.
+export const ENGINE_VERSION = '2026-12-24.77';
 
 // חתימת מקורות המנוע (orchestrator/theAuthor/candidateDiversity/
 // userImageRepository/seed/rejectedImages). שער מבני
 // (tests/tester-structural.mjs, רץ ב-prebuild) מחשב hash מהקבצים
 // ונכשל אם השתנו בלי bump של ENGINE_VERSION + עדכון החתימה כאן.
-export const ENGINE_SOURCE_HASH = 'd0e5d9acd9993554790e319a40112a7f9904b871c208da3f2e0b4ea235a277d9';
+export const ENGINE_SOURCE_HASH = 'd0ea6528d2b69e30cff727840d0850069826ce9ef5b1507de455872d1fea40c3';
 
 // גרסת מוצר אחת לכל התצוגות (כותרת, תחתית, מסכים) — לא מספרים קשיחים מפוזרים.
 export const APP_VERSION = '7.0';

@@ -1341,13 +1341,40 @@ const NOUNS_BK = [
   ['לבדוק אם החבילה נשלחה','חבילה'],['לוודא שהדוח הוכן','דוח'],['לבדוק אם הכרטיסים הוזמנו','כרטיסים'],['נשלחה החבילה בדואר','חבילה'],['הוכן הדוח לישיבה','דוח'],
 ];
 
+// Set BL: fresh held-out existential/possessive task forms authored
+// 2026-12-24 07:16 loop, before any fix this run, never fitted
+// (יש/אין + locative, יש/אין ל־ pronoun, נשאר/נגמר/חסר/נותר
+// agreement forms, היה/יהיה existential; BK covered passive only).
+const NOUNS_BL = [
+  ['יש חלב במקרר','חלב'],['יש לחם במטבח','לחם'],['יש מפתחות במגירה','מפתחות'],['יש ספר על המדף','ספר'],['יש כיסאות במרפסת','כיסאות'],
+  ['יש פרחים בגינה','פרחים'],['יש תמונות באלבום','תמונות'],['יש בגדים בארון','בגדים'],['יש כלים בכיור','כלים'],['יש אוכל בתנור','אוכל'],
+  ['יש מים בבקבוק','מים'],['יש קפה בכוס','קפה'],['יש סוכר בקופסה','סוכר'],['יש ביצים במקרר','ביצים'],['יש גבינה על השולחן','גבינה'],
+  ['יש מטען בחדר','מטען'],['יש ארנק בתיק','ארנק'],['יש מעיל במסדרון','מעיל'],['יש נעליים ליד הדלת','נעליים'],['יש שעון על הקיר','שעון'],
+  ['אין חלב במקרר','חלב'],['אין לחם בבית','לחם'],['אין זמן לפגישה','זמן'],['אין מקום באוטו','מקום'],['אין כסף בארנק','כסף'],
+  ['אין סוכר בקפה','סוכר'],['אין מים בבקבוק','מים'],['אין דלק במכונית','דלק'],['אין חשמל בבית','חשמל'],['אין קליטה בטלפון','קליטה'],
+  ['אין כרטיסים להצגה','כרטיסים'],['אין חדר במלון','חדר'],['אין שולחן במסעדה','שולחן'],['אין תור לרופא','תור'],['אין חניה ברחוב','חניה'],
+  ['יש לי פגישה מחר','פגישה'],['יש לנו כרטיסים לסרט','כרטיסים'],['יש לו מפתח לבית','מפתח'],['יש לה תיק חדש','תיק'],['יש להם כלב בגינה','כלב'],
+  ['יש לי מטען בתיק','מטען'],['יש לנו חדר במלון','חדר'],['יש לו מכונית בחניה','מכונית'],['יש לה ספר בספרייה','ספר'],['יש להם שולחן במסעדה','שולחן'],
+  ['אין לי מטען לטלפון','מטען'],['אין לנו זמן לטיול','זמן'],['אין לו מפתח לבית','מפתח'],['אין לה כרטיס להצגה','כרטיס'],['אין להם מקום באוטו','מקום'],
+  ['אין לי כסף בארנק','כסף'],['אין לנו חלב במקרר','חלב'],['אין לו תור לרופא','תור'],['אין לה מטרייה בתיק','מטרייה'],['אין להם חדר במלון','חדר'],
+  ['נשאר אוכל במקרר','אוכל'],['נשאר לחם במטבח','לחם'],['נשארה עוגה בתנור','עוגה'],['נשארו כיסאות במרפסת','כיסאות'],['נשארו פרחים בגינה','פרחים'],
+  ['נשאר חלב בבקבוק','חלב'],['נשארו ביצים במקרר','ביצים'],['נשארה גבינה על השולחן','גבינה'],['נשארו בגדים בארון','בגדים'],['נשארו כלים בכיור','כלים'],
+  ['נשאר קפה בכוס','קפה'],['נשאר סוכר בקופסה','סוכר'],['נשארה חבילה בדואר','חבילה'],['נשארו תמונות באלבום','תמונות'],['נשאר זמן לפגישה','זמן'],
+  ['נגמר החלב במקרר','חלב'],['נגמר הלחם בבית','לחם'],['נגמרה העוגה במטבח','עוגה'],['נגמרו הכרטיסים להצגה','כרטיסים'],['נגמר הדלק במכונית','דלק'],
+  ['נגמרה הסוללה בטלפון','סוללה'],['נגמרו הביצים במקרר','ביצים'],['נגמר הקפה בכוס','קפה'],['נגמרו המקומות באולם','מקומות'],['נגמר הזמן למבחן','זמן'],
+  ['חסר סוכר בקפה','סוכר'],['חסרה גבינה במקרר','גבינה'],['חסרים כיסאות במרפסת','כיסאות'],['חסרות מגבות בארון','מגבות'],['חסר מפתח לדלת','מפתח'],
+  ['חסרה חבילה בדואר','חבילה'],['חסרים כרטיסים להצגה','כרטיסים'],['חסר מטען לטלפון','מטען'],['חסרה מטרייה בתיק','מטרייה'],['חסרים ספרים בספרייה','ספרים'],
+  ['היה חלב במקרר','חלב'],['הייתה פגישה במשרד','פגישה'],['יהיה זמן לטיול','זמן'],['תהיה הצגה בתיאטרון','הצגה'],['היו כיסאות במרפסת','כיסאות'],
+  ['נותר אוכל במקרר','אוכל'],['נותרה עוגה במטבח','עוגה'],['נותרו כרטיסים להצגה','כרטיסים'],['ישנו מפתח במגירה','מפתח'],['ישנם ספרים בספרייה','ספרים'],
+];
+
 await initUserImageRepository();
 const lists = Number((process.argv.find(a => a.startsWith('--lists=')) || '--lists=1000').split('=')[1]);
 const set = (process.argv.find(a => a.startsWith('--set=')) || '--set=both').split('=')[1];
 const examples = Number((process.argv.find(a => a.startsWith('--examples=')) || '--examples=15').split('=')[1]);
 if (set === 'D') await runSet('D (fresh held-out vocab)', NOUNS_D, lists, 42424242, examples);
-else if (set !== 'B' && set !== 'C' && set !== 'E' && set !== 'F' && set !== 'G' && set !== 'H' && set !== 'I' && set !== 'J' && set !== 'K' && set !== 'L' && set !== 'M' && set !== 'N' && set !== 'O' && set !== 'P' && set !== 'Q' && set !== 'R' && set !== 'S' && set !== 'T' && set !== 'U' && set !== 'V' && set !== 'W' && set !== 'X' && set !== 'Y' && set !== 'Z' && set !== 'AA' && set !== 'AB' && set !== 'AC' && set !== 'AD' && set !== 'AE' && set !== 'AF' && set !== 'AG' && set !== 'AH' && set !== 'AI' && set !== 'AJ' && set !== 'AK' && set !== 'AL' && set !== 'AM' && set !== 'AN' && set !== 'AO' && set !== 'AP' && set !== 'AQ' && set !== 'AR' && set !== 'AS' && set !== 'AT' && set !== 'AU' && set !== 'AV' && set !== 'AW' && set !== 'AX' && set !== 'AY' && set !== 'AZ' && set !== 'BA' && set !== 'BB' && set !== 'BC' && set !== 'BD' && set !== 'BE' && set !== 'BF' && set !== 'BG' && set !== 'BH' && set !== 'BI' && set !== 'BJ' && set !== 'BK') await runSet('A (tuning vocab)', NOUNS_A, lists, 20261222, examples);
-if (set !== 'A' && set !== 'C' && set !== 'D' && set !== 'E' && set !== 'F' && set !== 'G' && set !== 'H' && set !== 'I' && set !== 'J' && set !== 'K' && set !== 'L' && set !== 'M' && set !== 'N' && set !== 'O' && set !== 'P' && set !== 'Q' && set !== 'R' && set !== 'S' && set !== 'T' && set !== 'U' && set !== 'V' && set !== 'W' && set !== 'X' && set !== 'Y' && set !== 'Z' && set !== 'AA' && set !== 'AB' && set !== 'AC' && set !== 'AD' && set !== 'AE' && set !== 'AF' && set !== 'AG' && set !== 'AH' && set !== 'AI' && set !== 'AJ' && set !== 'AK' && set !== 'AL' && set !== 'AM' && set !== 'AN' && set !== 'AO' && set !== 'AP' && set !== 'AQ' && set !== 'AR' && set !== 'AS' && set !== 'AT' && set !== 'AU' && set !== 'AV' && set !== 'AW' && set !== 'AX' && set !== 'AY' && set !== 'AZ' && set !== 'BA' && set !== 'BB' && set !== 'BC' && set !== 'BD' && set !== 'BE' && set !== 'BF' && set !== 'BG' && set !== 'BH' && set !== 'BI' && set !== 'BJ' && set !== 'BK') await runSet('B (held-out vocab)', NOUNS_B, lists, 987654321, examples);
+else if (set !== 'B' && set !== 'C' && set !== 'E' && set !== 'F' && set !== 'G' && set !== 'H' && set !== 'I' && set !== 'J' && set !== 'K' && set !== 'L' && set !== 'M' && set !== 'N' && set !== 'O' && set !== 'P' && set !== 'Q' && set !== 'R' && set !== 'S' && set !== 'T' && set !== 'U' && set !== 'V' && set !== 'W' && set !== 'X' && set !== 'Y' && set !== 'Z' && set !== 'AA' && set !== 'AB' && set !== 'AC' && set !== 'AD' && set !== 'AE' && set !== 'AF' && set !== 'AG' && set !== 'AH' && set !== 'AI' && set !== 'AJ' && set !== 'AK' && set !== 'AL' && set !== 'AM' && set !== 'AN' && set !== 'AO' && set !== 'AP' && set !== 'AQ' && set !== 'AR' && set !== 'AS' && set !== 'AT' && set !== 'AU' && set !== 'AV' && set !== 'AW' && set !== 'AX' && set !== 'AY' && set !== 'AZ' && set !== 'BA' && set !== 'BB' && set !== 'BC' && set !== 'BD' && set !== 'BE' && set !== 'BF' && set !== 'BG' && set !== 'BH' && set !== 'BI' && set !== 'BJ' && set !== 'BK' && set !== 'BL') await runSet('A (tuning vocab)', NOUNS_A, lists, 20261222, examples);
+if (set !== 'A' && set !== 'C' && set !== 'D' && set !== 'E' && set !== 'F' && set !== 'G' && set !== 'H' && set !== 'I' && set !== 'J' && set !== 'K' && set !== 'L' && set !== 'M' && set !== 'N' && set !== 'O' && set !== 'P' && set !== 'Q' && set !== 'R' && set !== 'S' && set !== 'T' && set !== 'U' && set !== 'V' && set !== 'W' && set !== 'X' && set !== 'Y' && set !== 'Z' && set !== 'AA' && set !== 'AB' && set !== 'AC' && set !== 'AD' && set !== 'AE' && set !== 'AF' && set !== 'AG' && set !== 'AH' && set !== 'AI' && set !== 'AJ' && set !== 'AK' && set !== 'AL' && set !== 'AM' && set !== 'AN' && set !== 'AO' && set !== 'AP' && set !== 'AQ' && set !== 'AR' && set !== 'AS' && set !== 'AT' && set !== 'AU' && set !== 'AV' && set !== 'AW' && set !== 'AX' && set !== 'AY' && set !== 'AZ' && set !== 'BA' && set !== 'BB' && set !== 'BC' && set !== 'BD' && set !== 'BE' && set !== 'BF' && set !== 'BG' && set !== 'BH' && set !== 'BI' && set !== 'BJ' && set !== 'BK' && set !== 'BL') await runSet('B (held-out vocab)', NOUNS_B, lists, 987654321, examples);
 if (set === 'C' || set === 'both') await runSet('C (fresh held-out vocab)', NOUNS_C, lists, 555777999, examples);
 if (set === 'both') await runSet('D (fresh held-out vocab)', NOUNS_D, lists, 42424242, examples);
 if (set === 'E' || set === 'both') await runSet('E (fresh held-out vocab 2026-12-23)', NOUNS_E, lists, 135792468, examples);
@@ -1409,3 +1436,4 @@ if (set === 'BH') await runSet('BH (fresh held-out glued-morphology tasks 2026-1
 if (set === 'BI') await runSet('BI (fresh held-out non-infinitive verb-form tasks 2026-12-24 05:46)', NOUNS_BI, lists, 11235851, examples);
 if (set === 'BJ') await runSet('BJ (fresh held-out past-tense tasks 2026-12-24 06:16)', NOUNS_BJ, lists, 11235852, examples);
 if (set === 'BK') await runSet('BK (fresh held-out passive/resultative tasks 2026-12-24 06:46)', NOUNS_BK, lists, 11235853, examples);
+if (set === 'BL') await runSet('BL (fresh held-out existential/possessive tasks 2026-12-24 07:16)', NOUNS_BL, lists, 11235854, examples);
