@@ -338,13 +338,19 @@
 // שאלה כזאת, ספר כלשהו) לוואי סגור, כל+זמן כמושא יחיד הוא ראש
 // (כל שבוע), ונרמול נסמך נקבי לא לפני רמז/סודר (הדלת הזאת).
 // סט BQ טרי (ראה loop-state).
-export const ENGINE_VERSION = '2026-12-24.82';
+// 2026-12-24.83: שלילה/זיקה־חופשית כראש משימה — אף אחד
+// מהילדים (חלקית לפני מחיקת־מספר), אף ילד/שום דבר/לא כל
+// הילדים/בלי־ללא סוכר/לא להביא את הספר/אל תשבור את החלון
+// (סמן־שלילה סגור לוואי, השם ראש; שום טרי/בלי למשוך/לא כל כך
+// מוגנים), מה שבתיק/מה שכתוב במחברת/מי שיושב במשרד (שם־היחס
+// בזנב ראש, לא מה/מי). סט BR טרי (ראה loop-state).
+export const ENGINE_VERSION = '2026-12-24.83';
 
 // חתימת מקורות המנוע (orchestrator/theAuthor/candidateDiversity/
 // userImageRepository/seed/rejectedImages). שער מבני
 // (tests/tester-structural.mjs, רץ ב-prebuild) מחשב hash מהקבצים
 // ונכשל אם השתנו בלי bump של ENGINE_VERSION + עדכון החתימה כאן.
-export const ENGINE_SOURCE_HASH = '1a1632123c091446b6fa9005539e7184ab074103c41392e758a92faf7a64e0d7';
+export const ENGINE_SOURCE_HASH = '6e17b31fca82d56eb92a1258663fb6d2ab5b398fa0efcdf5751b795f6c5293fe';
 
 // גרסת מוצר אחת לכל התצוגות (כותרת, תחתית, מסכים) — לא מספרים קשיחים מפוזרים.
 export const APP_VERSION = '7.0';
