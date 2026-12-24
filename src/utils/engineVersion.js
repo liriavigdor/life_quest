@@ -279,13 +279,17 @@
 // ניגוד/חריג/מודאל/אופן אינם חוטפים את הראש (אם ירד גשם לקחת
 // מטרייה, הכול חוץ מחלב, אסור להכניס כלבים). סט BF טרי:
 // חילוץ 64.3->88.0, reveals-ITEM 82.3->94.8, strong 29.1->44.9.
-export const ENGINE_VERSION = '2026-12-24.71';
+// 2026-12-24.72: סימון־מבנה מחלקה־סגורה — הערת סוגריים, כותרת
+// במרכאות אחרי ראש, סלאש־חלופה, גרש־קיצור מחבר+הרחבה (דו"ח,
+// ת"ז), קוד־סוויץ אנגלי ומקף־צד אינם חוטפים/מפרקים את הראש
+// (לקנות חלב (בסופר), לשלוח email). סט BG טרי: חילוץ 74.0->92.3, strong 18.2->78.8.
+export const ENGINE_VERSION = '2026-12-24.72';
 
 // חתימת מקורות המנוע (orchestrator/theAuthor/candidateDiversity/
 // userImageRepository/seed/rejectedImages). שער מבני
 // (tests/tester-structural.mjs, רץ ב-prebuild) מחשב hash מהקבצים
 // ונכשל אם השתנו בלי bump של ENGINE_VERSION + עדכון החתימה כאן.
-export const ENGINE_SOURCE_HASH = '3023b8157e1529ac378c8f974090466182f911e531a621fb3f6d31b5bec4a079';
+export const ENGINE_SOURCE_HASH = 'e3b90b63d736113c5ac8000a1f261fa5371082aeae7d360723f1122c0be0da7d';
 
 // גרסת מוצר אחת לכל התצוגות (כותרת, תחתית, מסכים) — לא מספרים קשיחים מפוזרים.
 export const APP_VERSION = '7.0';
