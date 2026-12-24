@@ -275,13 +275,17 @@
 // להביא לו קפה, 200 שקל, הארנק שלך על הספה). סט BE טרי
 // (שייכות/כינוי/ספרות): נקי 99.8->100, sign 0.3->0, strong
 // 21.5->40.5; חילוץ־מדד ירד ממיפויי־ענף מכוונים כשהראש נכון.
-export const ENGINE_VERSION = '2026-12-24.70';
+// 2026-12-24.71: פסוקיות מחלקה־סגורה — שאלה/תנאי/מטרה/סיבה/
+// ניגוד/חריג/מודאל/אופן אינם חוטפים את הראש (אם ירד גשם לקחת
+// מטרייה, הכול חוץ מחלב, אסור להכניס כלבים). סט BF טרי:
+// חילוץ 64.3->88.0, reveals-ITEM 82.3->94.8, strong 29.1->44.9.
+export const ENGINE_VERSION = '2026-12-24.71';
 
 // חתימת מקורות המנוע (orchestrator/theAuthor/candidateDiversity/
 // userImageRepository/seed/rejectedImages). שער מבני
 // (tests/tester-structural.mjs, רץ ב-prebuild) מחשב hash מהקבצים
 // ונכשל אם השתנו בלי bump של ENGINE_VERSION + עדכון החתימה כאן.
-export const ENGINE_SOURCE_HASH = '2ace1e70659a695c248bb9860531a46dabf4b8c3bb60585581b591e5d87c049f';
+export const ENGINE_SOURCE_HASH = '3023b8157e1529ac378c8f974090466182f911e531a621fb3f6d31b5bec4a079';
 
 // גרסת מוצר אחת לכל התצוגות (כותרת, תחתית, מסכים) — לא מספרים קשיחים מפוזרים.
 export const APP_VERSION = '7.0';
