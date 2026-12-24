@@ -1422,13 +1422,40 @@ const NOUNS_BN = [
   ['החנות שנסגרה','חנות'],['הכביש שנחסם','כביש'],['הגשר שנבנה','גשר'],['החלון שנשבר','חלון'],['הדלת שנפתחה','דלת'],
 ];
 
+// Set BO: fresh held-out numeral+measure/quantifier task forms authored
+// 2026-12-24 08:46 loop, before any fix this run, never fitted
+// (שלושה קילו תפוחים, שתי כוסות מים, חצי קילו גבינה, בקבוק של יין,
+// זוג נעליים, כמה ביצים; BN covered relative clauses).
+const NOUNS_BO = [
+  ['שלושה קילו תפוחים','תפוחים'],['שתי כוסות מים','מים'],['חצי קילו גבינה','גבינה'],['קילו עגבניות','עגבניות'],['שני ליטר חלב','חלב'],
+  ['מאה גרם חמאה','חמאה'],['חמש מאות גרם קמח','קמח'],['רבע קילו בשר','בשר'],['שלוש כפות סוכר','סוכר'],['כפית מלח','מלח'],
+  ['שני בקבוקי יין','יין'],['בקבוק בירה','בירה'],['בקבוק של שמן זית','שמן'],['חבילת פסטה','פסטה'],['חבילה של מגבונים','מגבונים'],
+  ['קופסת גפרורים','גפרורים'],['קופסה של תה','תה'],['שקית סוכריות','סוכריות'],['שקית של אגוזים','אגוזים'],['צנצנת ריבה','ריבה'],
+  ['זוג נעליים','נעליים'],['זוג גרביים','גרביים'],['זוג כפפות','כפפות'],['כמה ביצים','ביצים'],['כמה תפוזים','תפוזים'],
+  ['קצת חלב','חלב'],['הרבה מים','מים'],['מעט סוכר','סוכר'],['המון פרחים','פרחים'],['מספיק לחם','לחם'],
+  ['2 ליטר מיץ','מיץ'],['3 קילו תפוחי אדמה','אדמה'],['500 גרם גבינה צהובה','גבינה'],['1.5 ליטר חלב','חלב'],['10 ביצים','ביצים'],
+  ['חמש ביצים','ביצים'],['שש לחמניות','לחמניות'],['שבעה תפוחים','תפוחים'],['ארבעה לימונים','לימונים'],['תשע עגבניות','עגבניות'],
+  ['עשרה שקלים','שקלים'],['מאה שקלים','שקלים'],['אלף דולר','דולר'],['חמישים יורו','יורו'],['עשרים דקות','דקות'],
+  ['שעתיים נסיעה','נסיעה'],['שלושה ימים חופש','חופש'],['שבועיים מילואים','מילואים'],['חודשיים שכירות','שכירות'],['שנה של לימודים','לימודים'],
+  ['לקנות שלושה קילו תפוחים','תפוחים'],['להביא שתי כוסות מים','מים'],['לשתות כוס קפה','קפה'],['לאכול פרוסת לחם','לחם'],['לחתוך חצי לימון','לימון'],
+  ['למזוג כוס יין','יין'],['להוסיף כף דבש','דבש'],['לקנות זוג נעליים','נעליים'],['להביא כמה כיסאות','כיסאות'],['לשים קצת מלח','מלח'],
+  ['שלושה ספרים','ספרים'],['שתי מחברות','מחברות'],['ארבעה עטים','עטים'],['חמישה כרטיסים','כרטיסים'],['שישה מפתחות','מפתחות'],
+  ['שבע מגבות','מגבות'],['שמונה כוסות','כוסות'],['תשעה צלחות','צלחות'],['עשרה סכינים','סכינים'],['אחד עשר תלמידים','תלמידים'],
+  ['חצי אבטיח','אבטיח'],['רבע עוף','עוף'],['שליש כוס שמן','שמן'],['שני שלישים כוס קמח','קמח'],['חצי שעה המתנה','המתנה'],
+  ['כוס וחצי סוכר','סוכר'],['קילו וחצי בשר','בשר'],['שעתיים וחצי נסיעה','נסיעה'],['ליטר וחצי מים','מים'],['מטר וחצי בד','בד'],
+  ['שני מטר חבל','חבל'],['חמישה קילומטר ריצה','ריצה'],['מאה מטר שחייה','שחייה'],['עשרה סנטימטר סרט','סרט'],['שלושים מעלות חום','חום'],
+  ['חבילת נייר','נייר'],['גליל נייר טואלט','טואלט'],['קרטון חלב','חלב'],['ארגז בירות','בירות'],['סלסלת פירות','פירות'],
+  ['צלחת פסטה','פסטה'],['קערת מרק','מרק'],['כוס תה','תה'],['ספל קפה','קפה'],['כד מים','מים'],
+  ['הרבה אנשים','אנשים'],['כמה חברים','חברים'],['קצת זמן','זמן'],['מעט כסף','כסף'],['המון עבודה','עבודה'],
+];
+
 await initUserImageRepository();
 const lists = Number((process.argv.find(a => a.startsWith('--lists=')) || '--lists=1000').split('=')[1]);
 const set = (process.argv.find(a => a.startsWith('--set=')) || '--set=both').split('=')[1];
 const examples = Number((process.argv.find(a => a.startsWith('--examples=')) || '--examples=15').split('=')[1]);
 if (set === 'D') await runSet('D (fresh held-out vocab)', NOUNS_D, lists, 42424242, examples);
-else if (set !== 'B' && set !== 'C' && set !== 'E' && set !== 'F' && set !== 'G' && set !== 'H' && set !== 'I' && set !== 'J' && set !== 'K' && set !== 'L' && set !== 'M' && set !== 'N' && set !== 'O' && set !== 'P' && set !== 'Q' && set !== 'R' && set !== 'S' && set !== 'T' && set !== 'U' && set !== 'V' && set !== 'W' && set !== 'X' && set !== 'Y' && set !== 'Z' && set !== 'AA' && set !== 'AB' && set !== 'AC' && set !== 'AD' && set !== 'AE' && set !== 'AF' && set !== 'AG' && set !== 'AH' && set !== 'AI' && set !== 'AJ' && set !== 'AK' && set !== 'AL' && set !== 'AM' && set !== 'AN' && set !== 'AO' && set !== 'AP' && set !== 'AQ' && set !== 'AR' && set !== 'AS' && set !== 'AT' && set !== 'AU' && set !== 'AV' && set !== 'AW' && set !== 'AX' && set !== 'AY' && set !== 'AZ' && set !== 'BA' && set !== 'BB' && set !== 'BC' && set !== 'BD' && set !== 'BE' && set !== 'BF' && set !== 'BG' && set !== 'BH' && set !== 'BI' && set !== 'BJ' && set !== 'BK' && set !== 'BL' && set !== 'BM' && set !== 'BN') await runSet('A (tuning vocab)', NOUNS_A, lists, 20261222, examples);
-if (set !== 'A' && set !== 'C' && set !== 'D' && set !== 'E' && set !== 'F' && set !== 'G' && set !== 'H' && set !== 'I' && set !== 'J' && set !== 'K' && set !== 'L' && set !== 'M' && set !== 'N' && set !== 'O' && set !== 'P' && set !== 'Q' && set !== 'R' && set !== 'S' && set !== 'T' && set !== 'U' && set !== 'V' && set !== 'W' && set !== 'X' && set !== 'Y' && set !== 'Z' && set !== 'AA' && set !== 'AB' && set !== 'AC' && set !== 'AD' && set !== 'AE' && set !== 'AF' && set !== 'AG' && set !== 'AH' && set !== 'AI' && set !== 'AJ' && set !== 'AK' && set !== 'AL' && set !== 'AM' && set !== 'AN' && set !== 'AO' && set !== 'AP' && set !== 'AQ' && set !== 'AR' && set !== 'AS' && set !== 'AT' && set !== 'AU' && set !== 'AV' && set !== 'AW' && set !== 'AX' && set !== 'AY' && set !== 'AZ' && set !== 'BA' && set !== 'BB' && set !== 'BC' && set !== 'BD' && set !== 'BE' && set !== 'BF' && set !== 'BG' && set !== 'BH' && set !== 'BI' && set !== 'BJ' && set !== 'BK' && set !== 'BL' && set !== 'BM' && set !== 'BN') await runSet('B (held-out vocab)', NOUNS_B, lists, 987654321, examples);
+else if (set !== 'B' && set !== 'C' && set !== 'E' && set !== 'F' && set !== 'G' && set !== 'H' && set !== 'I' && set !== 'J' && set !== 'K' && set !== 'L' && set !== 'M' && set !== 'N' && set !== 'O' && set !== 'P' && set !== 'Q' && set !== 'R' && set !== 'S' && set !== 'T' && set !== 'U' && set !== 'V' && set !== 'W' && set !== 'X' && set !== 'Y' && set !== 'Z' && set !== 'AA' && set !== 'AB' && set !== 'AC' && set !== 'AD' && set !== 'AE' && set !== 'AF' && set !== 'AG' && set !== 'AH' && set !== 'AI' && set !== 'AJ' && set !== 'AK' && set !== 'AL' && set !== 'AM' && set !== 'AN' && set !== 'AO' && set !== 'AP' && set !== 'AQ' && set !== 'AR' && set !== 'AS' && set !== 'AT' && set !== 'AU' && set !== 'AV' && set !== 'AW' && set !== 'AX' && set !== 'AY' && set !== 'AZ' && set !== 'BA' && set !== 'BB' && set !== 'BC' && set !== 'BD' && set !== 'BE' && set !== 'BF' && set !== 'BG' && set !== 'BH' && set !== 'BI' && set !== 'BJ' && set !== 'BK' && set !== 'BL' && set !== 'BM' && set !== 'BN' && set !== 'BO') await runSet('A (tuning vocab)', NOUNS_A, lists, 20261222, examples);
+if (set !== 'A' && set !== 'C' && set !== 'D' && set !== 'E' && set !== 'F' && set !== 'G' && set !== 'H' && set !== 'I' && set !== 'J' && set !== 'K' && set !== 'L' && set !== 'M' && set !== 'N' && set !== 'O' && set !== 'P' && set !== 'Q' && set !== 'R' && set !== 'S' && set !== 'T' && set !== 'U' && set !== 'V' && set !== 'W' && set !== 'X' && set !== 'Y' && set !== 'Z' && set !== 'AA' && set !== 'AB' && set !== 'AC' && set !== 'AD' && set !== 'AE' && set !== 'AF' && set !== 'AG' && set !== 'AH' && set !== 'AI' && set !== 'AJ' && set !== 'AK' && set !== 'AL' && set !== 'AM' && set !== 'AN' && set !== 'AO' && set !== 'AP' && set !== 'AQ' && set !== 'AR' && set !== 'AS' && set !== 'AT' && set !== 'AU' && set !== 'AV' && set !== 'AW' && set !== 'AX' && set !== 'AY' && set !== 'AZ' && set !== 'BA' && set !== 'BB' && set !== 'BC' && set !== 'BD' && set !== 'BE' && set !== 'BF' && set !== 'BG' && set !== 'BH' && set !== 'BI' && set !== 'BJ' && set !== 'BK' && set !== 'BL' && set !== 'BM' && set !== 'BN' && set !== 'BO') await runSet('B (held-out vocab)', NOUNS_B, lists, 987654321, examples);
 if (set === 'C' || set === 'both') await runSet('C (fresh held-out vocab)', NOUNS_C, lists, 555777999, examples);
 if (set === 'both') await runSet('D (fresh held-out vocab)', NOUNS_D, lists, 42424242, examples);
 if (set === 'E' || set === 'both') await runSet('E (fresh held-out vocab 2026-12-23)', NOUNS_E, lists, 135792468, examples);
@@ -1493,3 +1520,4 @@ if (set === 'BK') await runSet('BK (fresh held-out passive/resultative tasks 202
 if (set === 'BL') await runSet('BL (fresh held-out existential/possessive tasks 2026-12-24 07:16)', NOUNS_BL, lists, 11235854, examples);
 if (set === 'BM') await runSet('BM (fresh held-out copular/comparative tasks 2026-12-24 07:46)', NOUNS_BM, lists, 11235855, examples);
 if (set === 'BN') await runSet('BN (fresh held-out relative-clause tasks 2026-12-24 08:16)', NOUNS_BN, lists, 11235856, examples);
+if (set === 'BO') await runSet('BO (fresh held-out numeral/measure tasks 2026-12-24 08:46)', NOUNS_BO, lists, 11235857, examples);

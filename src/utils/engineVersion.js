@@ -321,13 +321,18 @@
 // הפותח, הזנב לוואי. מוגן: לוודא שהדוח, שמן/שיניים/שושנה/שביל
 // כמושא אחרי מקור, שלחתי. סט BN טרי: strong 26.1->52.8,
 // reveals-ITEM 90->100, literal 0.9->0 (ראה loop-state).
-export const ENGINE_VERSION = '2026-12-24.79';
+// 2026-12-24.80: מכמת/שבר/מידה כראש משימה — הרבה מים, המון
+// פרחים, חצי/שליש כוס, כוס/מטר/שעתיים וחצי, מאה/אלף/עשרות,
+// מטר/מעלות, שעתיים/שבועיים, ספרות, משך+של; הכמות לוואי,
+// התוכן ראש. מוגן: כמה עולה, ראש־מיכל (שקית של אורז), כמות
+// יחידה שהיא הפריט. סט BO טרי (ראה loop-state).
+export const ENGINE_VERSION = '2026-12-24.80';
 
 // חתימת מקורות המנוע (orchestrator/theAuthor/candidateDiversity/
 // userImageRepository/seed/rejectedImages). שער מבני
 // (tests/tester-structural.mjs, רץ ב-prebuild) מחשב hash מהקבצים
 // ונכשל אם השתנו בלי bump של ENGINE_VERSION + עדכון החתימה כאן.
-export const ENGINE_SOURCE_HASH = 'a4d84d8b1c2b2795328bda3b308006c595df4d190dce69ce21e2b46e094f5628';
+export const ENGINE_SOURCE_HASH = '2741786712e409685afc83b63facf13da4be70f558d2a73b6eb74535af610916';
 
 // גרסת מוצר אחת לכל התצוגות (כותרת, תחתית, מסכים) — לא מספרים קשיחים מפוזרים.
 export const APP_VERSION = '7.0';
