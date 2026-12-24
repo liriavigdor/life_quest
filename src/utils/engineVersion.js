@@ -316,13 +316,18 @@
 // זה המפתח שלי, המכונית חדשה יותר, הספר הכי מרתק, החלב במקרר,
 // החדר נקי; הראש לפי הסמן הסגור. מוגן: הוא קונה חלב, המנהל חתם
 // על החוזה, בית הספר, הספר של דנה. סט BM טרי (ראה loop-state).
-export const ENGINE_VERSION = '2026-12-24.78';
+// 2026-12-24.79: פסוקית־זיקה כראש משימה — הספר שקניתי, האישה
+// שדיברתי איתה, המקום שביקרנו בו, אשר, שאני קורא; הראש שלפני
+// הפותח, הזנב לוואי. מוגן: לוודא שהדוח, שמן/שיניים/שושנה/שביל
+// כמושא אחרי מקור, שלחתי. סט BN טרי: strong 26.1->52.8,
+// reveals-ITEM 90->100, literal 0.9->0 (ראה loop-state).
+export const ENGINE_VERSION = '2026-12-24.79';
 
 // חתימת מקורות המנוע (orchestrator/theAuthor/candidateDiversity/
 // userImageRepository/seed/rejectedImages). שער מבני
 // (tests/tester-structural.mjs, רץ ב-prebuild) מחשב hash מהקבצים
 // ונכשל אם השתנו בלי bump של ENGINE_VERSION + עדכון החתימה כאן.
-export const ENGINE_SOURCE_HASH = '2acc71791c12517700eeaa620fe8dfe7303b856d1b97a172c5a5aa9460fd01c2';
+export const ENGINE_SOURCE_HASH = 'a4d84d8b1c2b2795328bda3b308006c595df4d190dce69ce21e2b46e094f5628';
 
 // גרסת מוצר אחת לכל התצוגות (כותרת, תחתית, מסכים) — לא מספרים קשיחים מפוזרים.
 export const APP_VERSION = '7.0';
