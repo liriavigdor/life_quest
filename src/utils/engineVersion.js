@@ -300,13 +300,19 @@
 // אמא בישלה מרק, הם הזמינו פיצה, חתמתי על החוזה); פועל־עבר
 // המתחיל ב־ש אינו פסוקית ש־ (שלחנו). סט BJ טרי: חילוץ
 // 71.0->97.5, reveals-ITEM 82.3->100, strong 28.9->57.3.
-export const ENGINE_VERSION = '2026-12-24.75';
+// 2026-12-24.76: צורת־סביל/תוצאה כראש משימה — צורות סביל
+// נגזרות מורפולוגית מאותו מלאי מקורות (החבילה נשלחה, הדוח הוכן,
+// החשבון שולם, הדלת פתוחה, לבדוק אם הכרטיסים הוזמנו); הראש הוא
+// הנושא, המשלים/סוכן־על־ידי לוואי, הווה־פעיל הומוגרפי עם מושא
+// חשוף לא נחתך. סט BK טרי: strong 19.5->75.9, reveals-ITEM
+// 95.5->99.8, sign/literal 0.
+export const ENGINE_VERSION = '2026-12-24.76';
 
 // חתימת מקורות המנוע (orchestrator/theAuthor/candidateDiversity/
 // userImageRepository/seed/rejectedImages). שער מבני
 // (tests/tester-structural.mjs, רץ ב-prebuild) מחשב hash מהקבצים
 // ונכשל אם השתנו בלי bump של ENGINE_VERSION + עדכון החתימה כאן.
-export const ENGINE_SOURCE_HASH = 'f450aa535d02f3f82d98a06ffbb7d516b0c2df9f398c0889cf660115c8b25263';
+export const ENGINE_SOURCE_HASH = 'd0e5d9acd9993554790e319a40112a7f9904b871c208da3f2e0b4ea235a277d9';
 
 // גרסת מוצר אחת לכל התצוגות (כותרת, תחתית, מסכים) — לא מספרים קשיחים מפוזרים.
 export const APP_VERSION = '7.0';
