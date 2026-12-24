@@ -257,13 +257,18 @@
 // תיק בית ספר -> הכנת תיק, לא לימודים), ראש־אירוע+לוואי־זמן
 // (אימון בוקר -> אימון), והסבר לא מקלף ה־שורש משם־פעולה בנסמך
 // ("החיבור להכנת", לא לכנת). סט BB טרי, בלי לקסיקון.
-export const ENGINE_VERSION = '2026-12-24.67';
+// 2026-12-24.68: מושא חשוף + צירוף־יחס (לקחת מרשם מהרופא, לאסוף
+// תלמידים מהגן, לקנות כרטיס להצגה) — המושא הוא הענף, לא משלים
+// היחס; שרשרת מקורות (להביא לסדר מדפים במחסן) מדלגת לפועל
+// הפנימי; צירוף־יחס אחרי מושא אינו ראש (להסיע ילדים לבית ספר).
+// סט BC טרי (ביטויי־פועל): חילוץ 68.9->98.3, K/L/B זהים.
+export const ENGINE_VERSION = '2026-12-24.68';
 
 // חתימת מקורות המנוע (orchestrator/theAuthor/candidateDiversity/
 // userImageRepository/seed/rejectedImages). שער מבני
 // (tests/tester-structural.mjs, רץ ב-prebuild) מחשב hash מהקבצים
 // ונכשל אם השתנו בלי bump של ENGINE_VERSION + עדכון החתימה כאן.
-export const ENGINE_SOURCE_HASH = 'b96051bd991423f29feefa8308d8114f398ef05adaa42f52a3beb3e39acb1204';
+export const ENGINE_SOURCE_HASH = '84a3eec88b36d513e8fc7dd47a794381006d989c6a10c61fed07a02edd763a99';
 
 // גרסת מוצר אחת לכל התצוגות (כותרת, תחתית, מסכים) — לא מספרים קשיחים מפוזרים.
 export const APP_VERSION = '7.0';
