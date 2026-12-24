@@ -312,13 +312,17 @@
 // מוגן: יש לי לקנות, היה צריך, פסוקית־סיבה אחרי ראש־תוכן.
 // סט BL טרי: חילוץ 77.5->99.3, strong 0.6->86.0, reveals-ITEM
 // 79.8->100, sign/literal ~0.
-export const ENGINE_VERSION = '2026-12-24.77';
+// 2026-12-24.78: צורת־אוגד/השוואה כראש משימה — הוא מהנדס,
+// זה המפתח שלי, המכונית חדשה יותר, הספר הכי מרתק, החלב במקרר,
+// החדר נקי; הראש לפי הסמן הסגור. מוגן: הוא קונה חלב, המנהל חתם
+// על החוזה, בית הספר, הספר של דנה. סט BM טרי (ראה loop-state).
+export const ENGINE_VERSION = '2026-12-24.78';
 
 // חתימת מקורות המנוע (orchestrator/theAuthor/candidateDiversity/
 // userImageRepository/seed/rejectedImages). שער מבני
 // (tests/tester-structural.mjs, רץ ב-prebuild) מחשב hash מהקבצים
 // ונכשל אם השתנו בלי bump של ENGINE_VERSION + עדכון החתימה כאן.
-export const ENGINE_SOURCE_HASH = 'd0ea6528d2b69e30cff727840d0850069826ce9ef5b1507de455872d1fea40c3';
+export const ENGINE_SOURCE_HASH = '2acc71791c12517700eeaa620fe8dfe7303b856d1b97a172c5a5aa9460fd01c2';
 
 // גרסת מוצר אחת לכל התצוגות (כותרת, תחתית, מסכים) — לא מספרים קשיחים מפוזרים.
 export const APP_VERSION = '7.0';
