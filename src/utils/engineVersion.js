@@ -332,13 +332,19 @@
 // הילדים->מיטה, מגירת השולחן->מגירה; מחברת/רכבת/משכורת מוגנים).
 // סט BP טרי: bare 92->99, reveals-ITEM 99.6->100, strong
 // 33.5->34.9, sign/literal כמעט 0 (ראה loop-state).
-export const ENGINE_VERSION = '2026-12-24.81';
+// 2026-12-24.82: חלקית/רמז כראש משימה — חלק מהעוגה/כל אחד
+// מהילדים/מעטים מהתלמידים/חלק מן העוגה (מכמת+מ־/מן לוואי, השם
+// המיודע ראש; חלק חילוף מוגן), כינוי־רמז אחרי הראש (הספר הזה,
+// שאלה כזאת, ספר כלשהו) לוואי סגור, כל+זמן כמושא יחיד הוא ראש
+// (כל שבוע), ונרמול נסמך נקבי לא לפני רמז/סודר (הדלת הזאת).
+// סט BQ טרי (ראה loop-state).
+export const ENGINE_VERSION = '2026-12-24.82';
 
 // חתימת מקורות המנוע (orchestrator/theAuthor/candidateDiversity/
 // userImageRepository/seed/rejectedImages). שער מבני
 // (tests/tester-structural.mjs, רץ ב-prebuild) מחשב hash מהקבצים
 // ונכשל אם השתנו בלי bump של ENGINE_VERSION + עדכון החתימה כאן.
-export const ENGINE_SOURCE_HASH = 'ff5af3e143c8c47394836f71a470bb62b113d683a167907ccdd6092f7d760395';
+export const ENGINE_SOURCE_HASH = '1a1632123c091446b6fa9005539e7184ab074103c41392e758a92faf7a64e0d7';
 
 // גרסת מוצר אחת לכל התצוגות (כותרת, תחתית, מסכים) — לא מספרים קשיחים מפוזרים.
 export const APP_VERSION = '7.0';
