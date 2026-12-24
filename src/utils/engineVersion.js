@@ -326,13 +326,19 @@
 // מטר/מעלות, שעתיים/שבועיים, ספרות, משך+של; הכמות לוואי,
 // התוכן ראש. מוגן: כמה עולה, ראש־מיכל (שקית של אורז), כמות
 // יחידה שהיא הפריט. סט BO טרי (ראה loop-state).
-export const ENGINE_VERSION = '2026-12-24.80';
+// 2026-12-24.81: שרשרת סמיכות/של/סודר כראש משימה — היום השלישי
+// (היום+סודר הוא ראש, לא לוואי־זמן; השלישי לבדו נחטף לגשר־צליל
+// ישי), ראש־סמיכות נקבי מנורמל לבסיס לפני שם מיודע (מיטת
+// הילדים->מיטה, מגירת השולחן->מגירה; מחברת/רכבת/משכורת מוגנים).
+// סט BP טרי: bare 92->99, reveals-ITEM 99.6->100, strong
+// 33.5->34.9, sign/literal כמעט 0 (ראה loop-state).
+export const ENGINE_VERSION = '2026-12-24.81';
 
 // חתימת מקורות המנוע (orchestrator/theAuthor/candidateDiversity/
 // userImageRepository/seed/rejectedImages). שער מבני
 // (tests/tester-structural.mjs, רץ ב-prebuild) מחשב hash מהקבצים
 // ונכשל אם השתנו בלי bump של ENGINE_VERSION + עדכון החתימה כאן.
-export const ENGINE_SOURCE_HASH = '2741786712e409685afc83b63facf13da4be70f558d2a73b6eb74535af610916';
+export const ENGINE_SOURCE_HASH = 'ff5af3e143c8c47394836f71a470bb62b113d683a167907ccdd6092f7d760395';
 
 // גרסת מוצר אחת לכל התצוגות (כותרת, תחתית, מסכים) — לא מספרים קשיחים מפוזרים.
 export const APP_VERSION = '7.0';
